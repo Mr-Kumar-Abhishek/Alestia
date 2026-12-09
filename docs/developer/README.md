@@ -121,6 +121,9 @@ flowchart TB
 | **02 — SRS** | IEEE 830 / ISO 29148 Software Requirements Specification: 46 Functional Requirements, 10 Non-Functional Requirements, External Interfaces, and RTM. | [02-SRS.md](./02-SRS.md) |
 | **03 — Agile Sprint Plan** | 10 Epics across 4 Releases and 12 two-week Sprints (24 weeks), detailed User Stories, Story Points, Acceptance Criteria, Risk Register, and Metrics. | [03-AGILE-SPRINT-PLAN.md](./03-AGILE-SPRINT-PLAN.md) |
 | **04 — Rust TDD Guide** | Red-Green-Refactor CLI loop, Cargo workspace & crate stack, 6-layer test pyramid, 22+2+20 Celestia test port map, 4 full Rust TDD walkthroughs, and CI blueprint. | [04-TDD-RUST-GUIDE.md](./04-TDD-RUST-GUIDE.md) |
+| **05 — Compliance Report** | Licensing, SPDX headers, `cargo-deny` audit, and Tier-1 `#![forbid(unsafe_code)]` compliance verification. | [05-COMPLIANCE-REPORT.md](./05-COMPLIANCE-REPORT.md) |
+| **06 — v1.0-RC Audit** | Sprint 1–12 release-candidate parity audit, CLI tools, profiling harness, SBOM, and security/policy verification. | [06-V1-RC-AUDIT.md](./06-V1-RC-AUDIT.md) |
+| **07 — COCOMO Cost Report** | Fully calculated Basic COCOMO-81, Intermediate COCOMO-81 (15 drivers), and COCOMO II.2000 Post-Architecture effort, schedule, per-crate allocation, and cost report. | [07-COCOMO-REPORT.md](./07-COCOMO-REPORT.md) |
 
 ### Recommended Reading Order
 

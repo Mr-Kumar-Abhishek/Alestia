@@ -18,6 +18,9 @@ See the full engineering documentation suite in [docs/developer/](docs/developer
 - [02 — Software Requirements Specification (SRS)](docs/developer/02-SRS.md)
 - [03 — Agile Scrum Sprint Plan & Backlog](docs/developer/03-AGILE-SPRINT-PLAN.md)
 - [04 — Rust TDD Guide](docs/developer/04-TDD-RUST-GUIDE.md)
+- [05 — Compliance Report](docs/developer/05-COMPLIANCE-REPORT.md)
+- [06 — v1.0-RC Parity & Audit Report](docs/developer/06-V1-RC-AUDIT.md)
+- [07 — COCOMO Cost, Effort & Schedule Report](docs/developer/07-COCOMO-REPORT.md) ([interactive GitHub Pages report](https://mr-kumar-abhishek.github.io/Alestia/cocomo.html))
 
 ## CI/CD Build & Release Verification
 
