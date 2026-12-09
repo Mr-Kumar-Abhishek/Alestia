@@ -601,7 +601,7 @@ end_mesh
             16,
             8,
         );
-        assert!(!ion_tail.vertices.is_empty());
+        assert_ne!(ion_tail.vertices, []);
         assert_eq!(ion_tail.indices.len() % 3, 0);
         // Head vertices have brightness 1.0; tip vertices fade to 0.0.
         assert!((ion_tail.vertices[0].brightness - 1.0).abs() < 1.0e-5);
@@ -610,7 +610,7 @@ end_mesh
         assert!(shade >= 0.0 && shade.is_finite());
 
         let tidal = TidalDistortionMesh::generate(Vec3::X, 1.8, 16, 12);
-        assert!(!tidal.vertices.is_empty());
+        assert_ne!(tidal.vertices, []);
         assert_eq!(tidal.indices.len() % 3, 0);
         // Elongated along +X companion axis.
         let max_x = tidal

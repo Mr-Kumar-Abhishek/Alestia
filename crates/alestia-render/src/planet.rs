@@ -416,10 +416,10 @@ mod tests {
         let semi_axes = Vec3::new(6378.137, 6356.752, 6378.137);
         let mesh = LodSphereMesh::generate_sphere(2, semi_axes);
         assert_eq!(mesh.lod_level, 2);
-        assert!(!mesh.vertices.is_empty());
+        assert_ne!(mesh.vertices, []);
         assert_eq!(mesh.indices.len() % 3, 0);
 
-        let vcount = mesh.vertices.len() as u32;
+        let vcount = u32::try_from(mesh.vertices.len()).unwrap_or(u32::MAX);
         for &idx in &mesh.indices {
             assert!(idx < vcount);
         }
