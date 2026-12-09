@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use alestia_core::{CatalogSession, FsAssetSource};
 
+use crate::audit::audit_workspace;
 use crate::cmod_tools::{
     CmodFixOptions, CmodFormat, CmodSphereOptions, ThreeDsToCmodOptions,
     convert_3ds_bytes_to_cmod_bytes, fix_cmod_bytes, generate_cmod_sphere_bytes,
@@ -37,6 +38,7 @@ SUBCOMMANDS:
   xindex build <in.txt> <out.dat>            Compile text mapping into binary CELINDEX .dat
   xindex dump <in.dat> [out.txt]             Dump binary CELINDEX .dat records as text
   profile [--stars <n>] [--frames <n>] [--json] Run startup & frame-budget profile (NFR-001/004)
+  audit [workspace_root] [--json]            Run safety, lint-policy, and deny.toml audit (NFR-003)
   --version | -V                             Print version information
   --help | -h | help                         Show this message";
 
@@ -64,6 +66,7 @@ pub fn run_cli(args: &[String]) -> Result<String, ToolError> {
         "stardb" => run_stardb(rest),
         "xindex" => run_xindex(rest),
         "profile" => run_profile(rest),
+        "audit" => run_audit(rest),
         other => Err(ToolError::InvalidArgument(format!(
             "unknown subcommand '{other}' (run `alestia-tools --help` for usage)"
         ))),
@@ -461,6 +464,44 @@ fn run_profile(args: &[String]) -> Result<String, ToolError> {
         Ok(report.to_json())
     } else {
         Ok(report.to_text())
+    }
+}
+
+fn run_audit(args: &[String]) -> Result<String, ToolError> {
+    let mut root: Option<&str> = None;
+    let mut emit_json = false;
+    for arg in args {
+        match arg.as_str() {
+            "--json" => emit_json = true,
+            flag if flag.starts_with('-') => {
+                return Err(ToolError::InvalidArgument(format!(
+                    "audit: unknown option '{flag}'"
+                )));
+            }
+            path => {
+                if root.is_some() {
+                    return Err(ToolError::InvalidArgument(String::from(
+                        "audit accepts at most one [workspace_root] argument",
+                    )));
+                }
+                root = Some(path);
+            }
+        }
+    }
+
+    let report = audit_workspace(Path::new(root.unwrap_or(".")))?;
+    let rendered = if emit_json {
+        report.to_json()
+    } else {
+        report.to_text()
+    };
+    if report.is_clean() {
+        Ok(rendered)
+    } else {
+        Err(ToolError::InvalidArgument(format!(
+            "workspace audit failed with {} finding(s):\n{rendered}",
+            report.findings.len()
+        )))
     }
 }
 

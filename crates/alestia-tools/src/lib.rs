@@ -19,6 +19,7 @@
 //! # Ok::<(), alestia_tools::ToolError>(())
 //! ```
 
+pub mod audit;
 pub mod cli;
 pub mod cmod_tools;
 pub mod error;
@@ -29,6 +30,9 @@ pub mod traj_tools;
 /// Crate version string.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+pub use audit::{
+    AuditFinding, TIER1_ENTRYPOINTS, TIER2_ENTRYPOINTS, WorkspaceAuditReport, audit_workspace,
+};
 pub use cli::run_cli;
 pub use cmod_tools::{
     CmodFixOptions, CmodFormat, CmodSphereOptions, MAX_SPHERE_SLICES, MAX_SPHERE_STACKS,
