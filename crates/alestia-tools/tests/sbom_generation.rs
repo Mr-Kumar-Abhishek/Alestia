@@ -1,4 +1,4 @@
-//! CycloneDX 1.5 SBOM generation tests (`US-S12-05`).
+//! `CycloneDX` 1.5 SBOM generation tests (`US-S12-05`).
 
 use std::fs;
 use std::path::PathBuf;
