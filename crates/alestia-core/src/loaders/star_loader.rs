@@ -811,7 +811,7 @@ mod tests {
         let mut diags = Vec::new();
         let loaded = load_stars_dat(&dat, &mut db, &mut diags).map_err(|e| e.to_string())?;
         assert_eq!(loaded, 3);
-        assert!(diags.is_empty());
+        assert_eq!(diags, []);
 
         let names_txt =
             "# Star names\n32349:Sirius:ALF CMa:9 CMa\n71683:Rigil Kentaurus:ALF Cen A\n";

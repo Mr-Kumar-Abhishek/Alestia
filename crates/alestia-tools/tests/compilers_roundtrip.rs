@@ -98,7 +98,7 @@ fn stardb_compiles_stc_and_roundtrips_v1_and_v2() -> Result<(), ToolError> {
         let mut diags = Vec::new();
         let loaded = load_stars_dat(&bin, &mut db, &mut diags)?;
         assert_eq!(loaded, 2);
-        assert!(diags.is_empty());
+        assert_eq!(diags, []);
         assert!(db.get(32349).is_some());
         assert!(db.get(71683).is_some());
 
@@ -149,7 +149,7 @@ fn xindex_builds_and_dumps_celindex_cross_index() -> Result<(), ToolError> {
                 celestia_number: 32349
             },
             CrossIndexEntry {
-                catalog_number: 128620,
+                catalog_number: 128_620,
                 celestia_number: 71683
             },
         ]

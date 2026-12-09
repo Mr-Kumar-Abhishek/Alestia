@@ -335,7 +335,7 @@ mod tests {
         // Moon interval: RingFar (4), RingNear (2), Moon Body (0)
         assert_eq!(groups[3], vec![4, 2, 0]);
         // Foreground gap (4) empty because rings stop at 70 while moon is at 0.0587
-        assert!(groups[4].is_empty());
+        assert_eq!(groups[4], []);
         // Far gap (0) and mid gap (2) contain rings only in far->near order
         assert_eq!(groups[0], vec![4, 2]);
         assert_eq!(groups[2], vec![4, 2]);

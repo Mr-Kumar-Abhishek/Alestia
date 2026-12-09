@@ -671,7 +671,7 @@ mod tests {
         let count = load_ssc(ssc, &mut catalog, &mut cats, &mut diags, "solarsys")
             .map_err(|e| e.to_string())?;
         assert_eq!(count, 4);
-        assert!(diags.is_empty());
+        assert_eq!(diags, []);
 
         let earth = catalog.get("Sol/Earth").ok_or("missing Earth")?;
         assert_eq!(earth.classification, BodyClassification::Planet);

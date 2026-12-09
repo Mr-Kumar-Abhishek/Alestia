@@ -357,7 +357,7 @@ mod tests {
         let loaded =
             load_dsc(dsc, &mut db, &mut cats, &mut diags, "dsc").map_err(|e| e.to_string())?;
         assert_eq!(loaded, 4);
-        assert!(diags.is_empty());
+        assert_eq!(diags, []);
 
         let m31 = db
             .find_by_name("Andromeda Galaxy")
