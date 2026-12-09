@@ -337,6 +337,72 @@ mod tests {
         if hr != 12 || hmin != 30 || hsec.abs() > 1e-9 {
             return Err(format!("HMS mismatch: ({hr}, {hmin}, {hsec})"));
         }
+        let (nan_deg, nan_min, _) = decimal_to_deg_min_sec(f64::NAN);
+        assert_eq!((nan_deg, nan_min), (0, 0));
         Ok(())
+    }
+
+    #[test]
+    fn all_unit_scale_variants_return_positive_ordered_factors() {
+        let lengths = [
+            LengthUnit::Centimeter,
+            LengthUnit::Meter,
+            LengthUnit::Kilometer,
+            LengthUnit::EarthRadius,
+            LengthUnit::JupiterRadius,
+            LengthUnit::SolarRadius,
+            LengthUnit::AstronomicalUnit,
+            LengthUnit::LightYear,
+            LengthUnit::Parsec,
+            LengthUnit::Kiloparsec,
+            LengthUnit::Megaparsec,
+        ];
+        let mut prev = 0.0;
+        for unit in lengths {
+            let scale = length_scale(unit).unwrap_or(0.0);
+            assert!(scale > prev, "{unit:?} scale {scale} not > {prev}");
+            prev = scale;
+        }
+
+        let times = [
+            TimeUnit::Second,
+            TimeUnit::Minute,
+            TimeUnit::Hour,
+            TimeUnit::Day,
+            TimeUnit::JulianYear,
+        ];
+        prev = 0.0;
+        for unit in times {
+            let scale = time_scale(unit).unwrap_or(0.0);
+            assert!(scale > prev, "{unit:?} scale {scale} not > {prev}");
+            prev = scale;
+        }
+
+        let angles = [
+            AngleUnit::Milliarcsecond,
+            AngleUnit::Arcsecond,
+            AngleUnit::Arcminute,
+            AngleUnit::Degree,
+            AngleUnit::Hour,
+            AngleUnit::Radian,
+        ];
+        prev = 0.0;
+        for unit in angles {
+            let scale = angle_scale(unit).unwrap_or(0.0);
+            assert!(scale > prev, "{unit:?} scale {scale} not > {prev}");
+            prev = scale;
+        }
+
+        let masses = [
+            MassUnit::Kilogram,
+            MassUnit::EarthMass,
+            MassUnit::JupiterMass,
+        ];
+        prev = 0.0;
+        for unit in masses {
+            let scale = mass_scale(unit).unwrap_or(0.0);
+            assert!(scale > prev, "{unit:?} scale {scale} not > {prev}");
+            prev = scale;
+        }
     }
 }

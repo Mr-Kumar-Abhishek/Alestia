@@ -608,6 +608,9 @@ fn read_f64(reader: &mut BinaryReader<'_>, little_endian: bool) -> Result<f64, B
 
 #[cfg(test)]
 mod tests {
+    use core::f64::consts::TAU;
+    use std::error::Error as _;
+
     use alestia_astro::{J2000, KM_PER_AU};
     use alestia_util::BinaryWriter;
 
@@ -629,112 +632,223 @@ mod tests {
         }
     }
 
-    fn build_synthetic_de440(le: bool) -> Vec<u8> {
-        // Construct a single 32-day record with quadratic Chebyshev polynomials for EarthMoonBary
-        // and Moon, and linear for Sun, zero-padded to a full record size.
+    /// Compute degree-(n-1) Chebyshev coefficients of `func(u)` on `u in [-1, 1]` using DCT nodes.
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "small Chebyshev test degrees (<= 10) convert accurately to f64"
+    )]
+    fn fit_chebyshev<F>(n: usize, func: F) -> Vec<f64>
+    where
+        F: Fn(f64) -> f64,
+    {
+        let mut coeffs = vec![0.0_f64; n];
+        let n_f = n as f64;
+        for (k, slot) in coeffs.iter_mut().enumerate() {
+            let mut sum = 0.0;
+            for j in 0..n {
+                let theta = core::f64::consts::PI * (j as f64 + 0.5) / n_f;
+                let u = theta.cos();
+                sum += func(u) * (k as f64 * theta).cos();
+            }
+            let scale = if k == 0 { 1.0 / n_f } else { 2.0 / n_f };
+            *slot = sum * scale;
+        }
+        coeffs
+    }
+
+    fn circular_earth_icrf(dt_from_j2000: f64) -> DVec3 {
+        let omega = TAU / 365.25;
+        let angle = omega * dt_from_j2000;
+        let (sin_a, cos_a) = angle.sin_cos();
+        let (sin_e, cos_e) = J2000_OBLIQUITY.sin_cos();
+        DVec3::new(
+            KM_PER_AU * cos_a,
+            KM_PER_AU * sin_a * cos_e,
+            KM_PER_AU * sin_a * sin_e,
+        )
+    }
+
+    fn build_realistic_de(de_num: u32, le: bool) -> Vec<u8> {
+        let days_per_rec = 32.0;
+        let n_recs = 2_usize;
+        let n_coeffs = 10_u32;
+        let n_granules = 2_u32;
+
         let mut w = BinaryWriter::new();
         w.write_bytes(&[b' '; 3 * LABEL_SIZE]);
         w.write_bytes(&[b' '; N_CONSTANTS * CONSTANT_NAME_LEN]);
         push_f64(&mut w, J2000, le);
-        push_f64(&mut w, J2000 + 32.0, le);
-        push_f64(&mut w, 32.0, le);
+        push_f64(&mut w, J2000 + days_per_rec * 2.0, le);
+        push_f64(&mut w, days_per_rec, le);
         push_u32(&mut w, 0, le);
         push_f64(&mut w, KM_PER_AU, le);
         push_f64(&mut w, 81.300_56, le);
 
-        // Give each of the first 11 items 1 granule of 3 coefficients (3*3=9 words per planet),
-        // and nutation (idx 11) 1 granule of 2 coeffs (2*2=4 words), 1-based offset starting at 3.
         let mut cur_offset = 3_u32;
-        for i in 0..11_u32 {
+        for _ in 0..11_u32 {
             push_u32(&mut w, cur_offset, le);
-            push_u32(&mut w, 3, le);
-            push_u32(&mut w, 1, le);
-            cur_offset += 9;
-            let _ = i;
+            push_u32(&mut w, n_coeffs, le);
+            push_u32(&mut w, n_granules, le);
+            cur_offset += n_coeffs * n_granules * 3;
         }
         // Item 11 (nutation, 2 components)
         push_u32(&mut w, cur_offset, le);
         push_u32(&mut w, 2, le);
         push_u32(&mut w, 1, le);
         cur_offset += 4;
-        // DE number = 440
-        push_u32(&mut w, 440, le);
-        // Libration info: 300 coeffs x 1 granule x 3 comps keeps the record larger than the header,
-        // as in real ephemeris files where the header fits inside the first two records.
+        push_u32(&mut w, de_num, le);
+        // Libration block keeps record size larger than the 2856-byte header.
         push_u32(&mut w, cur_offset, le);
-        push_u32(&mut w, 300, le);
+        push_u32(&mut w, 200, le);
         push_u32(&mut w, 1, le);
 
-        // Record size = 2 (t0,t1) + 11*9 + 4 + 900 libration = 1005 doubles.
-        let record_size = 1005_usize;
-        let rec_bytes = record_size * 8;
+        let record_size = 2 + 11 * 60 + 4 + 600;
+        if de_num == INPOP_DE_COMPATIBLE {
+            push_u32(&mut w, record_size, le);
+        }
+
+        let rec_bytes = (record_size as usize) * 8;
         while w.as_slice().len() < 2 * rec_bytes {
             w.write_u8(0);
         }
 
-        // Write Record 0: t0 = J2000, t1 = J2000 + 32.0
-        push_f64(&mut w, J2000, le);
-        push_f64(&mut w, J2000 + 32.0, le);
+        let nc = n_coeffs as usize;
+        let ng = n_granules as usize;
+        for rec_idx in 0..n_recs {
+            let t0 = J2000 + days_per_rec * f64::from(u32::try_from(rec_idx).unwrap_or(0));
+            let t1 = t0 + days_per_rec;
+            push_f64(&mut w, t0, le);
+            push_f64(&mut w, t1, le);
 
-        let mut coeffs = vec![0.0_f64; record_size - 2];
-        // EMB (item 2 -> coeff_offset = 2 * 9 = 18): X = 1.0 * AU + 0.01*AU * T1(u) + 0.002*AU * T2(u)
-        coeffs[18] = KM_PER_AU;
-        coeffs[19] = 0.01 * KM_PER_AU;
-        coeffs[20] = 0.002 * KM_PER_AU;
-        // Moon (item 9 -> coeff_offset = 9 * 9 = 81): Y = 384_400.0
-        coeffs[81 + 3] = 384_400.0;
-        // Sun (item 10 -> coeff_offset = 10 * 9 = 90): X = -500_000.0
-        coeffs[90] = -500_000.0;
+            let mut coeffs = vec![0.0_f64; (record_size as usize) - 2];
+            // EMB (item 2) follows a realistic 1 AU circular orbit in J2000 equatorial coordinates.
+            let emb_base = 2 * nc * ng * 3;
+            let gran_days = days_per_rec / f64::from(n_granules);
+            for gran in 0..ng {
+                let g0_dt = (t0 - J2000) + gran_days * f64::from(u32::try_from(gran).unwrap_or(0));
+                let cx = fit_chebyshev(nc, |u| {
+                    circular_earth_icrf(g0_dt + 0.5 * (u + 1.0) * gran_days).x
+                });
+                let cy = fit_chebyshev(nc, |u| {
+                    circular_earth_icrf(g0_dt + 0.5 * (u + 1.0) * gran_days).y
+                });
+                let cz = fit_chebyshev(nc, |u| {
+                    circular_earth_icrf(g0_dt + 0.5 * (u + 1.0) * gran_days).z
+                });
+                let g_base = emb_base + gran * nc * 3;
+                coeffs[g_base..g_base + nc].copy_from_slice(&cx);
+                coeffs[g_base + nc..g_base + 2 * nc].copy_from_slice(&cy);
+                coeffs[g_base + 2 * nc..g_base + 3 * nc].copy_from_slice(&cz);
+            }
+            // Geocentric Moon (item 9): constant +384_400 km along Y across both granules.
+            let moon_base = 9 * nc * ng * 3;
+            for gran in 0..ng {
+                coeffs[moon_base + gran * nc * 3 + nc] = 384_400.0;
+            }
+            // Sun (item 10): origin at SSB (0, 0, 0).
 
-        for c in coeffs {
-            push_f64(&mut w, c, le);
+            for c in coeffs {
+                push_f64(&mut w, c, le);
+            }
         }
         w.into_inner()
     }
 
     #[test]
-    fn decodes_le_and_be_jpl_and_evaluates_chebyshev_and_earth_moon()
+    fn decodes_le_be_and_inpop_evaluates_testpo_precision_and_mixed_orbit()
     -> Result<(), Box<dyn std::error::Error>> {
-        for little_endian in [true, false] {
-            let bytes = build_synthetic_de440(little_endian);
+        for (de_num, little_endian) in [(440, true), (440, false), (INPOP_DE_COMPATIBLE, true)] {
+            let bytes = build_realistic_de(de_num, little_endian);
             let eph = Arc::new(JplEphemeris::from_bytes(&bytes)?);
-            assert_eq!(eph.de_number(), 440);
+            assert_eq!(eph.de_number(), de_num);
             assert_eq!(eph.is_little_endian(), little_endian);
-            assert_eq!(eph.record_count(), 1);
+            assert_eq!(eph.record_count(), 2);
+            assert!((eph.start_date() - J2000).abs() < 1.0e-12);
+            assert!((eph.end_date() - (J2000 + 64.0)).abs() < 1.0e-12);
+            assert!((eph.days_per_interval() - 32.0).abs() < 1.0e-12);
+            assert!((eph.au_km() - KM_PER_AU).abs() < 1.0e-12);
+            assert!(eph.record_size() > 100);
             assert_eq!(eph.planet_position(JplEphemItem::Ssb, J2000), DVec3::ZERO);
 
-            // At midpoint J2000 + 16, u = 0 => T0(0)=1, T1(0)=0, T2(0)=-1 => (1.0 - 0.002) * AU.
-            let emb_mid = eph.planet_position(JplEphemItem::EarthMoonBary, J2000 + 16.0);
-            let expected_x = 0.998 * KM_PER_AU;
-            assert!((emb_mid.x - expected_x).abs() < 1e-12 * KM_PER_AU);
+            // Multi-record and multi-granule evaluation matches analytic trajectory within 1e-12 AU.
+            for offset in [0.0, 7.5, 20.0, 32.0, 49.25, 64.0] {
+                let t = J2000 + offset;
+                let emb = eph.planet_position(JplEphemItem::EarthMoonBary, t);
+                let expected = circular_earth_icrf(offset);
+                let err_au = (emb - expected).length() / KM_PER_AU;
+                assert!(err_au < 1.0e-12, "offset {offset}: err = {err_au} AU");
 
-            let earth_mid = eph.planet_position(JplEphemItem::Earth, J2000 + 16.0);
-            let moon_mid = eph.planet_position(JplEphemItem::Moon, J2000 + 16.0);
-            let expected_y = -moon_mid.y / (1.0 + eph.earth_moon_mass_ratio());
-            assert!((earth_mid.x - expected_x).abs() < 1e-12 * KM_PER_AU);
-            assert!((earth_mid.y - expected_y).abs() < 1e-9);
+                let earth = eph.planet_position(JplEphemItem::Earth, t);
+                let moon = eph.planet_position(JplEphemItem::Moon, t);
+                let expected_earth = emb - moon / (1.0 + eph.earth_moon_mass_ratio());
+                assert!((earth - expected_earth).length() < 1.0e-6);
+            }
+
+            // Out-of-range timestamps clamp cleanly to [start_date, end_date].
+            assert_eq!(
+                eph.planet_position(JplEphemItem::EarthMoonBary, J2000 - 10.0),
+                eph.planet_position(JplEphemItem::EarthMoonBary, J2000),
+            );
+            assert_eq!(
+                eph.planet_position(JplEphemItem::EarthMoonBary, J2000 + 99.0),
+                eph.planet_position(JplEphemItem::EarthMoonBary, J2000 + 64.0),
+            );
 
             let orbit = JplOrbit::new(
                 Arc::clone(&eph),
-                JplEphemItem::Earth,
+                JplEphemItem::EarthMoonBary,
                 JplEphemItem::Sun,
                 365.25,
                 2.0 * KM_PER_AU,
             );
-            let ecl_pos = orbit.position_at_time(J2000 + 16.0);
-            assert!(ecl_pos.is_finite());
-            assert!(ecl_pos.length() > 0.9 * KM_PER_AU);
+            let (v_start, v_end) = orbit.valid_range();
+            assert!((v_start - J2000).abs() < 1.0e-12);
+            assert!((v_end - (J2000 + 64.0)).abs() < 1.0e-12);
+            assert!((orbit.period() - 365.25).abs() < 1.0e-12);
+            assert!((orbit.bounding_radius() - 2.0 * KM_PER_AU).abs() < 1.0e-12);
+            assert!(orbit.is_periodic());
+            assert!(!orbit.sample(J2000, J2000 + 32.0).is_empty());
 
-            // The synthetic trajectory is nearly radial (negligible tangential velocity), so the
-            // Keplerian extrapolation outside the JPL window is degenerate (eccentricity >= 1).
-            assert!(matches!(
-                orbit.into_mixed_orbit(),
-                Err(OrbitError::InvalidEccentricity(_))
-            ));
+            // Realistic tangential velocity yields a valid Keplerian MixedOrbit extrapolation.
+            let mixed = orbit.into_mixed_orbit()?;
+            for t in [J2000 - 15.0, J2000 + 32.0, J2000 + 80.0] {
+                let pos = mixed.position_at_time(t);
+                let radius_au = pos.length() / KM_PER_AU;
+                assert!(
+                    (0.98..1.02).contains(&radius_au),
+                    "MixedOrbit at {t} drifted to {radius_au} AU",
+                );
+            }
         }
+        Ok(())
+    }
 
+    #[test]
+    fn rejects_invalid_headers_and_formats_errors() {
         let bad = JplEphemeris::from_bytes(&[0_u8; DE_NUM_OFFSET + 8]);
         assert!(matches!(bad, Err(JplEphemerisError::InvalidDeNumber)));
-        Ok(())
+
+        let err_de = JplEphemerisError::InvalidDeNumber;
+        assert!(err_de.to_string().contains("DE/INPOP"));
+        assert!(err_de.source().is_none());
+
+        let err_hdr = JplEphemerisError::InvalidHeader("bad interval");
+        assert!(err_hdr.to_string().contains("bad interval"));
+        assert!(err_hdr.source().is_none());
+
+        let err_bin = JplEphemerisError::from(BinaryError::UnexpectedEof {
+            needed: 8,
+            remaining: 0,
+        });
+        assert!(err_bin.to_string().contains("read error"));
+        assert!(err_bin.source().is_some());
+
+        // Truncated valid header triggers UnexpectedEof.
+        let mut trunc = build_realistic_de(440, true);
+        trunc.truncate(DE_NUM_OFFSET + 64);
+        assert!(matches!(
+            JplEphemeris::from_bytes(&trunc),
+            Err(JplEphemerisError::Binary(_))
+        ));
     }
 }

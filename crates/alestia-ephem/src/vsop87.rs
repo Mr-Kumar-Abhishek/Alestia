@@ -298,7 +298,213 @@ pub fn create_vsop87_orbit(body: Vsop87Body) -> Result<MixedOrbit, Vsop87Error> 
 
 #[cfg(test)]
 mod tests {
+    use std::error::Error as _;
+
     use super::*;
+
+    const JD_1900: f64 = 2_415_020.5;
+    const JD_2100: f64 = 2_488_069.5;
+
+    struct RefVec {
+        jd: f64,
+        body: Vsop87Body,
+        x: f64,
+        y: f64,
+        z: f64,
+    }
+
+    /// Exact upstream `vsop87.cpp` reference vectors (km) across 1900, J2000, and 2100.
+    const REFERENCE_VECTORS: &[RefVec] = &[
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Mercury,
+            x: -57_950_990.325_844,
+            y: 3_349_642.692_425,
+            z: 24_332_854.599_472,
+        },
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Venus,
+            x: 104_692_555.092_601,
+            y: -6_439_495.137_528,
+            z: 28_972_894.274_721,
+        },
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Earth,
+            x: -29_453_968.421_877,
+            y: 32_041.427_158,
+            z: -144_115_475.422_707,
+        },
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Mars,
+            x: 65_130_241.233_602,
+            y: -5_846_267.079_459,
+            z: 202_332_818.099_691,
+        },
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Jupiter,
+            x: -451_193_121.051_317,
+            y: 12_836_306.878_366,
+            z: 667_235_591.501_022,
+        },
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Saturn,
+            x: -54_895_828.320_451,
+            y: 28_663_549.062_573,
+            z: 1_504_708_338.299_728,
+        },
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Uranus,
+            x: -969_283_851.722_815,
+            y: 2_653_881.088_498,
+            z: 2_670_837_775.339_776,
+        },
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Neptune,
+            x: 226_624_610.827_688,
+            y: -97_105_856.097_342,
+            z: -4_461_837_429.348_907,
+        },
+        RefVec {
+            jd: JD_1900,
+            body: Vsop87Body::Sun,
+            x: 476_301.800_034,
+            y: -15_518.710_068,
+            z: -951_363.628_113,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Mercury,
+            x: -19_461_798.508_241,
+            y: -3_679_752.194_46,
+            z: 66_913_287.302_271,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Venus,
+            x: -107_456_458.768_534,
+            y: 6_135_667.630_358,
+            z: 4_885_257.319_608,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Earth,
+            x: -26_498_958.400_224,
+            y: -410.660_915,
+            z: -144_697_330.708_269,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Mars,
+            x: 208_048_181.394_763,
+            y: -5_156_222.652_149,
+            z: 2_006_674.689_576,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Jupiter,
+            x: 598_566_152.466_335,
+            y: -15_226_691.502_474,
+            z: -439_606_823.540_801,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Saturn,
+            x: 958_384_427.684_841,
+            y: -55_212_836.140_143,
+            z: -982_857_276.806_337,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Uranus,
+            x: 2_158_979_608.090_791,
+            y: -35_621_159.771_886,
+            z: 2_054_625_410.751_839,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Neptune,
+            x: 2_515_058_699.592_47,
+            y: 19_026_547.752_108,
+            z: 3_738_697_856.292_308,
+        },
+        RefVec {
+            jd: J2000,
+            body: Vsop87Body::Sun,
+            x: -1_068_354.338_516,
+            y: 30_864.225_122,
+            z: 417_145.102_04,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Mercury,
+            x: 35_715_321.557_335,
+            y: -7_633_291.623_646,
+            z: 53_340_160.894_931,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Venus,
+            x: 102_854_935.960_88,
+            y: -5_453_217.972_095,
+            z: -34_083_564.635_872,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Earth,
+            x: -23_547_794.599_711,
+            y: -32_495.604_97,
+            z: -145_211_324.636_913,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Mars,
+            x: 91_203_498.038_232,
+            y: 2_112_767.311_334,
+            z: -206_557_461.188_867,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Jupiter,
+            x: -803_902_867.985_94,
+            y: 18_532_713.782_633,
+            z: 135_908_639.596_843,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Saturn,
+            x: -1_369_280_970.549_941,
+            y: 62_567_932.374_587,
+            z: 460_612_799.373_695,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Uranus,
+            x: 2_822_183_872.529_203,
+            y: -32_859_087.171_688,
+            z: -979_701_114.129_398,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Neptune,
+            x: -4_347_213_125.313_301,
+            y: 74_829_177.993_914,
+            z: -1_231_916_047.350_056,
+        },
+        RefVec {
+            jd: JD_2100,
+            body: Vsop87Body::Sun,
+            x: 1_258_737.255_311,
+            y: -37_967.119_377,
+            z: -154_031.168_526,
+        },
+    ];
 
     #[test]
     fn embedded_data_decodes_and_truncation_is_rejected() -> Result<(), Vsop87Error> {
@@ -306,6 +512,24 @@ mod tests {
         assert_eq!(parsed.len(), BODY_COUNT);
         assert!(parse_tables(&[]).is_err());
         assert!(parse_tables(&DATA[..DATA.len() - 1]).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn matches_upstream_vsop87_reference_vectors_1900_to_2100() -> Result<(), Vsop87Error> {
+        for item in REFERENCE_VECTORS {
+            let orbit = Vsop87Orbit::new(item.body)?;
+            let pos = orbit.position_at_time(item.jd);
+            let expected = DVec3::new(item.x, item.y, item.z);
+            let err_km = (pos - expected).length();
+            let err_au = err_km / KM_PER_AU;
+            assert!(
+                err_km < 1.0e-3 && err_au < 1.0e-9,
+                "{:?} at JD {}: err {err_km} km ({err_au} AU)",
+                item.body,
+                item.jd,
+            );
+        }
         Ok(())
     }
 
@@ -321,12 +545,14 @@ mod tests {
     }
 
     #[test]
-    fn sun_is_near_barycenter() -> Result<(), Vsop87Error> {
+    fn sun_is_near_barycenter_and_samples_adaptively() -> Result<(), Vsop87Error> {
         let orbit = Vsop87Orbit::new(Vsop87Body::Sun)?;
         assert!(!orbit.is_periodic());
         let pos = orbit.position_at_time(J2000);
         assert!(pos.is_finite());
         assert!(pos.length() < 0.02 * KM_PER_AU);
+        let samples = orbit.sample(J2000, J2000 + 365.25);
+        assert!(!samples.is_empty());
         Ok(())
     }
 
@@ -351,10 +577,18 @@ mod tests {
     }
 
     #[test]
-    fn spherical_orbit_samples_uniformly() -> Result<(), Vsop87Error> {
+    fn spherical_orbit_samples_uniformly_and_error_formatting_works() -> Result<(), Vsop87Error> {
         let orbit = Vsop87Orbit::new(Vsop87Body::Mercury)?;
         let samples = orbit.sample(J2000, J2000 + orbit.period());
         assert_ne!(samples.len(), 0);
+
+        let corrupt = Vsop87Error::CorruptData;
+        assert!(corrupt.to_string().contains("corrupt"));
+        assert!(corrupt.source().is_none());
+
+        let wrapped = Vsop87Error::from(OrbitError::InvalidTimeRange);
+        assert!(wrapped.to_string().contains("failed"));
+        assert!(wrapped.source().is_some());
         Ok(())
     }
 }

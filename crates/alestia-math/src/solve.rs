@@ -551,4 +551,121 @@ mod tests {
             Err(SolveError::NonFiniteInput)
         );
     }
+
+    #[test]
+    fn covers_exact_roots_and_error_display() -> Result<(), String> {
+        for err in [
+            SolveError::NonFiniteInput,
+            SolveError::InvalidBracket,
+            SolveError::ZeroDerivative,
+            SolveError::MaxIterationsExceeded {
+                last_estimate: 1.5,
+                last_error: 0.1,
+            },
+        ] {
+            assert!(!err.to_string().is_empty());
+        }
+
+        let r_lo =
+            solve_bisection(|x| x - 1.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
+        assert_eq!(r_lo.iterations, 0);
+        let r_hi =
+            solve_bisection(|x| x - 3.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
+        assert_eq!(r_hi.iterations, 0);
+        let r_mid =
+            solve_bisection(|x| x - 2.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
+        assert_eq!(r_mid.iterations, 1);
+
+        let b_lo = solve_brent(|x| x - 1.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
+        assert_eq!(b_lo.iterations, 0);
+        let b_hi = solve_brent(|x| x - 3.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
+        assert_eq!(b_hi.iterations, 0);
+        Ok(())
+    }
+
+    #[test]
+    fn covers_nonfinite_bracket_and_max_iter_guards() {
+        let mid_nan = |x: f64| {
+            if (x - 0.5).abs() < 1e-12 {
+                f64::NAN
+            } else {
+                x - 0.3
+            }
+        };
+        assert_eq!(
+            solve_bisection(|x| x, f64::NAN, 1.0, 1e-6, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert_eq!(
+            solve_bisection(|x| x, 2.0, 1.0, 1e-6, 5),
+            Err(SolveError::InvalidBracket)
+        );
+        assert_eq!(
+            solve_bisection(|_| f64::NAN, 0.0, 1.0, 1e-6, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert_eq!(
+            solve_bisection(mid_nan, 0.0, 1.0, 1e-9, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert!(matches!(
+            solve_bisection(|x| x - 0.3, 0.0, 1.0, 1e-12, 2),
+            Err(SolveError::MaxIterationsExceeded { .. })
+        ));
+
+        assert_eq!(
+            solve_iteration(|x| x, f64::NAN, 1e-6, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert!(matches!(
+            solve_iteration(|x| x + 1.0, 0.0, 1e-6, 2),
+            Err(SolveError::MaxIterationsExceeded { .. })
+        ));
+        assert_eq!(
+            solve_iteration_fixed(|x| x, f64::NAN, 3),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert_eq!(
+            solve_iteration_fixed(|_| f64::INFINITY, 0.0, 3),
+            Err(SolveError::NonFiniteInput)
+        );
+
+        assert_eq!(
+            solve_newton(|x| x, |_| 1.0, f64::NAN, 1e-6, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert_eq!(
+            solve_newton(|_| f64::NAN, |_| 1.0, 0.0, 1e-6, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert_eq!(
+            solve_halley(|x| x, |_| 1.0, |_| 0.0, f64::NAN, 1e-6, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert_eq!(
+            solve_halley(|_| f64::NAN, |_| 1.0, |_| 0.0, 0.0, 1e-6, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert!(matches!(
+            solve_halley(|x| x * x - 2.0, |x| 2.0 * x, |_| 2.0, 10.0, 1e-15, 1),
+            Err(SolveError::MaxIterationsExceeded { .. })
+        ));
+
+        assert_eq!(
+            solve_brent(|x| x, 2.0, 1.0, 1e-6, 5),
+            Err(SolveError::InvalidBracket)
+        );
+        assert_eq!(
+            solve_brent(|_| f64::NAN, 0.0, 1.0, 1e-6, 5),
+            Err(SolveError::NonFiniteInput)
+        );
+        assert_eq!(
+            solve_brent(|x| x * x + 1.0, 0.0, 1.0, 1e-6, 5),
+            Err(SolveError::InvalidBracket)
+        );
+        assert!(matches!(
+            solve_brent(|x| x * x * x - 2.0, 0.0, 2.0, 1e-15, 1),
+            Err(SolveError::MaxIterationsExceeded { .. })
+        ));
+    }
 }
