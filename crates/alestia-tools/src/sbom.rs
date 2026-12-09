@@ -1,4 +1,4 @@
-//! CycloneDX 1.5 JSON Software Bill of Materials (SBOM) generator (`US-S12-05`).
+//! `CycloneDX` 1.5 JSON Software Bill of Materials (SBOM) generator (`US-S12-05`).
 
 use std::fmt::Write as _;
 use std::fs;
@@ -11,7 +11,7 @@ use crate::error::ToolError;
 pub struct LockPackage {
     /// Crate name.
     pub name: String,
-    /// SemVer version string.
+    /// `SemVer` version string.
     pub version: String,
     /// Optional registry source URL (absent for workspace members).
     pub source: Option<String>,
@@ -19,7 +19,7 @@ pub struct LockPackage {
     pub checksum: Option<String>,
 }
 
-/// Structured CycloneDX 1.5 SBOM metadata and component list.
+/// Structured `CycloneDX` 1.5 SBOM metadata and component list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SbomDocument {
     /// Root application name (e.g. `"alestia"`).
@@ -33,7 +33,7 @@ pub struct SbomDocument {
 }
 
 impl SbomDocument {
-    /// Serialize the SBOM as a deterministic CycloneDX 1.5 JSON document.
+    /// Serialize the SBOM as a deterministic `CycloneDX` 1.5 JSON document.
     #[must_use]
     pub fn to_cyclonedx_json(&self) -> String {
         let mut out = String::with_capacity(self.components.len() * 192 + 512);
@@ -156,7 +156,7 @@ pub fn parse_cargo_lock(lock_text: &str) -> Result<Vec<LockPackage>, ToolError> 
     Ok(packages)
 }
 
-/// Generate a CycloneDX 1.5 [`SbomDocument`] from a `Cargo.lock` file path.
+/// Generate a `CycloneDX` 1.5 [`SbomDocument`] from a `Cargo.lock` file path.
 ///
 /// # Errors
 /// Returns [`ToolError::Io`] or [`ToolError::InvalidArgument`] if the lockfile cannot be read or parsed.

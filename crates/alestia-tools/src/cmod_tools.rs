@@ -54,6 +54,10 @@ impl Default for ThreeDsToCmodOptions {
 
 /// Options controlling `cmodfix` normalization and geometry processing.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "CLI options struct maps directly to independent cmodfix boolean flags"
+)]
 pub struct CmodFixOptions {
     /// Output CMOD format (ASCII or binary).
     pub format: CmodFormat,
@@ -168,7 +172,7 @@ pub fn convert_3ds_to_cmod(
             if tri_mesh.points.is_empty() || tri_mesh.faces.is_empty() {
                 continue;
             }
-            let cmod_mesh = convert_3ds_mesh(tri_mesh, &material_lookup, options)?;
+            let cmod_mesh = convert_3ds_mesh(tri_mesh, &material_lookup, *options)?;
             meshes.push(cmod_mesh);
         }
     }
@@ -207,7 +211,7 @@ pub fn convert_3ds_bytes_to_cmod_bytes(
 fn convert_3ds_mesh(
     mesh: &M3dTriangleMesh,
     material_lookup: &HashMap<&str, u32>,
-    options: &ThreeDsToCmodOptions,
+    options: ThreeDsToCmodOptions,
 ) -> Result<CmodMesh, ToolError> {
     let vertex_count_usize = mesh.points.len();
     let vertex_count = u32::try_from(vertex_count_usize)
@@ -944,7 +948,8 @@ fn read_raw_words(words: &[u32], offset: usize, count: usize) -> Option<[u32; 4]
 /// Returns [`ToolError::InvalidArgument`] when slice/stack counts, radius, or oblateness are out of range.
 #[expect(
     clippy::cast_precision_loss,
-    reason = "slice/stack indices (<= 2048) fit exactly in IEEE-754 f32"
+    clippy::too_many_lines,
+    reason = "slice/stack indices (<= 2048) fit exactly in f32 and procedural sphere assembly is cohesive"
 )]
 pub fn generate_cmod_sphere(options: &CmodSphereOptions) -> Result<CmodModel, ToolError> {
     if options.slices < 3 || options.slices > MAX_SPHERE_SLICES {
@@ -1004,37 +1009,38 @@ pub fn generate_cmod_sphere(options: &CmodSphereOptions) -> Result<CmodModel, To
     let vertex_count = (options.stacks + 1) * ring_stride;
     let mut vertex_data = Vec::with_capacity(vertex_count as usize * vertex_desc.stride_words());
 
-    let a = options.radius;
-    let b = options.radius * (1.0 - options.oblateness);
-    let inv_a2 = 1.0 / (a * a);
-    let inv_b2 = 1.0 / (b * b);
+    let eq_radius = options.radius;
+    let polar_radius = options.radius * (1.0 - options.oblateness);
+    let inv_eq_r2 = 1.0 / (eq_radius * eq_radius);
+    let inv_polar_r2 = 1.0 / (polar_radius * polar_radius);
 
     for stack in 0..=options.stacks {
-        let v = stack as f32 / options.stacks as f32;
-        let theta = v * PI;
+        let tex_v = stack as f32 / options.stacks as f32;
+        let theta = tex_v * PI;
         let sin_theta = theta.sin();
         let cos_theta = theta.cos();
 
         for slice in 0..=options.slices {
-            let u = slice as f32 / options.slices as f32;
-            let phi = u * TAU;
+            let tex_u = slice as f32 / options.slices as f32;
+            let phi = tex_u * TAU;
             let sin_phi = phi.sin();
             let cos_phi = phi.cos();
 
-            let x = a * sin_theta * cos_phi;
-            let y = b * cos_theta;
-            let z = a * sin_theta * sin_phi;
-            let normal = Vec3::new(x * inv_a2, y * inv_b2, z * inv_a2).normalize();
+            let pos_x = eq_radius * sin_theta * cos_phi;
+            let pos_y = polar_radius * cos_theta;
+            let pos_z = eq_radius * sin_theta * sin_phi;
+            let normal =
+                Vec3::new(pos_x * inv_eq_r2, pos_y * inv_polar_r2, pos_z * inv_eq_r2).normalize();
             let tangent = Vec3::new(-sin_phi, 0.0, cos_phi).normalize();
 
-            vertex_data.push(x.to_bits());
-            vertex_data.push(y.to_bits());
-            vertex_data.push(z.to_bits());
+            vertex_data.push(pos_x.to_bits());
+            vertex_data.push(pos_y.to_bits());
+            vertex_data.push(pos_z.to_bits());
             vertex_data.push(normal.x.to_bits());
             vertex_data.push(normal.y.to_bits());
             vertex_data.push(normal.z.to_bits());
-            vertex_data.push(u.to_bits());
-            vertex_data.push(v.to_bits());
+            vertex_data.push(tex_u.to_bits());
+            vertex_data.push(tex_v.to_bits());
             if options.include_tangents {
                 vertex_data.push(tangent.x.to_bits());
                 vertex_data.push(tangent.y.to_bits());

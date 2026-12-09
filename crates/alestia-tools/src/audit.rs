@@ -260,8 +260,9 @@ pub fn audit_workspace(workspace_root: &Path) -> Result<WorkspaceAuditReport, To
     };
 
     let lockfile_packages = fs::read_to_string(workspace_root.join("Cargo.lock"))
-        .map(|txt| txt.lines().filter(|l| l.trim() == "[[package]]").count())
-        .unwrap_or(0);
+        .map_or(0, |txt| {
+            txt.lines().filter(|l| l.trim() == "[[package]]").count()
+        });
 
     Ok(WorkspaceAuditReport {
         tier1_entrypoints_checked: TIER1_ENTRYPOINTS.len(),

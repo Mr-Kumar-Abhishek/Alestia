@@ -80,9 +80,10 @@ pub fn sample_orbit_to_xyzv(
     let span = end_tdb - start_tdb;
     let steps_f64 = (span / step_days).floor();
     #[expect(
+        clippy::cast_precision_loss,
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
-        reason = "steps_f64 is non-negative and bounded below MAX_TRAJECTORY_SAMPLES before casting"
+        reason = "MAX_TRAJECTORY_SAMPLES (10_000_000) fits exactly in f64 and steps_f64 is bounded"
     )]
     let steps = if steps_f64 > MAX_TRAJECTORY_SAMPLES as f64 {
         return Err(ToolError::InvalidArgument(format!(
