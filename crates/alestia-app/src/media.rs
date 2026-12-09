@@ -122,8 +122,8 @@ pub mod audio {
         /// headless verification and audio output buffers.
         #[must_use]
         #[expect(
-            clippy::cast_precision_loss,
-            reason = "audio frame index and sample rate convert cleanly to f32/f64"
+            clippy::cast_possible_truncation,
+            reason = "audio phase wraps smoothly in f32 sine synthesis"
         )]
         pub fn mix_stereo_f32(&mut self, frame_count: usize) -> Vec<f32> {
             let mut out = vec![0.0_f32; frame_count * 2];
@@ -162,7 +162,7 @@ pub mod video {
     pub enum CaptureFormat {
         /// Numbered lossless PNG frame sequence (`frame_000000.png`, ...).
         PngSequence,
-        /// Uncompressed `YUV4MPEG2` (`.y4m`) stream readable directly by FFmpeg/VLC.
+        /// Uncompressed `YUV4MPEG2` (`.y4m`) stream readable directly by `FFmpeg`/VLC.
         Y4mStream,
     }
 
@@ -329,7 +329,7 @@ mod tests {
         audio.pause(0);
         assert_eq!(audio.channels()[0].state, PlaybackState::Paused);
         audio.stop(0);
-        assert!(audio.channels().is_empty());
+        assert_eq!(audio.channels(), []);
 
         // Headless Y4M video stream capture
         let tmp_dir = std::env::temp_dir().join("alestia_sprint11_capture_test");
