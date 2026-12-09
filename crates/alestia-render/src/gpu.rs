@@ -16,12 +16,18 @@ use std::fmt;
 use glam::{Mat4, Vec2, Vec3, Vec4};
 
 use crate::color_space::{HdrOutputConfig, post_process_pixel};
+use crate::mesh_and_effects::{CmodGpuVertex, CometTailVertex, TidalVertex};
+use crate::planet::PlanetVertex;
 use crate::psf::{
     PsfFrameParams, PsfStarBatch, PsfStarInstance, psf_glow_effective_radius, psf_glow_eval,
     psf_point_eval,
 };
 use crate::queue::FrameRenderPlan;
-use crate::shaders::{POST_SRGB_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL};
+use crate::rings::RingVertex;
+use crate::shaders::{
+    ATMOSPHERE_WGSL, CMOD_WGSL, COMET_WGSL, PLANET_WGSL, POST_SRGB_WGSL, PSF_GLOW_WGSL,
+    PSF_STAR_WGSL, RING_WGSL, TIDAL_WGSL,
+};
 
 /// Texture format used for the linear-light HDR scene framebuffer (`FR-032`).
 pub const HDR_COLOR_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
@@ -960,6 +966,268 @@ impl StarfieldRenderer {
     }
 }
 
+/// Compiled `wgpu::RenderPipeline` bundle for planetary surfaces, rings, atmospheres,
+/// CMOD/3DS meshes, comet tails, and tidal distortion plumes (`FR-034`..`FR-036`).
+pub struct SolarSystemPipelines {
+    /// Opaque `LodSphereMesh` planet pipeline (`planet.wgsl`).
+    pub planet: wgpu::RenderPipeline,
+    /// Alpha-blended planetary ring pipeline (`ring.wgsl`).
+    pub ring: wgpu::RenderPipeline,
+    /// Additive/alpha Rayleigh-Mie atmosphere limb pipeline (`atmosphere.wgsl`).
+    pub atmosphere: wgpu::RenderPipeline,
+    /// CMOD/3DS spacecraft & asteroid mesh pipeline (`cmod.wgsl`).
+    pub cmod: wgpu::RenderPipeline,
+    /// Additive parabolic comet tail pipeline (`comet.wgsl`).
+    pub comet: wgpu::RenderPipeline,
+    /// Additive tidal distortion / Roche-lobe pipeline (`tidal.wgsl`).
+    pub tidal: wgpu::RenderPipeline,
+}
+
+impl fmt::Debug for SolarSystemPipelines {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SolarSystemPipelines")
+            .finish_non_exhaustive()
+    }
+}
+
+impl SolarSystemPipelines {
+    /// Compile all 6 Sprint 8 WGSL shaders into linear `Rgba16Float` HDR render pipelines.
+    #[must_use]
+    pub fn new(device: &wgpu::Device) -> Self {
+        let planet = Self::build_pipeline(
+            device,
+            "alestia-planet-pipeline",
+            PLANET_WGSL,
+            PlanetVertex::BYTE_STRIDE as u64,
+            &[
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 0,
+                    shader_location: 0,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 12,
+                    shader_location: 1,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x4,
+                    offset: 24,
+                    shader_location: 2,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x2,
+                    offset: 40,
+                    shader_location: 3,
+                },
+            ],
+            wgpu::BlendState::REPLACE,
+            true,
+            Some(wgpu::Face::Back),
+        );
+
+        let ring = Self::build_pipeline(
+            device,
+            "alestia-ring-pipeline",
+            RING_WGSL,
+            RingVertex::BYTE_STRIDE as u64,
+            &[
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 0,
+                    shader_location: 0,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x2,
+                    offset: 12,
+                    shader_location: 1,
+                },
+            ],
+            wgpu::BlendState::ALPHA_BLENDING,
+            false,
+            None,
+        );
+
+        let atmosphere = Self::build_pipeline(
+            device,
+            "alestia-atmosphere-pipeline",
+            ATMOSPHERE_WGSL,
+            12,
+            &[wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x3,
+                offset: 0,
+                shader_location: 0,
+            }],
+            wgpu::BlendState::ALPHA_BLENDING,
+            false,
+            Some(wgpu::Face::Front),
+        );
+
+        let cmod = Self::build_pipeline(
+            device,
+            "alestia-cmod-pipeline",
+            CMOD_WGSL,
+            CmodGpuVertex::BYTE_STRIDE as u64,
+            &[
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 0,
+                    shader_location: 0,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 12,
+                    shader_location: 1,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x2,
+                    offset: 24,
+                    shader_location: 2,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x4,
+                    offset: 32,
+                    shader_location: 3,
+                },
+            ],
+            wgpu::BlendState::ALPHA_BLENDING,
+            true,
+            Some(wgpu::Face::Back),
+        );
+
+        let additive = wgpu::BlendState {
+            color: wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::SrcAlpha,
+                dst_factor: wgpu::BlendFactor::One,
+                operation: wgpu::BlendOperation::Add,
+            },
+            alpha: wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::One,
+                dst_factor: wgpu::BlendFactor::One,
+                operation: wgpu::BlendOperation::Add,
+            },
+        };
+
+        let comet = Self::build_pipeline(
+            device,
+            "alestia-comet-pipeline",
+            COMET_WGSL,
+            CometTailVertex::BYTE_STRIDE as u64,
+            &[
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 0,
+                    shader_location: 0,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 12,
+                    shader_location: 1,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32,
+                    offset: 24,
+                    shader_location: 2,
+                },
+            ],
+            additive,
+            false,
+            None,
+        );
+
+        let tidal = Self::build_pipeline(
+            device,
+            "alestia-tidal-pipeline",
+            TIDAL_WGSL,
+            TidalVertex::BYTE_STRIDE as u64,
+            &[
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 0,
+                    shader_location: 0,
+                },
+                wgpu::VertexAttribute {
+                    format: wgpu::VertexFormat::Float32x3,
+                    offset: 12,
+                    shader_location: 1,
+                },
+            ],
+            additive,
+            false,
+            None,
+        );
+
+        Self {
+            planet,
+            ring,
+            atmosphere,
+            cmod,
+            comet,
+            tidal,
+        }
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "shared pipeline builder parameterizes shader, vertex layout, blend, depth write, and culling"
+    )]
+    fn build_pipeline(
+        device: &wgpu::Device,
+        label: &str,
+        source: &str,
+        stride: u64,
+        attributes: &[wgpu::VertexAttribute],
+        blend: wgpu::BlendState,
+        depth_write: bool,
+        cull_mode: Option<wgpu::Face>,
+    ) -> wgpu::RenderPipeline {
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some(label),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
+        });
+        let layout = wgpu::VertexBufferLayout {
+            array_stride: stride,
+            step_mode: wgpu::VertexStepMode::Vertex,
+            attributes,
+        };
+        device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some(label),
+            layout: None,
+            vertex: wgpu::VertexState {
+                module: &shader,
+                entry_point: Some("vs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                buffers: &[Some(layout)],
+            },
+            primitive: wgpu::PrimitiveState {
+                topology: wgpu::PrimitiveTopology::TriangleList,
+                cull_mode,
+                ..wgpu::PrimitiveState::default()
+            },
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: DEPTH_FORMAT,
+                depth_write_enabled: Some(depth_write),
+                depth_compare: Some(wgpu::CompareFunction::LessEqual),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: wgpu::MultisampleState::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &shader,
+                entry_point: Some("fs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: HDR_COLOR_FORMAT,
+                    blend: Some(blend),
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+            }),
+            multiview_mask: None,
+            cache: None,
+        })
+    }
+}
+
 /// Deterministic pure-Rust software starfield renderer matching `psf_star.wgsl`,
 /// `psf_glow.wgsl`, and `post_srgb.wgsl` pixel-for-pixel for headless regression testing.
 #[derive(Clone, Debug)]
@@ -1177,6 +1445,10 @@ mod tests {
         let pixels = target.readback_rgba8(gpu.device())?;
         assert_eq!(pixels.len(), 64 * 64 * 4);
         assert!(OffscreenHdrTarget::new(gpu.device(), 0, 64).is_err());
+
+        // Verify all 6 Sprint 8 solar-system pipelines compile cleanly on wgpu.
+        let solar = SolarSystemPipelines::new(gpu.device());
+        let _ = format!("{solar:?}");
         Ok(())
     }
 

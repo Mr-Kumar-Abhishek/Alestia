@@ -13,14 +13,32 @@ pub const PSF_GLOW_WGSL: &str = include_str!("../shaders/psf_glow.wgsl");
 pub const STAR_WGSL: &str = include_str!("../shaders/star.wgsl");
 /// Legacy large-star / glare billboard WGSL module.
 pub const LARGE_STAR_WGSL: &str = include_str!("../shaders/largestar.wgsl");
+/// Planetary surface WGSL module (diffuse, normal, specular, night-lights, clouds, eclipses).
+pub const PLANET_WGSL: &str = include_str!("../shaders/planet.wgsl");
+/// Planetary ring WGSL module (optical-depth alpha + planet-on-ring shadow).
+pub const RING_WGSL: &str = include_str!("../shaders/ring.wgsl");
+/// Rayleigh/Mie atmospheric limb scattering WGSL module.
+pub const ATMOSPHERE_WGSL: &str = include_str!("../shaders/atmosphere.wgsl");
+/// CMOD/3DS spacecraft & asteroid mesh WGSL module (`#2784` sRGB-correct).
+pub const CMOD_WGSL: &str = include_str!("../shaders/cmod.wgsl");
+/// Procedural comet ion & dust tail WGSL module.
+pub const COMET_WGSL: &str = include_str!("../shaders/comet.wgsl");
+/// Tidal distortion / Roche-lobe plume WGSL module.
+pub const TIDAL_WGSL: &str = include_str!("../shaders/tidal.wgsl");
 
-/// All embedded Sprint 7 shader sources paired with diagnostic labels.
+/// All embedded WGSL shader sources paired with diagnostic labels.
 pub const ALL_SHADERS: &[(&str, &str)] = &[
     ("post_srgb.wgsl", POST_SRGB_WGSL),
     ("psf_star.wgsl", PSF_STAR_WGSL),
     ("psf_glow.wgsl", PSF_GLOW_WGSL),
     ("star.wgsl", STAR_WGSL),
     ("largestar.wgsl", LARGE_STAR_WGSL),
+    ("planet.wgsl", PLANET_WGSL),
+    ("ring.wgsl", RING_WGSL),
+    ("atmosphere.wgsl", ATMOSPHERE_WGSL),
+    ("cmod.wgsl", CMOD_WGSL),
+    ("comet.wgsl", COMET_WGSL),
+    ("tidal.wgsl", TIDAL_WGSL),
 ];
 
 /// Errors reported while parsing or validating a WGSL module with `naga`.

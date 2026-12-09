@@ -16,13 +16,22 @@
 //! assert!(HdrOutputConfig::default().srgb_rendering);
 //! ```
 
+pub mod atmosphere;
 pub mod color_space;
 pub mod context;
 pub mod gpu;
+pub mod mesh_and_effects;
+pub mod planet;
 pub mod psf;
 pub mod queue;
+pub mod rings;
 pub mod shaders;
+pub mod virtual_tex_stream;
 
+pub use atmosphere::{
+    AtmosphereParams, AtmosphereSample, integrate_atmosphere_limb, mie_phase, ray_sphere_intersect,
+    rayleigh_phase,
+};
 pub use color_space::{
     HALF_FLOAT_MAX, HdrOutputConfig, MaterialColorSpace, ToneMappingMode, convert_overlay_color,
     linear_to_srgb, linear_to_srgb_channel, post_process_pixel, srgb_to_linear,
@@ -32,7 +41,15 @@ pub use context::{PipelineState, RenderContext, RenderPass, ResolvedMaterial};
 pub use gpu::{
     DEPTH_FORMAT, FrameUniforms, GpuContext, GpuError, HDR_COLOR_FORMAT, OFFSCREEN_OUTPUT_FORMAT,
     OffscreenHdrTarget, PostProcessUniforms, RenderTargetDesc, SoftwareStarfieldRenderer,
-    StarfieldRenderer, aligned_bytes_per_row,
+    SolarSystemPipelines, StarfieldRenderer, aligned_bytes_per_row,
+};
+pub use mesh_and_effects::{
+    CmodGpuSubmesh, CmodGpuVertex, CometTailGeometry, CometTailVertex, TidalDistortionMesh,
+    TidalVertex, prepare_cmod_model,
+};
+pub use planet::{
+    EclipseShadow, LightSource, LodSphereMesh, MAX_ECLIPSE_SHADOWS, PlanetMaterial, PlanetVertex,
+    eclipse_shadow_factor, shade_planet_surface,
 };
 pub use psf::{
     BASE_STAR_DISC_SIZE, GLARE_OPACITY, LegacyPointAppearance, MAX_SCALED_DISC_STAR_SIZE,
@@ -43,9 +60,17 @@ pub use psf::{
     psf_reflective_glow_onset, psf_soft_clip, spectral_class_linear_color,
 };
 pub use queue::{CameraProjection, FrameRenderPlan, IntervalPass, perspective_wgpu};
+pub use rings::{
+    RingGeometry, RingVertex, planet_shadow_on_ring, ring_shadow_on_planet,
+    ring_system_render_entries, shade_ring_fragment,
+};
 pub use shaders::{
-    ALL_SHADERS, LARGE_STAR_WGSL, POST_SRGB_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL, STAR_WGSL,
-    ShaderValidationError, validate_wgsl,
+    ALL_SHADERS, ATMOSPHERE_WGSL, CMOD_WGSL, COMET_WGSL, LARGE_STAR_WGSL, PLANET_WGSL,
+    POST_SRGB_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL, RING_WGSL, STAR_WGSL, ShaderValidationError,
+    TIDAL_WGSL, validate_wgsl,
+};
+pub use virtual_tex_stream::{
+    ResolvedTile, StreamerStats, TileDecodeFn, TileUvRect, VirtualTextureStreamer,
 };
 
 /// Crate version string.
