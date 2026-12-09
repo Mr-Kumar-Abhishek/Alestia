@@ -56,4 +56,4 @@
 - [x] CycloneDX 1.5 JSON SBOM generator (`alestia-tools sbom`) integrated into `.github/workflows/release.yml` for Linux, Windows, and macOS release bundles.
 - [x] Temporary `debug` branch push trigger removed from `.github/workflows/release.yml` so releases cut exclusively from `v*` tags or manual `workflow_dispatch`.
 - [x] Duplicate DoD item numbering in [01-SDLC.md](./01-SDLC.md) resolved.
-- [ ] Push `feat/sprint4-catalog-loaders` / open PR to `master`, verify GitHub Actions (`ci.yml` including `taplo`, `rustfmt`, `clippy`, `cargo-deny`, `wasm-bindgen`, and `cargo-llvm-cov`), and tag `v1.0.0-rc.1`.
+- [x] Push `feat/sprint4-catalog-loaders` / merge PR #3 into `master` (`f1c7468`), verify GitHub Actions (`ci.yml` including `taplo`, `rustfmt`, `clippy`, `cargo-deny`, `wasm-bindgen`, 3-OS `test-matrix`, and `cargo-llvm-cov` at **87.09%** line coverage), publish [07-COCOMO-REPORT.md](./07-COCOMO-REPORT.md) + GitHub Pages (`e00c894`), bump workspace to `1.0.0-rc.1`, and tag `v1.0.0-rc.1`.

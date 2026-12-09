@@ -1391,7 +1391,7 @@ fn install_celx_environment<'gc>(
 ) -> Result<(), piccolo::Error<'gc>> {
     // Version globals checked by upstream `version.celx`.
     ctx.set_global("_VERSION", "Lua 5.4 (Alestia/piccolo)")?;
-    ctx.set_global("_RELEASE", "Alestia 0.1.0")?;
+    ctx.set_global("_RELEASE", "Alestia 1.0.0-rc.1")?;
     ctx.set_global("_LUAJIT_VERSION", Value::Nil)?;
 
     // Sandboxed print(...) captures output into ScriptHost::log_output.
@@ -1438,7 +1438,7 @@ fn install_celx_environment<'gc>(
         ctx,
         "version",
         Callback::from_fn(&ctx, |ctx, _, mut stack| {
-            stack.replace(ctx, "Alestia 0.1.0 (Celestia 1.7.0 compatible)");
+            stack.replace(ctx, "Alestia 1.0.0-rc.1 (Celestia 1.7.0 compatible)");
             Ok(CallbackReturn::Return)
         }),
     )?;
