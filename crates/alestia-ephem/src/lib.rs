@@ -30,6 +30,7 @@ pub mod rotation;
 pub mod sampled;
 #[cfg(feature = "spice")]
 pub mod spice;
+pub mod tass17;
 pub mod vsop87;
 
 /// Crate version string.
@@ -56,3 +57,4 @@ pub use rotation::{
     CachingRotationModel, ConstantOrientation, PrecessingRotationModel, RotationModel,
     UniformRotationModel,
 };
+pub use tass17::{Tass17Error, Tass17Moon, Tass17Orbit, create_tass17_orbit};
