@@ -281,7 +281,7 @@ fn background_star(px: u32, py: u32, yaw_deg: f32, pitch_deg: f32) -> Vec3 {
     h ^= h >> 15;
     h = h.wrapping_mul(0x2c1b_3c6d);
     h ^= h >> 12;
-    if (h & 0x03ff) == 0 {
+    if h.trailing_zeros() >= 10 {
         let tint = (h >> 16) & 3;
         match tint {
             0 => Vec3::new(0.85, 0.92, 1.35),
@@ -453,7 +453,7 @@ mod tests {
         }
 
         let orbit = render_interactive_orbit_rgba(25.0, -10.0, 1.3, 48, 36);
-        let has_lit_pixel = orbit.chunks_exact(4).any(|px| px[0] > 40 || px[2] > 40);
+        let has_lit_pixel = orbit.as_chunks::<4>().0.iter().any(|px| px[0] > 40 || px[2] > 40);
         if orbit.len() != 48 * 36 * 4 || !has_lit_pixel {
             return Err("Interactive orbit frame was empty or wrong size".to_owned());
         }
