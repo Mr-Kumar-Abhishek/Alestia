@@ -10,6 +10,7 @@ use crate::cmod_tools::{
     convert_3ds_bytes_to_cmod_bytes, fix_cmod_bytes, generate_cmod_sphere_bytes,
 };
 use crate::error::ToolError;
+use crate::profiler::{ProfileConfig, run_frame_budget_profile};
 use crate::stardb_tools::{
     StarDbVersion, compile_stc_to_stars_dat, dump_cross_index, dump_stars_dat,
     parse_cross_index_text, write_cross_index,
@@ -35,6 +36,7 @@ SUBCOMMANDS:
   stardb dump <in.dat> [out.txt]             Dump binary stars.dat records as text
   xindex build <in.txt> <out.dat>            Compile text mapping into binary CELINDEX .dat
   xindex dump <in.dat> [out.txt]             Dump binary CELINDEX .dat records as text
+  profile [--stars <n>] [--frames <n>] [--json] Run startup & frame-budget profile (NFR-001/004)
   --version | -V                             Print version information
   --help | -h | help                         Show this message";
 
@@ -61,6 +63,7 @@ pub fn run_cli(args: &[String]) -> Result<String, ToolError> {
         "spice2xyzv" => run_spice2xyzv(rest),
         "stardb" => run_stardb(rest),
         "xindex" => run_xindex(rest),
+        "profile" => run_profile(rest),
         other => Err(ToolError::InvalidArgument(format!(
             "unknown subcommand '{other}' (run `alestia-tools --help` for usage)"
         ))),
@@ -428,6 +431,36 @@ fn run_xindex(args: &[String]) -> Result<String, ToolError> {
         other => Err(ToolError::InvalidArgument(format!(
             "xindex: unknown subcommand '{other}' (expected 'build' or 'dump')"
         ))),
+    }
+}
+
+fn run_profile(args: &[String]) -> Result<String, ToolError> {
+    let mut cfg = ProfileConfig::default();
+    let mut emit_json = false;
+    let mut idx = 0_usize;
+
+    while idx < args.len() {
+        match args[idx].as_str() {
+            "--stars" => cfg.star_count = parse_next_u32(args, &mut idx, "--stars")? as usize,
+            "--frames" => cfg.frames = parse_next_u32(args, &mut idx, "--frames")? as usize,
+            "--warmup" => {
+                cfg.warmup_frames = parse_next_u32(args, &mut idx, "--warmup")? as usize;
+            }
+            "--json" => emit_json = true,
+            flag => {
+                return Err(ToolError::InvalidArgument(format!(
+                    "profile: unknown option '{flag}'"
+                )));
+            }
+        }
+        idx += 1;
+    }
+
+    let report = run_frame_budget_profile(&cfg)?;
+    if emit_json {
+        Ok(report.to_json())
+    } else {
+        Ok(report.to_text())
     }
 }
 

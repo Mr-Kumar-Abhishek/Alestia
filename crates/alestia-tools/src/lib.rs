@@ -22,6 +22,7 @@
 pub mod cli;
 pub mod cmod_tools;
 pub mod error;
+pub mod profiler;
 pub mod stardb_tools;
 pub mod traj_tools;
 
@@ -35,6 +36,10 @@ pub use cmod_tools::{
     fix_cmod_model, generate_cmod_sphere, generate_cmod_sphere_bytes, serialize_cmod,
 };
 pub use error::ToolError;
+pub use profiler::{
+    FrameBudgetSpec, LatencySummary, MAX_PROFILE_FRAMES, MAX_PROFILE_STARS, ProfileConfig,
+    ProfileReport, compute_latency_summary, run_frame_budget_profile,
+};
 pub use stardb_tools::{
     StarBinaryRecord, StarDbVersion, compile_stc_to_stars_dat, dump_cross_index, dump_stars_dat,
     parse_cross_index_text, write_cross_index, write_stars_dat,
