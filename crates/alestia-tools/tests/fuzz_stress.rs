@@ -67,7 +67,7 @@ impl SplitMix64 {
             match self.next_usize(4) {
                 0 if !out.is_empty() => {
                     let pos = self.next_usize(out.len());
-                    out[pos] ^= 1_u8 << (self.next_usize(8) as u8);
+                    out[pos] ^= 1_u8 << self.next_usize(8);
                 }
                 1 if !out.is_empty() => {
                     let pos = self.next_usize(out.len());
@@ -151,10 +151,10 @@ fn fuzz_stress_catalog_and_binary_star_loaders_never_panic_or_oom() {
     assert!(load_cross_index(&bad_xidx, StarCatalog::HenryDraper, &mut name_db).is_err());
 
     let seed_cfg = br#"Configuration { SRGBRendering true ToneMappingMode "ACES" StarDatabase "data/stars.dat" }"#;
-    let seed_stc = br#"32349 "Sirius" { RA 101.287 Dec -16.716 Distance 8.601 SpectralType "A1V" AppMag -1.46 }"#;
-    let seed_ssc =
+    let seed_hip = br#"32349 "Sirius" { RA 101.287 Dec -16.716 Distance 8.601 SpectralType "A1V" AppMag -1.46 }"#;
+    let seed_bod =
         br#""Earth" "Sol" { Radius 6378.137 EllipticalOrbit { Period 1.0 SemiMajorAxis 1.0 } }"#;
-    let seed_dsc =
+    let seed_gal =
         br#"Galaxy "M31" { RA 0.712 Dec 41.269 Distance 2.5e6 Type "Sb" Radius 110000 }"#;
 
     let mut rng = SplitMix64::new(0xCA7A_1065_2026_0002);
@@ -170,29 +170,29 @@ fn fuzz_stress_catalog_and_binary_star_loaders_never_panic_or_oom() {
         let mut cfg = CelestiaConfig::default();
         let _ = read_celestia_config_str(&cfg_mut, &mut cfg);
 
-        let stc_mut = String::from_utf8_lossy(&rng.mutate(seed_stc)).into_owned();
-        let mut stc_db = StarDatabase::new();
+        let hip_mut = String::from_utf8_lossy(&rng.mutate(seed_hip)).into_owned();
+        let mut hip_db = StarDatabase::new();
         let mut cats = UserCategoryManager::new();
         let mut state = StcLoaderState::new();
-        let mut stc_diags = Vec::new();
+        let mut hip_diags = Vec::new();
         let _ = load_stc(
-            &stc_mut,
-            &mut stc_db,
+            &hip_mut,
+            &mut hip_db,
             &mut cats,
             &mut state,
-            &mut stc_diags,
+            &mut hip_diags,
             "",
         );
 
-        let ssc_mut = String::from_utf8_lossy(&rng.mutate(seed_ssc)).into_owned();
+        let bod_mut = String::from_utf8_lossy(&rng.mutate(seed_bod)).into_owned();
         let mut ssys = SolarSystemCatalog::new();
-        let mut ssc_diags = Vec::new();
-        let _ = load_ssc(&ssc_mut, &mut ssys, &mut cats, &mut ssc_diags, "");
+        let mut bod_diags = Vec::new();
+        let _ = load_ssc(&bod_mut, &mut ssys, &mut cats, &mut bod_diags, "");
 
-        let dsc_mut = String::from_utf8_lossy(&rng.mutate(seed_dsc)).into_owned();
+        let gal_mut = String::from_utf8_lossy(&rng.mutate(seed_gal)).into_owned();
         let mut dso_db = DsoDatabase::new();
-        let mut dsc_diags = Vec::new();
-        let _ = load_dsc(&dsc_mut, &mut dso_db, &mut cats, &mut dsc_diags, "");
+        let mut gal_diags = Vec::new();
+        let _ = load_dsc(&gal_mut, &mut dso_db, &mut cats, &mut gal_diags, "");
 
         if i % 5 == 0 {
             let mut bin = Vec::from(&b"CELXYZV\0"[..]);
