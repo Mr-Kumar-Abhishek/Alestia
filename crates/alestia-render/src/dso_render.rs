@@ -89,8 +89,11 @@ impl GalaxyTemplate {
     /// Generate a deterministic galaxy sprite cloud for `galaxy_type`.
     #[must_use]
     #[expect(
+        clippy::cast_possible_truncation,
         clippy::cast_precision_loss,
-        reason = "small loop counts and ellipticity 0..=7 convert cleanly to f32"
+        clippy::cast_sign_loss,
+        clippy::too_many_lines,
+        reason = "Hubble galaxy template generator converts bounded counts/fractions to f32/usize"
     )]
     pub fn generate(galaxy_type: GalaxyType, blob_count: usize, seed: u64) -> Self {
         let count = blob_count.max(16);

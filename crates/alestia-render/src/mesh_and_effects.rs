@@ -486,7 +486,7 @@ impl TidalDistortionMesh {
             } else {
                 1.0 + 0.35 * (stretch - 1.0) * cos_p * cos_p
             };
-            let color_index = (0.5 * (cos_p + 1.0)).clamp(0.0, 1.0);
+            let color_index = f32::midpoint(cos_p, 1.0).clamp(0.0, 1.0);
 
             for iu in 0..=seg_u {
                 let u = (iu as f32) / (seg_u as f32);

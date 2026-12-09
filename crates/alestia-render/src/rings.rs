@@ -218,7 +218,7 @@ pub fn shade_ring_fragment(
         let shadow = planet_shadow_on_ring(ring_point, light, planet_semi_axes);
         // Phase function combining back-scattering (opposition surge) and forward translucency.
         let cos_phase = l.dot(v).clamp(-1.0, 1.0);
-        let phase = 0.55 + 0.35 * (0.5 * (cos_phase + 1.0)) + 0.10 * (1.0 - cos_phase.abs());
+        let phase = 0.55 + 0.35 * f32::midpoint(cos_phase, 1.0) + 0.10 * (1.0 - cos_phase.abs());
         radiance += ring_tex_linear.truncate() * ring_tint * light.color * (shadow * phase);
     }
 
@@ -284,7 +284,7 @@ mod tests {
 
         for v in &geom.vertices {
             let r = v.position.x.hypot(v.position.z);
-            assert!(v.position.y == 0.0);
+            assert_eq!(v.position.y, 0.0);
             if v.uv.x == 0.0 {
                 assert!((r - 74_500.0).abs() < 1.0);
             } else {

@@ -253,8 +253,6 @@ impl GuideLineBatch {
     /// Append a celestial sky grid (`Equatorial`, `Ecliptic`, `Galactic`, `Horizontal`)
     /// if its corresponding [`RenderFlags`] bit is enabled.
     #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
         clippy::cast_precision_loss,
         reason = "grid angular step counts are small bounded positive integers"
     )]
@@ -281,12 +279,12 @@ impl GuideLineBatch {
             let cos_p = phi.cos();
             let sin_p = phi.sin();
             for s in 0..arc_steps {
-                let lat0 = -FRAC_PI_2 + ((s as f32) / (arc_steps as f32)) * PI;
-                let lat1 = -FRAC_PI_2 + (((s + 1) as f32) / (arc_steps as f32)) * PI;
+                let dec0 = -FRAC_PI_2 + ((s as f32) / (arc_steps as f32)) * PI;
+                let dec1 = -FRAC_PI_2 + (((s + 1) as f32) / (arc_steps as f32)) * PI;
                 let p0 =
-                    rot * Vec3::new(lat0.cos() * cos_p, lat0.sin(), lat0.cos() * sin_p) * radius;
+                    rot * Vec3::new(dec0.cos() * cos_p, dec0.sin(), dec0.cos() * sin_p) * radius;
                 let p1 =
-                    rot * Vec3::new(lat1.cos() * cos_p, lat1.sin(), lat1.cos() * sin_p) * radius;
+                    rot * Vec3::new(dec1.cos() * cos_p, dec1.sin(), dec1.cos() * sin_p) * radius;
                 self.push_segment(p0, p1, color);
             }
         }
@@ -330,11 +328,11 @@ impl GuideLineBatch {
         for i in 0..lons {
             let phi = ((i as f32) / (lons as f32)) * TAU;
             for s in 0..steps {
-                let lat0 = -FRAC_PI_2 + ((s as f32) / (steps as f32)) * PI;
-                let lat1 = -FRAC_PI_2 + (((s + 1) as f32) / (steps as f32)) * PI;
-                let p0 = Vec3::new(lat0.cos() * phi.cos(), lat0.sin(), lat0.cos() * phi.sin())
+                let dec0 = -FRAC_PI_2 + ((s as f32) / (steps as f32)) * PI;
+                let dec1 = -FRAC_PI_2 + (((s + 1) as f32) / (steps as f32)) * PI;
+                let p0 = Vec3::new(dec0.cos() * phi.cos(), dec0.sin(), dec0.cos() * phi.sin())
                     * inflated;
-                let p1 = Vec3::new(lat1.cos() * phi.cos(), lat1.sin(), lat1.cos() * phi.sin())
+                let p1 = Vec3::new(dec1.cos() * phi.cos(), dec1.sin(), dec1.cos() * phi.sin())
                     * inflated;
                 self.push_segment(p0, p1, color);
             }
@@ -425,7 +423,8 @@ impl GuideLineBatch {
     /// Append a camera-facing 3D object marker (`markers`) centered at `center`.
     #[expect(
         clippy::cast_precision_loss,
-        reason = "small polygon vertex indices convert cleanly to f32"
+        clippy::too_many_arguments,
+        reason = "camera-facing marker emission takes explicit basis vectors and small vertex indices"
     )]
     pub fn push_marker(
         &mut self,
