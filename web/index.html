@@ -15,13 +15,14 @@
           <span id="wasm-badge" class="badge">Loading WebAssembly…</span>
         </div>
         <p class="subtitle">
-          Memory-safe Rust &amp; WebAssembly port of Celestia v1.7.0 — live core utilities running in your browser via
-          <code>wasm32-unknown-unknown</code>.
+          Memory-safe Rust &amp; WebAssembly port of Celestia v1.7.0 — live 3D astronomical rendering and core
+          utilities running in your browser via <code>wasm32-unknown-unknown</code>.
         </p>
         <nav class="links">
           <a href="https://github.com/Mr-Kumar-Abhishek/Alestia" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a href="https://github.com/Mr-Kumar-Abhishek/Alestia/releases" target="_blank" rel="noopener noreferrer">Releases</a>
           <a href="./cocomo.html">COCOMO Cost Report</a>
+          <a href="./api/alestia_render/index.html">3D Render Docs</a>
           <a href="./api/alestia_util/index.html">Rust API Docs</a>
           <a href="./LICENSE">GPL-2.0-or-later License</a>
         </nav>
@@ -30,7 +31,69 @@
 
     <main class="grid">
       <section class="card wide">
-        <h2>1. Celestia Catalog Parser (<code>.ssc</code> / <code>.stc</code> / <code>.dsc</code>)</h2>
+        <h2>1. Live 3D Astronomical Viewport (<code>alestia-render</code> in WebAssembly)</h2>
+        <p>
+          Linear-HDR planetary shading, Rayleigh/Mie atmospheric limb scattering, ACES tone mapping, and all 16
+          <code>alestia-render</code> reference scenes rendered directly inside WebAssembly.
+        </p>
+        <div class="viewport-layout">
+          <div class="viewport-stage">
+            <canvas
+              id="viewport-3d"
+              width="384"
+              height="288"
+              aria-label="Alestia 3D WebAssembly viewport"
+            ></canvas>
+            <div id="viewport-stats" class="viewport-stats">Initializing 3D renderer…</div>
+          </div>
+          <div class="viewport-controls">
+            <label class="field">
+              <span>3D Scene</span>
+              <select id="scene-select">
+                <option value="interactive_orbit">Interactive 3D Earth Orbit &amp; Atmosphere</option>
+              </select>
+            </label>
+            <div id="orbit-controls" class="orbit-controls">
+              <label class="field">
+                <span class="slider-header">
+                  <span>Camera Yaw</span>
+                  <code id="orbit-yaw-val">28°</code>
+                </span>
+                <input id="orbit-yaw" type="range" min="-180" max="180" step="1" value="28" />
+              </label>
+              <label class="field">
+                <span class="slider-header">
+                  <span>Camera Pitch</span>
+                  <code id="orbit-pitch-val">-14°</code>
+                </span>
+                <input id="orbit-pitch" type="range" min="-75" max="75" step="1" value="-14" />
+              </label>
+              <label class="field">
+                <span class="slider-header">
+                  <span>HDR Exposure</span>
+                  <code id="orbit-exposure-val">1.25</code>
+                </span>
+                <input id="orbit-exposure" type="range" min="0.4" max="3.5" step="0.05" value="1.25" />
+              </label>
+              <div class="viewport-actions">
+                <label class="checkbox-row">
+                  <input id="orbit-autorotate" type="checkbox" checked />
+                  <span>Auto-rotate orbit</span>
+                </label>
+                <button id="orbit-reset" type="button" class="pill">Reset Camera</button>
+              </div>
+            </div>
+            <p class="viewport-hint">
+              Drag on the canvas to orbit the camera in interactive mode, or select any of the 16
+              <code>alestia-render</code> 3D reference scenes.
+            </p>
+          </div>
+        </div>
+        <div id="wgsl-status" class="wgsl-bar">Validating WGSL shaders via naga in WebAssembly…</div>
+      </section>
+
+      <section class="card wide">
+        <h2>2. Celestia Catalog Parser (<code>.ssc</code> / <code>.stc</code> / <code>.dsc</code>)</h2>
         <p>Parse Celestia property hashes in real time inside WebAssembly.</p>
         <div class="split">
           <label class="pane">
@@ -54,7 +117,7 @@
       </section>
 
       <section class="card">
-        <h2>2. 128-bit Fixed-Point (<code>R128</code>) <code>cel://</code> Codec</h2>
+        <h2>3. 128-bit Fixed-Point (<code>R128</code>) <code>cel://</code> Codec</h2>
         <p>Convert floating-point coordinates to exact 64.64 Base64 strings and decode them back.</p>
         <label class="field">
           <span>Coordinate (<code>f64</code>)</span>
@@ -75,7 +138,7 @@
       </section>
 
       <section class="card">
-        <h2>3. Bayer Greek Star Designations</h2>
+        <h2>4. Bayer Greek Star Designations</h2>
         <p>Expand Celestia 3-letter star abbreviations into canonical Unicode Greek symbols.</p>
         <label class="field">
           <span>Star Designations (one per line)</span>
@@ -88,7 +151,7 @@ XI12 Bar</textarea>
       </section>
 
       <section class="card">
-        <h2>4. Celestia Color Parser</h2>
+        <h2>5. Celestia Color Parser</h2>
         <p>Parse <code>#rrggbb</code> / <code>#rrggbbaa</code> colors and compute IEC 61966-2-1 linear RGBA.</p>
         <label class="field">
           <span>Hex Color</span>
@@ -101,7 +164,7 @@ XI12 Bar</textarea>
       </section>
 
       <section class="card">
-        <h2>5. Natural Astronomical Sort (<code>strnatcasecmp</code>)</h2>
+        <h2>6. Natural Astronomical Sort (<code>strnatcasecmp</code>)</h2>
         <p>Sort catalog identifiers naturally rather than purely lexicographically.</p>
         <div class="split">
           <label class="pane">
@@ -120,7 +183,7 @@ NGC 224</textarea>
         </div>
       </section>
       <section class="card wide">
-        <h2>6. COCOMO-81 &amp; COCOMO II.2000 Engineering Cost Analysis</h2>
+        <h2>7. COCOMO-81 &amp; COCOMO II.2000 Engineering Cost Analysis</h2>
         <p>
           Full effort, schedule, per-crate allocation, and cost estimation for Alestia's 14-crate workspace
           (<code>master @ f1c7468</code>, verified <code>87.09%</code> CI line coverage).

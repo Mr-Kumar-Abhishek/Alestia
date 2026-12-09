@@ -1,16 +1,194 @@
 import init, {
   alestia_version,
   expand_greek_bayer,
+  list_3d_scenes,
   natural_sort_lines,
   parse_catalog_object,
   parse_color_hex,
   r128_decode_base64,
   r128_encode_base64,
+  render_3d_scene_rgba,
+  render_interactive_orbit_rgba,
+  validate_wgsl_shaders,
 } from "./pkg/alestia_web.js";
 
 function setOutput(el, text, isError = false) {
   el.textContent = text;
   el.classList.toggle("is-error", isError);
+}
+
+function wrapAngleDeg(deg) {
+  let wrapped = ((deg + 180) % 360 + 360) % 360 - 180;
+  if (wrapped === -180 && deg > 0) {
+    wrapped = 180;
+  }
+  return wrapped;
+}
+
+function setupViewport3d() {
+  const canvas = document.getElementById("viewport-3d");
+  const ctx = canvas.getContext("2d");
+  const sceneSelect = document.getElementById("scene-select");
+  const orbitControls = document.getElementById("orbit-controls");
+  const yawInput = document.getElementById("orbit-yaw");
+  const pitchInput = document.getElementById("orbit-pitch");
+  const exposureInput = document.getElementById("orbit-exposure");
+  const yawVal = document.getElementById("orbit-yaw-val");
+  const pitchVal = document.getElementById("orbit-pitch-val");
+  const exposureVal = document.getElementById("orbit-exposure-val");
+  const autorotateInput = document.getElementById("orbit-autorotate");
+  const resetBtn = document.getElementById("orbit-reset");
+  const statsEl = document.getElementById("viewport-stats");
+  const wgslEl = document.getElementById("wgsl-status");
+
+  const sceneLabels = new Map([["interactive_orbit", "Interactive 3D Earth Orbit & Atmosphere"]]);
+  for (const line of list_3d_scenes().split("\n")) {
+    const sep = line.indexOf("|");
+    if (sep <= 0) continue;
+    const id = line.slice(0, sep);
+    const label = line.slice(sep + 1);
+    sceneLabels.set(id, label);
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = label;
+    sceneSelect.appendChild(opt);
+  }
+
+  try {
+    const report = validate_wgsl_shaders();
+    wgslEl.textContent = report;
+    wgslEl.classList.add("ready");
+  } catch (err) {
+    setOutput(wgslEl, `WGSL validation failed: ${err}`, true);
+  }
+
+  const state = {
+    yaw: Number(yawInput.value),
+    pitch: Number(pitchInput.value),
+    exposure: Number(exposureInput.value),
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    lastTick: 0,
+  };
+
+  const syncLabels = () => {
+    yawInput.value = String(Math.round(state.yaw));
+    pitchInput.value = String(Math.round(state.pitch));
+    exposureInput.value = state.exposure.toFixed(2);
+    yawVal.textContent = `${Math.round(state.yaw)}°`;
+    pitchVal.textContent = `${Math.round(state.pitch)}°`;
+    exposureVal.textContent = state.exposure.toFixed(2);
+  };
+
+  const renderFrame = () => {
+    const mode = sceneSelect.value;
+    const isInteractive = mode === "interactive_orbit";
+    orbitControls.classList.toggle("is-disabled", !isInteractive);
+    canvas.classList.toggle("is-interactive", isInteractive);
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const t0 = performance.now();
+    try {
+      const rgba = isInteractive
+        ? render_interactive_orbit_rgba(state.yaw, state.pitch, state.exposure, w, h)
+        : render_3d_scene_rgba(mode, w, h);
+      const dt = performance.now() - t0;
+      const clamped = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength);
+      ctx.putImageData(new ImageData(clamped, w, h), 0, 0);
+      if (isInteractive) {
+        statsEl.textContent =
+          `${w}×${h} · ${dt.toFixed(1)} ms · yaw ${Math.round(state.yaw)}° · pitch ${Math.round(state.pitch)}° · exp ${state.exposure.toFixed(2)}`;
+      } else {
+        const label = sceneLabels.get(mode) || mode;
+        statsEl.textContent = `${w}×${h} · ${dt.toFixed(1)} ms · ${label}`;
+      }
+      statsEl.classList.remove("is-error");
+    } catch (err) {
+      setOutput(statsEl, `3D render failed: ${err}`, true);
+    }
+  };
+
+  sceneSelect.addEventListener("change", renderFrame);
+
+  yawInput.addEventListener("input", () => {
+    state.yaw = Number(yawInput.value);
+    syncLabels();
+    renderFrame();
+  });
+
+  pitchInput.addEventListener("input", () => {
+    state.pitch = Number(pitchInput.value);
+    syncLabels();
+    renderFrame();
+  });
+
+  exposureInput.addEventListener("input", () => {
+    state.exposure = Number(exposureInput.value);
+    syncLabels();
+    renderFrame();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    state.yaw = 28;
+    state.pitch = -14;
+    state.exposure = 1.25;
+    syncLabels();
+    renderFrame();
+  });
+
+  canvas.addEventListener("pointerdown", (ev) => {
+    if (sceneSelect.value !== "interactive_orbit") return;
+    state.dragging = true;
+    state.lastX = ev.clientX;
+    state.lastY = ev.clientY;
+    canvas.setPointerCapture(ev.pointerId);
+    canvas.classList.add("is-dragging");
+  });
+
+  canvas.addEventListener("pointermove", (ev) => {
+    if (!state.dragging || sceneSelect.value !== "interactive_orbit") return;
+    const dx = ev.clientX - state.lastX;
+    const dy = ev.clientY - state.lastY;
+    state.lastX = ev.clientX;
+    state.lastY = ev.clientY;
+    state.yaw = wrapAngleDeg(state.yaw + dx * 0.6);
+    state.pitch = Math.max(-75, Math.min(75, state.pitch + dy * 0.5));
+    syncLabels();
+    renderFrame();
+  });
+
+  const endDrag = (ev) => {
+    if (!state.dragging) return;
+    state.dragging = false;
+    canvas.classList.remove("is-dragging");
+    if (canvas.hasPointerCapture(ev.pointerId)) {
+      canvas.releasePointerCapture(ev.pointerId);
+    }
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  const animate = (now) => {
+    if (
+      autorotateInput.checked &&
+      sceneSelect.value === "interactive_orbit" &&
+      !state.dragging &&
+      !document.hidden &&
+      now - state.lastTick >= 60
+    ) {
+      state.lastTick = now;
+      state.yaw = wrapAngleDeg(state.yaw + 1.5);
+      syncLabels();
+      renderFrame();
+    }
+    requestAnimationFrame(animate);
+  };
+
+  syncLabels();
+  renderFrame();
+  requestAnimationFrame(animate);
 }
 
 async function main() {
@@ -25,6 +203,8 @@ async function main() {
     badge.classList.add("error");
     return;
   }
+
+  setupViewport3d();
 
   const catalogInput = document.getElementById("catalog-input");
   const catalogOutput = document.getElementById("catalog-output");
