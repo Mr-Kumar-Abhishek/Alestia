@@ -18,6 +18,7 @@
 
 pub mod catalog;
 pub mod config;
+pub mod eclipse;
 pub mod loaders;
 
 /// Crate version string.
@@ -34,6 +35,9 @@ pub const DEPENDENCY_VERSIONS: &[&str] = &[
 ];
 
 pub use catalog::{CatalogSession, CatalogStats, UniverseCatalog, load_universe_catalog};
+pub use eclipse::{
+    AuToKmOrbit, EclipseEvent, EclipseKind, EclipseSearchParams, MeeusLunarOrbit, find_eclipses,
+};
 pub use config::{
     AtmosphereRenderConfig, CelestiaConfig, ConfigError, ConfigPaths, FontConfig,
     MeasurementSystem, MouseConfig, ObserverConfig, OutputRenderConfig, ProjectionMode,

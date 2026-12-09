@@ -7,6 +7,9 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::Arc;
 
+use alestia_astro::{
+    abs_mag_to_irradiance, abs_to_app_mag, light_years_to_kilometers_f32, mag_to_irradiance,
+};
 use alestia_ephem::{Orbit, RotationModel};
 use alestia_math::Vec3;
 use alestia_util::canonical_greek_abbreviation;
@@ -231,6 +234,33 @@ impl Star {
     #[must_use]
     pub const fn is_barycenter(&self) -> bool {
         self.details.is_barycenter
+    }
+
+    /// Apparent visual magnitude as seen from `distance_ly` light-years, including extinction.
+    #[must_use]
+    pub fn apparent_magnitude(&self, distance_ly: f32) -> f32 {
+        abs_to_app_mag(self.abs_mag, f64::from(distance_ly)) + self.extinction * distance_ly
+    }
+
+    /// Apparent visual irradiance (`W/m^2`-scaled) at `distance_ly` light-years, including extinction.
+    ///
+    /// Computes in `f64` logarithmic domain when extinction is present so extreme magnitudes
+    /// (`-100..+120`) and extinction corrections remain finite and conservative (`#2776`).
+    #[must_use]
+    pub fn apparent_irradiance(&self, distance_ly: f32) -> f32 {
+        if self.extinction == 0.0 {
+            let km = light_years_to_kilometers_f32(distance_ly);
+            return abs_mag_to_irradiance(self.abs_mag, km);
+        }
+        let app_mag = self.apparent_magnitude(distance_ly);
+        let direct = mag_to_irradiance(app_mag);
+        if self.extinction > 0.0 {
+            let unextincted =
+                abs_mag_to_irradiance(self.abs_mag, light_years_to_kilometers_f32(distance_ly));
+            direct.min(unextincted)
+        } else {
+            direct
+        }
     }
 }
 
