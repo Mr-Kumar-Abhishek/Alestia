@@ -109,20 +109,6 @@ impl SolarSystemBrowser {
     /// Build a hierarchical tree from `(parent_path, name, class_label)` tuples.
     #[must_use]
     pub fn from_flat(items: &[(&str, &str, &str)]) -> Self {
-        let mut by_parent: BTreeMap<String, Vec<(String, String, String)>> = BTreeMap::new();
-        for &(parent, name, class_label) in items {
-            let full_path = if parent.is_empty() {
-                name.to_owned()
-            } else {
-                format!("{parent}/{name}")
-            };
-            by_parent.entry(parent.to_owned()).or_default().push((
-                name.to_owned(),
-                full_path,
-                class_label.to_owned(),
-            ));
-        }
-
         fn build_children(
             parent_key: &str,
             map: &BTreeMap<String, Vec<(String, String, String)>>,
@@ -139,6 +125,20 @@ impl SolarSystemBrowser {
                     children: build_children(path, map),
                 })
                 .collect()
+        }
+
+        let mut by_parent: BTreeMap<String, Vec<(String, String, String)>> = BTreeMap::new();
+        for &(parent, name, class_label) in items {
+            let full_path = if parent.is_empty() {
+                name.to_owned()
+            } else {
+                format!("{parent}/{name}")
+            };
+            by_parent.entry(parent.to_owned()).or_default().push((
+                name.to_owned(),
+                full_path,
+                class_label.to_owned(),
+            ));
         }
 
         Self {
@@ -320,6 +320,10 @@ mod tests {
     use super::*;
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "end-to-end test covering star, solar-system, DSO browsers, and cel:// favorites"
+    )]
     fn star_solar_system_dso_browsers_and_favorites_cel_roundtrip() {
         // Star Browser: Nearest, Brightest, WithPlanets
         let mut sb = StarBrowser::new(

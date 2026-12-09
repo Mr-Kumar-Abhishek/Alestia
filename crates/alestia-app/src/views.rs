@@ -350,6 +350,10 @@ impl AppNavigationController {
         }
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "central keyboard shortcut dispatcher covering all standard Celestia key bindings"
+    )]
     fn handle_key(
         &mut self,
         key: KeyCode,
@@ -515,6 +519,10 @@ mod tests {
     use super::*;
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "integration test exercising Celestia shortcuts, split views, and Enter autocomplete"
+    )]
     fn celestia_shortcuts_split_views_and_enter_autocomplete_work_via_synthetic_events() {
         let mut sim = Simulation::new(J2000);
         let earth = UniversalCoord::from_au(DVec3::new(1.0, 0.0, 0.0));

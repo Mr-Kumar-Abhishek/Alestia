@@ -8,7 +8,7 @@ use alestia_core::{MeasurementSystem, TemperatureScale};
 use alestia_util::LayoutDirection;
 
 const MILES_PER_KM: f64 = 0.621_371_192_237_334;
-const FEET_PER_KM: f64 = 3280.839_895_013_123;
+const FEET_PER_KM: f64 = 3_280.839_895_013_123;
 
 /// Localization string table supporting key lookup across LTR and RTL locales (`NFR-006`).
 #[derive(Clone, Debug)]
@@ -325,7 +325,7 @@ mod tests {
                     let temp_line = &target_block[3];
                     match temp {
                         TemperatureScale::Kelvin => {
-                            assert!(temp_line.contains("288.1 K") || temp_line.contains("288.2 K"))
+                            assert!(temp_line.contains("288.1 K") || temp_line.contains("288.2 K"));
                         }
                         TemperatureScale::Celsius => assert!(temp_line.contains("15.0 °C")),
                         TemperatureScale::Fahrenheit => assert!(temp_line.contains("59.0 °F")),
