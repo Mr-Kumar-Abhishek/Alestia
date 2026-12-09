@@ -181,7 +181,7 @@ impl Tass17Moon {
             }),
             Self::Dione => Some(MajorMoonParams {
                 id_index: 3,
-                al0: 0.199_459_258_527_906_0e1,
+                al0: 1.994_592_585_279_06,
                 an0: 0.838_510_870_359_547_7e3,
                 tam: 0.509_424_350_484_0e6,
                 am: 0.229_571_764_643_3e1,
@@ -190,7 +190,7 @@ impl Tass17Moon {
             Self::Rhea => Some(MajorMoonParams {
                 id_index: 4,
                 al0: 0.622_134_094_793_212_5e1,
-                an0: 0.508_009_319_753_336_0e3,
+                an0: 5.080_093_197_533_36e2,
                 tam: 0.231_481_481_481_5e6,
                 am: 0.139_085_371_595_7e1,
                 term_indices: self.term_indices(),
@@ -371,11 +371,11 @@ fn elliptic_to_rectangular(elem: [f64; 6], tam: f64, am: f64) -> DVec3 {
     let e4 = elem[4];
     let e5 = elem[5];
     let dwho = 2.0 * (1.0 - e5 * e5 - e4 * e4).sqrt();
-    let rot_xx = 1.0 - 2.0 * e5 * e5;
-    let rot_yy = 1.0 - 2.0 * e4 * e4;
-    let rot_xy = 2.0 * e5 * e4;
-    let tx = x1 * rot_xx + y1 * rot_xy;
-    let ty = x1 * rot_xy + y1 * rot_yy;
+    let diag_x = 1.0 - 2.0 * e5 * e5;
+    let diag_y = 1.0 - 2.0 * e4 * e4;
+    let cross_term = 2.0 * e5 * e4;
+    let tx = x1 * diag_x + y1 * cross_term;
+    let ty = x1 * cross_term + y1 * diag_y;
     let tz = (-x1 * e5 + y1 * e4) * dwho;
 
     let (sin_i, cos_i) = deg_to_rad(SAT_TILT_DEG).sin_cos();
