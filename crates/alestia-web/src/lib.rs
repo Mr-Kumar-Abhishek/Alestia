@@ -453,7 +453,11 @@ mod tests {
         }
 
         let orbit = render_interactive_orbit_rgba(25.0, -10.0, 1.3, 48, 36);
-        let has_lit_pixel = orbit.as_chunks::<4>().0.iter().any(|px| px[0] > 40 || px[2] > 40);
+        let has_lit_pixel = orbit
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|px| px[0] > 40 || px[2] > 40);
         if orbit.len() != 48 * 36 * 4 || !has_lit_pixel {
             return Err("Interactive orbit frame was empty or wrong size".to_owned());
         }
