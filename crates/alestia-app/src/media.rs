@@ -134,7 +134,7 @@ pub mod audio {
                 }
                 let freq = 220.0 + f64::from(ch.channel_id) * 55.0;
                 let left_gain = ch.volume * (0.5 * (1.0 - ch.pan)).clamp(0.0, 1.0);
-                let right_gain = ch.volume * (0.5 * (1.0 + ch.pan)).clamp(0.0, 1.0);
+                let right_gain = ch.volume * f32::midpoint(1.0, ch.pan).clamp(0.0, 1.0);
                 for frame in 0..frame_count {
                     let phase = (ch.position_secs * freq * f64::from(TAU)) as f32;
                     let sample = phase.sin();
@@ -251,9 +251,9 @@ pub mod video {
                 CaptureFormat::Y4mStream => {
                     self.y4m_bytes.extend_from_slice(b"FRAME\n");
                     let px_count = (self.config.width as usize) * (self.config.height as usize);
-                    let mut y_plane = Vec::with_capacity(px_count);
-                    let mut cb_plane = Vec::with_capacity(px_count);
-                    let mut cr_plane = Vec::with_capacity(px_count);
+                    let mut luma_plane = Vec::with_capacity(px_count);
+                    let mut chroma_blue = Vec::with_capacity(px_count);
+                    let mut chroma_red = Vec::with_capacity(px_count);
                     let (pixels, _) = rgba.as_chunks::<4>();
                     for px in pixels {
                         let r = f32::from(px[0]);
@@ -265,21 +265,21 @@ pub mod video {
                             reason = "clamped 0..=255 BT.601 YCbCr channels fit in u8"
                         )]
                         {
-                            y_plane
+                            luma_plane
                                 .push((0.299 * r + 0.587 * g + 0.114 * b).clamp(0.0, 255.0) as u8);
-                            cb_plane.push(
+                            chroma_blue.push(
                                 (128.0 - 0.168_736 * r - 0.331_264 * g + 0.5 * b).clamp(0.0, 255.0)
                                     as u8,
                             );
-                            cr_plane.push(
+                            chroma_red.push(
                                 (128.0 + 0.5 * r - 0.418_688 * g - 0.081_312 * b).clamp(0.0, 255.0)
                                     as u8,
                             );
                         }
                     }
-                    self.y4m_bytes.extend_from_slice(&y_plane);
-                    self.y4m_bytes.extend_from_slice(&cb_plane);
-                    self.y4m_bytes.extend_from_slice(&cr_plane);
+                    self.y4m_bytes.extend_from_slice(&luma_plane);
+                    self.y4m_bytes.extend_from_slice(&chroma_blue);
+                    self.y4m_bytes.extend_from_slice(&chroma_red);
                     self.frames_written += 1;
                     Ok(None)
                 }
