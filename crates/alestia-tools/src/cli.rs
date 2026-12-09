@@ -10,6 +10,11 @@ use crate::cmod_tools::{
     convert_3ds_bytes_to_cmod_bytes, fix_cmod_bytes, generate_cmod_sphere_bytes,
 };
 use crate::error::ToolError;
+use crate::stardb_tools::{
+    StarDbVersion, compile_stc_to_stars_dat, dump_cross_index, dump_stars_dat,
+    parse_cross_index_text, write_cross_index,
+};
+use crate::traj_tools::{Endianness, bin_to_xyzv, xyzv_to_bin};
 
 /// Help banner displayed for `--help`, `-h`, `help`, or empty invocations.
 pub const USAGE: &str = "\
@@ -19,12 +24,19 @@ USAGE:
   alestia-tools <subcommand> [options]
 
 SUBCOMMANDS:
-  catalog-stats [celestia.cfg]          Load a catalog config and print statistics
-  3dstocmod <in.3ds> <out.cmod> [opts]  Convert a 3DS mesh into ASCII or binary CMOD
-  cmodfix <in.cmod> <out.cmod> [opts]   Weld, normalize, and compute normals/tangents on CMOD
-  cmodsphere <out.cmod> [opts]          Generate a UV-mapped tessellated sphere/ellipsoid CMOD
-  --version | -V                        Print version information
-  --help | -h | help                    Show this message";
+  catalog-stats [celestia.cfg]               Load a catalog config and print statistics
+  3dstocmod <in.3ds> <out.cmod> [opts]       Convert a 3DS mesh into ASCII or binary CMOD
+  cmodfix <in.cmod> <out.cmod> [opts]        Weld, normalize, and compute normals/tangents on CMOD
+  cmodsphere <out.cmod> [opts]               Generate a UV-mapped tessellated sphere/ellipsoid CMOD
+  xyzv2bin <in.xyzv> <out.xyzvbin> [--be]    Compile ASCII .xyzv trajectory into binary CELXYZV
+  bin2xyzv <in.xyzvbin> <out.xyzv>           Decode binary CELXYZV trajectory back to ASCII .xyzv
+  spice2xyzv --kernel <path> [...]           Validate SPICE kernel manifest (requires --features spice)
+  stardb build <in.stc> <out.dat> [--v1|--v2] Compile .stc star catalog into binary stars.dat
+  stardb dump <in.dat> [out.txt]             Dump binary stars.dat records as text
+  xindex build <in.txt> <out.dat>            Compile text mapping into binary CELINDEX .dat
+  xindex dump <in.dat> [out.txt]             Dump binary CELINDEX .dat records as text
+  --version | -V                             Print version information
+  --help | -h | help                         Show this message";
 
 /// Execute an `alestia-tools` command given CLI arguments (excluding `argv[0]`).
 ///
@@ -44,6 +56,11 @@ pub fn run_cli(args: &[String]) -> Result<String, ToolError> {
         "3dstocmod" => run_3dstocmod(rest),
         "cmodfix" => run_cmodfix(rest),
         "cmodsphere" => run_cmodsphere(rest),
+        "xyzv2bin" => run_xyzv2bin(rest),
+        "bin2xyzv" => run_bin2xyzv(rest),
+        "spice2xyzv" => run_spice2xyzv(rest),
+        "stardb" => run_stardb(rest),
+        "xindex" => run_xindex(rest),
         other => Err(ToolError::InvalidArgument(format!(
             "unknown subcommand '{other}' (run `alestia-tools --help` for usage)"
         ))),
@@ -219,6 +236,199 @@ fn run_cmodsphere(args: &[String]) -> Result<String, ToolError> {
         out.len(),
         output_path.display()
     ))
+}
+
+fn run_xyzv2bin(args: &[String]) -> Result<String, ToolError> {
+    let mut positional: Vec<&str> = Vec::new();
+    let mut endianness = Endianness::Little;
+
+    for arg in args {
+        match arg.as_str() {
+            "--big-endian" | "--be" => endianness = Endianness::Big,
+            "--little-endian" | "--le" => endianness = Endianness::Little,
+            flag if flag.starts_with('-') => {
+                return Err(ToolError::InvalidArgument(format!(
+                    "xyzv2bin: unknown flag '{flag}'"
+                )));
+            }
+            val => positional.push(val),
+        }
+    }
+
+    if positional.len() != 2 {
+        return Err(ToolError::InvalidArgument(String::from(
+            "xyzv2bin expects <input.xyzv> <output.xyzvbin>",
+        )));
+    }
+
+    let ascii = fs::read_to_string(positional[0])?;
+    let bin = xyzv_to_bin(&ascii, endianness)?;
+    fs::write(positional[1], &bin)?;
+    Ok(format!(
+        "xyzv2bin: wrote {} bytes to {}",
+        bin.len(),
+        positional[1]
+    ))
+}
+
+fn run_bin2xyzv(args: &[String]) -> Result<String, ToolError> {
+    if args.len() != 2 {
+        return Err(ToolError::InvalidArgument(String::from(
+            "bin2xyzv expects <input.xyzvbin> <output.xyzv>",
+        )));
+    }
+    let bin = fs::read(&args[0])?;
+    let ascii = bin_to_xyzv(&bin)?;
+    fs::write(&args[1], &ascii)?;
+    Ok(format!(
+        "bin2xyzv: wrote {} bytes to {}",
+        ascii.len(),
+        args[1]
+    ))
+}
+
+#[cfg(feature = "spice")]
+fn run_spice2xyzv(args: &[String]) -> Result<String, ToolError> {
+    let mut kernels: Vec<&str> = Vec::new();
+    let mut idx = 0_usize;
+    while idx < args.len() {
+        match args[idx].as_str() {
+            "--kernel" | "-k" => {
+                idx += 1;
+                let k = args.get(idx).ok_or_else(|| {
+                    ToolError::InvalidArgument(String::from("--kernel requires a path"))
+                })?;
+                kernels.push(k.as_str());
+            }
+            flag if flag.starts_with('-') => {
+                return Err(ToolError::InvalidArgument(format!(
+                    "spice2xyzv: unknown flag '{flag}'"
+                )));
+            }
+            val => kernels.push(val),
+        }
+        idx += 1;
+    }
+    let manifest = crate::traj_tools::build_spice_manifest(&kernels)?;
+    Ok(format!(
+        "spice2xyzv: validated SPICE manifest with {} kernel(s)",
+        manifest.entries().len()
+    ))
+}
+
+#[cfg(not(feature = "spice"))]
+fn run_spice2xyzv(_args: &[String]) -> Result<String, ToolError> {
+    Err(ToolError::FeatureDisabled("spice"))
+}
+
+fn run_stardb(args: &[String]) -> Result<String, ToolError> {
+    let Some(mode) = args.first().map(String::as_str) else {
+        return Err(ToolError::InvalidArgument(String::from(
+            "stardb expects 'build' or 'dump'",
+        )));
+    };
+    let rest = &args[1..];
+    match mode {
+        "build" => {
+            let mut positional: Vec<&str> = Vec::new();
+            let mut version = StarDbVersion::V2;
+            for arg in rest {
+                match arg.as_str() {
+                    "--v1" => version = StarDbVersion::V1,
+                    "--v2" => version = StarDbVersion::V2,
+                    flag if flag.starts_with('-') => {
+                        return Err(ToolError::InvalidArgument(format!(
+                            "stardb build: unknown flag '{flag}'"
+                        )));
+                    }
+                    val => positional.push(val),
+                }
+            }
+            if positional.len() != 2 {
+                return Err(ToolError::InvalidArgument(String::from(
+                    "stardb build expects <input.stc> <output.dat>",
+                )));
+            }
+            let stc = fs::read_to_string(positional[0])?;
+            let bytes = compile_stc_to_stars_dat(&stc, version)?;
+            fs::write(positional[1], &bytes)?;
+            Ok(format!(
+                "stardb build: wrote {} bytes to {}",
+                bytes.len(),
+                positional[1]
+            ))
+        }
+        "dump" => {
+            if rest.is_empty() || rest.len() > 2 {
+                return Err(ToolError::InvalidArgument(String::from(
+                    "stardb dump expects <input.dat> [output.txt]",
+                )));
+            }
+            let bytes = fs::read(&rest[0])?;
+            let text = dump_stars_dat(&bytes)?;
+            if let Some(out_path) = rest.get(1) {
+                fs::write(out_path, &text)?;
+                Ok(format!(
+                    "stardb dump: wrote {} bytes to {out_path}",
+                    text.len()
+                ))
+            } else {
+                Ok(text)
+            }
+        }
+        other => Err(ToolError::InvalidArgument(format!(
+            "stardb: unknown subcommand '{other}' (expected 'build' or 'dump')"
+        ))),
+    }
+}
+
+fn run_xindex(args: &[String]) -> Result<String, ToolError> {
+    let Some(mode) = args.first().map(String::as_str) else {
+        return Err(ToolError::InvalidArgument(String::from(
+            "xindex expects 'build' or 'dump'",
+        )));
+    };
+    let rest = &args[1..];
+    match mode {
+        "build" => {
+            if rest.len() != 2 {
+                return Err(ToolError::InvalidArgument(String::from(
+                    "xindex build expects <input.txt> <output.dat>",
+                )));
+            }
+            let text = fs::read_to_string(&rest[0])?;
+            let entries = parse_cross_index_text(&text)?;
+            let bytes = write_cross_index(&entries)?;
+            fs::write(&rest[1], &bytes)?;
+            Ok(format!(
+                "xindex build: wrote {} entries ({} bytes) to {}",
+                entries.len(),
+                bytes.len(),
+                rest[1]
+            ))
+        }
+        "dump" => {
+            if rest.is_empty() || rest.len() > 2 {
+                return Err(ToolError::InvalidArgument(String::from(
+                    "xindex dump expects <input.dat> [output.txt]",
+                )));
+            }
+            let bytes = fs::read(&rest[0])?;
+            let text = dump_cross_index(&bytes)?;
+            if let Some(out_path) = rest.get(1) {
+                fs::write(out_path, &text)?;
+                Ok(format!(
+                    "xindex dump: wrote {} bytes to {out_path}",
+                    text.len()
+                ))
+            } else {
+                Ok(text)
+            }
+        }
+        other => Err(ToolError::InvalidArgument(format!(
+            "xindex: unknown subcommand '{other}' (expected 'build' or 'dump')"
+        ))),
+    }
 }
 
 fn parse_next_f32(args: &[String], idx: &mut usize, flag: &str) -> Result<f32, ToolError> {
