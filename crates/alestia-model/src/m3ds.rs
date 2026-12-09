@@ -526,8 +526,7 @@ mod tests {
     fn make_chunk(chunk_type: u16, payload: &[u8]) -> Vec<u8> {
         let mut w = BinaryWriter::new();
         w.write_le_u16(chunk_type);
-        #[expect(clippy::cast_possible_truncation, reason = "test chunks fit in i32")]
-        let total = (payload.len() + CHUNK_HEADER_SIZE) as i32;
+        let total = i32::try_from(payload.len() + CHUNK_HEADER_SIZE).unwrap_or(i32::MAX);
         w.write_bytes(&total.to_le_bytes());
         w.write_bytes(payload);
         w.into_inner()
