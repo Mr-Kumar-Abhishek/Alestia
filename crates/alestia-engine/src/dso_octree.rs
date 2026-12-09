@@ -471,4 +471,66 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn dso_octree_subdivides_queries_frustum_and_close_objects() {
+        let mut objects = Vec::new();
+        let signs = [
+            (-1.0, -1.0, -1.0),
+            (1.0, -1.0, -1.0),
+            (-1.0, 1.0, -1.0),
+            (1.0, 1.0, -1.0),
+            (-1.0, -1.0, 1.0),
+            (1.0, -1.0, 1.0),
+            (-1.0, 1.0, 1.0),
+            (1.0, 1.0, 1.0),
+        ];
+        for (idx, &(sx, sy, sz)) in signs.iter().enumerate() {
+            for layer in 0_u16..3 {
+                let dist = 150.0 + f64::from(layer) * 2_000.0;
+                let mut g = make_galaxy(
+                    DVec3::new(sx * dist, sy * dist, sz * dist),
+                    20.0,
+                    -18.0 + f32::from(layer) * 4.0,
+                );
+                g.catalog_number = u32::try_from(idx * 4 + usize::from(layer)).unwrap_or(0);
+                objects.push(g);
+            }
+        }
+        // Bright object retained at root and an uncalibrated DSO.
+        let mut bright = make_galaxy(DVec3::new(40.0, 0.0, 0.0), 5.0, -60.0);
+        bright.catalog_number = 900;
+        objects.push(bright);
+        let mut uncalibrated =
+            make_galaxy(DVec3::new(25.0, 10.0, 0.0), 5.0, DSO_DEFAULT_ABS_MAGNITUDE);
+        uncalibrated.catalog_number = 901;
+        objects.push(uncalibrated);
+
+        let tree = DsoOctree::build(objects.clone(), 2);
+
+        let all_proc = DsoOctreeVisibleObjectsProcessor::new(DVec3::ZERO, visible_planes(), 0.0);
+        let all_hits = tree.query_frustum(&all_proc);
+        assert_eq!(all_hits.len(), objects.len());
+
+        let pos_x_planes = [
+            DsoPlane::new(DVec3::X, -1_000.0),
+            DsoPlane::new(DVec3::Z, 1.0e20),
+            DsoPlane::new(DVec3::Z, 1.0e20),
+            DsoPlane::new(DVec3::Z, 1.0e20),
+            DsoPlane::new(DVec3::Z, 1.0e20),
+        ];
+        let culled_proc = DsoOctreeVisibleObjectsProcessor::new(DVec3::ZERO, pos_x_planes, 0.0);
+        let culled_hits = tree.query_frustum(&culled_proc);
+        assert!(culled_hits.len() < all_hits.len());
+        assert!(culled_hits.iter().all(|h| h.object.position.x > 0.0));
+
+        let close_proc = DsoOctreeCloseObjectsProcessor::new(DVec3::ZERO, 300.0);
+        let close_hits = tree.query_close(&close_proc);
+        assert!(close_hits.len() >= 10);
+        assert!(close_hits.len() < objects.len());
+
+        // Degenerate denominator branch in dso_display_brightness (abs_mag == faintest_mag).
+        let eq_val = dso_display_brightness(-1.0, 0.0, -2.0, -1.0, 1.0);
+        assert!(eq_val.is_finite() && eq_val > 0.0);
+    }
 }
