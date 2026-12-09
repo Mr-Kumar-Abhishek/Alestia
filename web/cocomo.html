@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alestia — COCOMO Cost, Effort &amp; Schedule Report</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./cocomo.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="title-row">
+          <h1>Alestia — COCOMO Cost &amp; Effort Report</h1>
+          <span class="badge ready">master @ f1c7468 · 87.09% CI Coverage</span>
+        </div>
+        <p class="subtitle">
+          Fully calculated <strong>Basic COCOMO-81</strong>, <strong>Intermediate COCOMO-81</strong> (15 cost drivers),
+          and <strong>COCOMO II.2000 Post-Architecture</strong> (5 scale factors + 17 effort multipliers) analysis of
+          the 14-crate Alestia Rust &amp; WebAssembly workspace.
+        </p>
+        <nav class="links">
+          <a href="./index.html">← WASM Playground</a>
+          <a href="./07-COCOMO-REPORT.md">Markdown Report (.md)</a>
+          <a href="https://github.com/Mr-Kumar-Abhishek/Alestia/blob/master/docs/developer/07-COCOMO-REPORT.md" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          <a href="./api/alestia_util/index.html">Rust API Docs</a>
+          <a href="https://github.com/Mr-Kumar-Abhishek/Alestia" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="report-main">
+      <section class="card wide">
+        <h2>Interactive Parameters &amp; Scope</h2>
+        <p>
+          All figures below are live-calculated from exact tracked SLOC counts at <code>master @ f1c7468</code>
+          (excluding blank lines, comments, <code>Cargo.lock</code>, binary fixtures, and prose Markdown docs). Switch
+          scopes, adjust the loaded annual engineering rate, or tune individual drivers below to explore sensitivity.
+        </p>
+        <div class="controls-row">
+          <div class="control-group">
+            <span class="control-label">Codebase Scope</span>
+            <div class="pill-group" id="scope-buttons" role="group" aria-label="Codebase scope">
+              <button type="button" class="pill active" data-scope="primary">Primary Codebase (42.984 KSLOC)</button>
+              <button type="button" class="pill" data-scope="production">Production Only (34.468 KSLOC)</button>
+              <button type="button" class="pill" data-scope="full">Full Engineering (43.664 KSLOC)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="annual-rate">Loaded Annual Rate (USD / yr)</label>
+            <div class="rate-row">
+              <input id="annual-rate" type="number" min="10000" max="500000" step="1000" value="120000" />
+              <button type="button" class="pill rate-preset" data-rate="56286">$56,286 (scc)</button>
+              <button type="button" class="pill rate-preset active" data-rate="120000">$120k</button>
+              <button type="button" class="pill rate-preset" data-rate="180000">$180k</button>
+              <button type="button" class="pill" id="reset-baseline">Reset Baseline</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Headline COCOMO KPIs">
+        <article class="kpi-card">
+          <span class="kpi-label">Measured Code Size</span>
+          <strong class="kpi-value" id="kpi-ksloc">42.984 KSLOC</strong>
+          <span class="kpi-sub" id="kpi-ksloc-sub">42,984 SLOC across 144 files</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Intermediate COCOMO-81 (Semi-Detached)</span>
+          <strong class="kpi-value" id="kpi-c81-effort">117.97 PM</strong>
+          <span class="kpi-sub" id="kpi-c81-sub">13.28 mo · 8.89 FTE · EAF 0.582550</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">COCOMO II.2000 (Calibrated)</span>
+          <strong class="kpi-value" id="kpi-c2-effort">92.33 PM</strong>
+          <span class="kpi-sub" id="kpi-c2-sub">14.28 mo · 6.46 FTE · E = 1.0114 · EAF 0.699929</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Estimated Cost (Selected Rate)</span>
+          <strong class="kpi-value" id="kpi-cost">$923,268 – $1,179,663</strong>
+          <span class="kpi-sub" id="kpi-cost-sub">COCOMO II Calibrated – COCOMO-81 Inter. @ $120,000/yr</span>
+        </article>
+      </section>
+
+      <section class="card wide">
+        <h2>1. Model Comparison Summary</h2>
+        <p>
+          Side-by-side comparison of Basic COCOMO-81, Intermediate COCOMO-81, and COCOMO II.2000 Post-Architecture for
+          the currently selected scope and loaded engineering rate.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Effort (PM)</th>
+                <th class="num">Effort (PY)</th>
+                <th class="num">Schedule (mo)</th>
+                <th class="num">Avg. Staff (FTE)</th>
+                <th class="num">Productivity (SLOC/PM)</th>
+                <th class="num">Est. Cost (Selected Rate)</th>
+              </tr>
+            </thead>
+            <tbody id="model-summary-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card wide">
+        <h2>2. Repository SLOC Inventory by Language (<code>master @ f1c7468</code>)</h2>
+        <p>
+          Physical line counts separated into blank lines, comment-only lines, and executable SLOC. Automated Rust
+          tests total <code>8,516</code> SLOC vs. <code>33,165</code> production Rust SLOC (<strong>25.68%</strong>
+          test-to-production ratio, achieving <strong>87.09%</strong> workspace line coverage).
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Language</th>
+                <th class="num">Files</th>
+                <th class="num">Total Lines</th>
+                <th class="num">Blank</th>
+                <th class="num">Comments</th>
+                <th class="num">Executable SLOC</th>
+                <th class="num">Primary Share</th>
+              </tr>
+            </thead>
+            <tbody id="lang-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card wide">
+        <h2>3. Per-Crate SLOC &amp; Proportional Effort Allocation</h2>
+        <p>
+          Each workspace crate's share of the <code>42,984</code> SLOC primary codebase, with effort allocated from the
+          active calibrated Intermediate COCOMO-81 (Semi-Detached) and COCOMO II.2000 models.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th class="num">Files</th>
+                <th class="num">Prod SLOC</th>
+                <th class="num">WGSL</th>
+                <th class="num">Test SLOC</th>
+                <th class="num">Total SLOC</th>
+                <th>Share</th>
+                <th class="num">C81 Inter. (PM)</th>
+                <th class="num">COCOMO II (PM)</th>
+              </tr>
+            </thead>
+            <tbody id="crate-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card wide">
+        <h2>4. Intermediate COCOMO-81 — 15 Cost Drivers (Interactive EAF)</h2>
+        <p class="formula-box" id="c81-formula"></p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Driver</th>
+                <th>Description</th>
+                <th>Rating</th>
+                <th class="num">Multiplier</th>
+                <th>Alestia Justification</th>
+              </tr>
+            </thead>
+            <tbody id="c81-drivers-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card wide">
+        <h2>5. COCOMO II.2000 Post-Architecture — Scale Factors &amp; Effort Multipliers</h2>
+        <p class="formula-box" id="c2-formula"></p>
+        <div class="split-tables">
+          <div>
+            <h3>5a. Scale Factors (Exponent <code>E</code>)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Factor</th>
+                    <th>Name</th>
+                    <th>Rating</th>
+                    <th class="num">Value</th>
+                  </tr>
+                </thead>
+                <tbody id="c2-sf-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>5b. Lifecycle Phase Distribution (Primary Scope)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Model &amp; Phase</th>
+                    <th class="num">Effort %</th>
+                    <th class="num">Effort (PM)</th>
+                    <th class="num">Sched. %</th>
+                    <th class="num">Months</th>
+                  </tr>
+                </thead>
+                <tbody id="phase-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <h3 class="section-subhead">5c. 17 Post-Architecture Effort Multipliers (Interactive EAF)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Group</th>
+                <th>Driver</th>
+                <th>Description</th>
+                <th>Rating</th>
+                <th class="num">Multiplier</th>
+              </tr>
+            </thead>
+            <tbody id="c2-em-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card wide">
+        <h2>6. Economic Cost Benchmarks &amp; Agile Sprint Plan Comparison</h2>
+        <p>
+          Standard annual loaded engineering rate benchmarks applied to the active scope, alongside a comparison against
+          Alestia's 12-sprint Agile plan (<code>docs/developer/03-AGILE-SPRINT-PLAN.md</code>: 24 weeks / 10 Epics / 46
+          FRs / 10 NFRs).
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Annual Loaded Rate</th>
+                <th class="num">Monthly Rate</th>
+                <th class="num">Basic C81 Semi-Detached</th>
+                <th class="num">Inter. C81 Semi-Detached</th>
+                <th class="num">COCOMO II Nominal</th>
+                <th class="num">COCOMO II Calibrated</th>
+              </tr>
+            </thead>
+            <tbody id="cost-benchmarks-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Alestia COCOMO Report · Baseline <code>master @ f1c7468</code> · Built from exact Boehm (1981) &amp; Boehm et al.
+      (2000) equations · Deployed via GitHub Actions to <code>gh-pages</code>.
+    </footer>
+  </body>
+</html>

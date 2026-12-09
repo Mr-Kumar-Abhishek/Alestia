@@ -21,6 +21,7 @@
         <nav class="links">
           <a href="https://github.com/Mr-Kumar-Abhishek/Alestia" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a href="https://github.com/Mr-Kumar-Abhishek/Alestia/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="./cocomo.html">COCOMO Cost Report</a>
           <a href="./api/alestia_util/index.html">Rust API Docs</a>
           <a href="./LICENSE">GPL-2.0-or-later License</a>
         </nav>
@@ -116,6 +117,35 @@ NGC 224</textarea>
             <span>Sorted Output</span>
             <pre id="sort-output" class="output"></pre>
           </div>
+        </div>
+      </section>
+      <section class="card wide">
+        <h2>6. COCOMO-81 &amp; COCOMO II.2000 Engineering Cost Analysis</h2>
+        <p>
+          Full effort, schedule, per-crate allocation, and cost estimation for Alestia's 14-crate workspace
+          (<code>master @ f1c7468</code>, verified <code>87.09%</code> CI line coverage).
+        </p>
+        <div class="cocomo-summary-grid">
+          <div class="cocomo-stat">
+            <span>Primary Codebase</span>
+            <strong>42.984 KSLOC</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Intermediate COCOMO-81</span>
+            <strong>117.97 PM · 13.28 mo</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>COCOMO II.2000 Calibrated</span>
+            <strong>92.33 PM · 14.28 mo</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Est. Cost ($120k/yr)</span>
+            <strong>$923k – $1.18M</strong>
+          </div>
+        </div>
+        <div class="links">
+          <a href="./cocomo.html">Open Interactive COCOMO Report →</a>
+          <a href="./07-COCOMO-REPORT.md">Download Markdown Report (.md)</a>
         </div>
       </section>
     </main>

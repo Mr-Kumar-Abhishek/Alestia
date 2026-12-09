@@ -83,11 +83,14 @@ jobs:
           rm -rf site
           mkdir -p site/pkg site/api
           cp -r web/* site/
+          cp docs/developer/07-COCOMO-REPORT.md site/07-COCOMO-REPORT.md
           cp LICENSE site/LICENSE
           wasm-bindgen --target web --out-dir site/pkg target/wasm32-unknown-unknown/release/alestia_web.wasm
           cp -r target/doc/* site/api/
           touch site/.nojekyll
           test -s site/index.html
+          test -s site/cocomo.html
+          test -s site/07-COCOMO-REPORT.md
           test -s site/pkg/alestia_web.js
           test -s site/pkg/alestia_web_bg.wasm
       - name: Deploy site to gh-pages branch
