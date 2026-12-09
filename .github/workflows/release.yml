@@ -2,7 +2,6 @@ name: Alestia Release
 
 on:
   push:
-    branches: [debug]
     tags:
       - "v*"
   workflow_dispatch:
@@ -38,7 +37,7 @@ jobs:
       - name: Enforce Tier-1 unsafe_code forbid policy
         shell: bash
         run: |
-          for crate in alestia-util alestia-math alestia-astro alestia-model alestia-image alestia-font alestia-engine alestia-core; do
+          for crate in alestia-util alestia-math alestia-astro alestia-model alestia-image alestia-font alestia-engine alestia-core alestia-tools; do
             head -n 1 "crates/${crate}/src/lib.rs" | grep -qx '#!\[forbid(unsafe_code)\]'
           done
           head -n 1 "crates/alestia-tools/src/main.rs" | grep -qx '#!\[forbid(unsafe_code)\]'
@@ -82,18 +81,23 @@ jobs:
         run: cargo test --workspace --release --target ${{ matrix.target }}
       - name: Build workspace binaries (release build)
         run: cargo build --workspace --bins --release --target ${{ matrix.target }}
-      - name: Package release archive
+      - name: Smoke-test release binaries and package release archive with SBOM
         shell: bash
         run: |
           TAG="${GITHUB_REF_NAME}"
           if [ -n "${{ inputs.tag }}" ]; then
             TAG="${{ inputs.tag }}"
           fi
+          TOOLS_BIN="target/${{ matrix.target }}/release/alestia-tools${{ matrix.ext }}"
+          "${TOOLS_BIN}" --version
+          "${TOOLS_BIN}" audit .
+          "${TOOLS_BIN}" profile --stars 1024 --frames 30
           STAGE="alestia-${TAG}-${{ matrix.target }}"
           mkdir -p "dist/${STAGE}"
           cp "target/${{ matrix.target }}/release/alestia-app${{ matrix.ext }}" "dist/${STAGE}/"
-          cp "target/${{ matrix.target }}/release/alestia-tools${{ matrix.ext }}" "dist/${STAGE}/"
+          cp "${TOOLS_BIN}" "dist/${STAGE}/"
           cp LICENSE README.md "dist/${STAGE}/"
+          "${TOOLS_BIN}" sbom Cargo.lock --version "${TAG}" --output "dist/${STAGE}/alestia-sbom.cdx.json"
           mkdir -p artifacts
           if [ "${{ matrix.archive }}" = "zip" ]; then
             (cd dist && 7z a "../artifacts/${STAGE}.zip" "${STAGE}")
