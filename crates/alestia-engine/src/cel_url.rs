@@ -4,7 +4,7 @@
 //! `cel://<Mode>/<Target>/<ISO-Time>?x=...&y=...&z=...&ow=...&ox=...&oy=...&oz=...&select=...&fov=...&ts=...&rf=...&lm=...`
 
 use std::error::Error;
-use std::fmt;
+use std::fmt::{self, Write as _};
 
 use alestia_astro::{Date, J2000};
 use alestia_math::DQuat;
@@ -201,7 +201,8 @@ impl CelUrl {
         }
         url.push('/');
         url.push_str(&iso);
-        url.push_str(&format!(
+        let _ = write!(
+            url,
             "?x={}&y={}&z={}&ow={}&ox={}&oy={}&oz={}&fov={}&ts={}&rf={}&lm={}",
             percent_encode(&bx),
             percent_encode(&by),
@@ -214,7 +215,7 @@ impl CelUrl {
             self.time_scale,
             self.render_flags,
             self.faintest_mag,
-        ));
+        );
         if let Some(sel) = &self.selection {
             url.push_str("&select=");
             url.push_str(&percent_encode(sel));
@@ -256,7 +257,7 @@ fn percent_encode(input: &str) -> String {
         if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~' | b':') {
             out.push(char::from(byte));
         } else {
-            out.push_str(&format!("%{byte:02X}"));
+            let _ = write!(out, "%{byte:02X}");
         }
     }
     out

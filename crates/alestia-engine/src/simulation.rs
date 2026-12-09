@@ -225,21 +225,12 @@ impl Observer {
 }
 
 /// Simulation clock and toggle flags.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SimulationFlags {
     /// Pause simulation time progression (`Space`).
     pub paused: bool,
     /// Enable finite-speed-of-light delay correction (`-`).
     pub light_time_delay: bool,
-}
-
-impl Default for SimulationFlags {
-    fn default() -> Self {
-        Self {
-            paused: false,
-            light_time_delay: false,
-        }
-    }
 }
 
 /// Deterministic headless astronomical simulation controller (`FR-028`).

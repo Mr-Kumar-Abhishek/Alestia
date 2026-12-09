@@ -221,8 +221,8 @@ impl StarOctreeNode {
                 out.push(hit);
             }
         }
-        if let Some(children) = self.children.as_ref() {
-            for child in children.iter() {
+        if let Some(children) = self.children.as_deref() {
+            for child in children {
                 child.query(processor, out);
             }
         }

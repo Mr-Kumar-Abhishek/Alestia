@@ -197,9 +197,7 @@ pub fn build_depth_partitions(
 
     if merged.is_empty() {
         let near_z = global_near.unwrap_or(DEFAULT_NEAR_Z);
-        let far_z = global_far
-            .map(|f| if f < near_z { f } else { near_z * 2.0 })
-            .unwrap_or(DEFAULT_FAR_Z);
+        let far_z = global_far.map_or(DEFAULT_FAR_Z, |f| if f < near_z { f } else { near_z * 2.0 });
         return vec![DepthBufferPartition { near_z, far_z }];
     }
 

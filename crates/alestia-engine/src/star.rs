@@ -565,8 +565,8 @@ fn is_flamsteed_or_variable(prefix: &str) -> bool {
             (p0.is_ascii_digit() && p0 != b'0' && p1.is_ascii_digit())
                 || (p0.is_ascii_alphabetic()
                     && p1.is_ascii_alphabetic()
-                    && p0.to_ascii_lowercase() != b'j'
-                    && p1.to_ascii_lowercase() != b'j'
+                    && !p0.eq_ignore_ascii_case(&b'j')
+                    && !p1.eq_ignore_ascii_case(&b'j')
                     && p1 >= p0)
         }
         _ => {

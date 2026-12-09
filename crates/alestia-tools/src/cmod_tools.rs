@@ -639,7 +639,7 @@ fn recompute_crease_normals(
     let mut face_normals: Vec<Vec3> = Vec::new();
     let mut vertex_faces: Vec<Vec<usize>> = vec![Vec::new(); vertices.len()];
 
-    for group in groups.iter() {
+    for group in &*groups {
         if group.prim != PrimitiveGroupType::TriList {
             continue;
         }
@@ -789,7 +789,7 @@ fn weld_unpacked_vertices(
     let mut welded: Vec<UnpackedVertex> = Vec::with_capacity(vertices.len());
     let mut remap: Vec<u32> = Vec::with_capacity(vertices.len());
 
-    for v in vertices.iter() {
+    for v in &*vertices {
         let key = QuantizedVertexKey {
             pos: [
                 quantize_f32(v.position.x, inv_eps),

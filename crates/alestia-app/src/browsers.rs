@@ -2,6 +2,7 @@
 //! `favorites.cel` Bookmarks persistence (`FR-043`, `US-S11-03`).
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 use alestia_engine::DsoType;
 use alestia_util::{Parser, TokenType, Value, strnatcmp};
@@ -297,19 +298,17 @@ pub fn write_favorites_cel(bookmarks: &[Bookmark]) -> String {
             out.push_str("\tisFolder true\n");
         }
         if !bm.parent_folder.is_empty() {
-            out.push_str(&format!(
-                "\tparentFolder \"{}\"\n",
+            let _ = writeln!(
+                out,
+                "\tparentFolder \"{}\"",
                 bm.parent_folder.replace('"', "\\\"")
-            ));
+            );
         }
         if !bm.is_folder {
-            out.push_str(&format!("\tbase \"{}\"\n", bm.coordinate_system));
-            out.push_str(&format!(
-                "\tselection \"{}\"\n",
-                bm.selection.replace('"', "\\\"")
-            ));
-            out.push_str(&format!("\ttime {:.6}\n", bm.time_jd));
-            out.push_str(&format!("\turl \"{}\"\n", bm.url.replace('"', "\\\"")));
+            let _ = writeln!(out, "\tbase \"{}\"", bm.coordinate_system);
+            let _ = writeln!(out, "\tselection \"{}\"", bm.selection.replace('"', "\\\""));
+            let _ = writeln!(out, "\ttime {:.6}", bm.time_jd);
+            let _ = writeln!(out, "\turl \"{}\"", bm.url.replace('"', "\\\""));
         }
         out.push_str("}\n\n");
     }

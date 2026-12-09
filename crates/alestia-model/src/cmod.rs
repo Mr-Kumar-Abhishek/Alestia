@@ -1116,57 +1116,12 @@ fn read_ascii_mesh(tok: &mut Tokenizer<'_>) -> Result<CmodMesh, ModelError> {
         if kw == "end_mesh" {
             break;
         }
-        let prim = PrimitiveGroupType::parse_ascii(&kw).ok_or_else(|| {
-            ModelError::InvalidFormat(format!(
-                "line {}: unknown primitive group '{kw}'",
-                tok.line_number()
-            ))
-        })?;
-        if tok.next_token() != TokenType::Number {
-            return Err(ModelError::InvalidFormat(format!(
-                "line {}: expected material index",
-                tok.line_number()
-            )));
-        }
-        let mat_raw = tok.number_i64().ok_or_else(|| {
-            ModelError::InvalidFormat(format!("line {}: bad material index", tok.line_number()))
-        })?;
-        let material_index = if mat_raw == -1 {
-            u32::MAX
-        } else {
-            u32::try_from(mat_raw).map_err(|_| {
-                ModelError::InvalidFormat(format!(
-                    "line {}: invalid material index {mat_raw}",
-                    tok.line_number()
-                ))
-            })?
-        };
-
-        let index_count = usize::try_from(read_ascii_u32(tok)?).unwrap_or(usize::MAX);
-        if index_count > MAX_CMOD_INDICES {
-            return Err(ModelError::ResourceLimitExceeded {
-                resource: "CMOD primitive indices",
-                count: index_count,
-                limit: MAX_CMOD_INDICES,
-            });
-        }
-        let mut indices = Vec::with_capacity(index_count);
-        for i in 0..index_count {
-            let idx = read_ascii_u32(tok)?;
-            if idx >= vertex_count {
-                return Err(ModelError::IndexOutOfBounds {
-                    face: i,
-                    index: usize::try_from(idx).unwrap_or(usize::MAX),
-                    vertex_count: vcount_usize,
-                });
-            }
-            indices.push(idx);
-        }
-        groups.push(PrimitiveGroup {
-            prim,
-            material_index,
-            indices,
-        });
+        groups.push(read_ascii_primitive_group(
+            tok,
+            &kw,
+            vertex_count,
+            vcount_usize,
+        )?);
     }
 
     Ok(CmodMesh {
@@ -1174,6 +1129,65 @@ fn read_ascii_mesh(tok: &mut Tokenizer<'_>) -> Result<CmodMesh, ModelError> {
         vertex_count,
         vertex_data,
         groups,
+    })
+}
+
+fn read_ascii_primitive_group(
+    tok: &mut Tokenizer<'_>,
+    kw: &str,
+    vertex_count: u32,
+    vcount_usize: usize,
+) -> Result<PrimitiveGroup, ModelError> {
+    let prim = PrimitiveGroupType::parse_ascii(kw).ok_or_else(|| {
+        ModelError::InvalidFormat(format!(
+            "line {}: unknown primitive group '{kw}'",
+            tok.line_number()
+        ))
+    })?;
+    if tok.next_token() != TokenType::Number {
+        return Err(ModelError::InvalidFormat(format!(
+            "line {}: expected material index",
+            tok.line_number()
+        )));
+    }
+    let mat_raw = tok.number_i64().ok_or_else(|| {
+        ModelError::InvalidFormat(format!("line {}: bad material index", tok.line_number()))
+    })?;
+    let material_index = if mat_raw == -1 {
+        u32::MAX
+    } else {
+        u32::try_from(mat_raw).map_err(|_| {
+            ModelError::InvalidFormat(format!(
+                "line {}: invalid material index {mat_raw}",
+                tok.line_number()
+            ))
+        })?
+    };
+
+    let index_count = usize::try_from(read_ascii_u32(tok)?).unwrap_or(usize::MAX);
+    if index_count > MAX_CMOD_INDICES {
+        return Err(ModelError::ResourceLimitExceeded {
+            resource: "CMOD primitive indices",
+            count: index_count,
+            limit: MAX_CMOD_INDICES,
+        });
+    }
+    let mut indices = Vec::with_capacity(index_count);
+    for i in 0..index_count {
+        let idx = read_ascii_u32(tok)?;
+        if idx >= vertex_count {
+            return Err(ModelError::IndexOutOfBounds {
+                face: i,
+                index: usize::try_from(idx).unwrap_or(usize::MAX),
+                vertex_count: vcount_usize,
+            });
+        }
+        indices.push(idx);
+    }
+    Ok(PrimitiveGroup {
+        prim,
+        material_index,
+        indices,
     })
 }
 

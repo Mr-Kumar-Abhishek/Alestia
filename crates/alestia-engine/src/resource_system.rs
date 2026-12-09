@@ -119,8 +119,7 @@ impl ResourceSystem {
     pub fn new_auto() -> Self {
         #[cfg(not(target_arch = "wasm32"))]
         let count = thread::available_parallelism()
-            .map(std::num::NonZeroUsize::get)
-            .unwrap_or(1)
+            .map_or(1, std::num::NonZeroUsize::get)
             .max(1);
         #[cfg(target_arch = "wasm32")]
         let count = 1;
@@ -184,6 +183,7 @@ impl ResourceSystem {
     }
 
     /// Increment the logical frame counter and return the new frame number.
+    #[must_use]
     pub fn begin_frame(&self) -> u64 {
         if let Ok(mut guard) = self.inner.frame_count.lock() {
             *guard = guard.saturating_add(1);
@@ -236,6 +236,7 @@ impl ResourceSystem {
     }
 
     /// Drain pending decoded assets across all registered caches within the upload byte budget.
+    #[must_use]
     pub fn drain_caches(&self) -> usize {
         let budget = self.upload_budget_bytes();
         let mut total = 0_usize;
@@ -411,7 +412,7 @@ impl<T: ResourceTraits> AsyncResourceCache<T> {
     #[must_use]
     pub fn new(system: ResourceSystem, traits: T) -> Self {
         let inner = Arc::new(CacheInner {
-            system: system.clone(),
+            system,
             traits,
             entries: Mutex::new(BTreeMap::new()),
             pinned: Mutex::new(BTreeSet::new()),
@@ -419,7 +420,7 @@ impl<T: ResourceTraits> AsyncResourceCache<T> {
         });
         let cloned = Arc::clone(&inner);
         let dyn_arc: Arc<dyn ResourceCacheHandle> = cloned;
-        system.register_cache(Arc::downgrade(&dyn_arc));
+        inner.system.register_cache(Arc::downgrade(&dyn_arc));
         Self { inner }
     }
 
@@ -503,6 +504,7 @@ impl<T: ResourceTraits> AsyncResourceCache<T> {
     }
 
     /// Drain decoded entries up to `budget_bytes`, returning bytes uploaded.
+    #[must_use]
     pub fn drain_ready(&self, budget_bytes: usize) -> usize {
         self.inner.drain_ready(budget_bytes)
     }
@@ -632,7 +634,7 @@ mod tests {
             },
         );
 
-        sys.begin_frame();
+        let _ = sys.begin_frame();
         // Repeated finds deduplicate to a single decode
         assert!(cache.find(1).is_none());
         assert!(cache.find(1).is_none());
@@ -651,7 +653,7 @@ mod tests {
         assert_eq!(state.upload_count.load(Ordering::SeqCst), 3);
 
         // Drain remaining items via ResourceSystem::drain_caches
-        sys.drain_caches();
+        let _ = sys.drain_caches();
         assert_eq!(cache.pending_ready(), 0);
         assert_eq!(state.upload_count.load(Ordering::SeqCst), 4);
         assert_eq!(cache.find(1).ok_or("missing handle 1")?.value, 10);
@@ -661,7 +663,7 @@ mod tests {
         sys.set_purge_interval_frames(4);
         sys.set_grace_frames(2);
         for _ in 0..7 {
-            sys.begin_frame();
+            let _ = sys.begin_frame();
             let _ = cache.find(1);
             sys.purge_if_due();
         }
