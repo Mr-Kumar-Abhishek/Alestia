@@ -21,7 +21,7 @@ jobs:
   lint-and-policy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -37,7 +37,7 @@ jobs:
       - name: Enforce Tier-1 unsafe_code forbid policy
         shell: bash
         run: |
-          for crate in alestia-util alestia-math alestia-astro alestia-model alestia-image alestia-font alestia-engine alestia-core; do
+          for crate in alestia-util alestia-math alestia-astro alestia-model alestia-image alestia-font alestia-engine alestia-core alestia-tools; do
             head -n 1 "crates/${crate}/src/lib.rs" | grep -qx '#!\[forbid(unsafe_code)\]'
           done
           head -n 1 "crates/alestia-tools/src/main.rs" | grep -qx '#!\[forbid(unsafe_code)\]'
@@ -57,7 +57,7 @@ jobs:
     needs: lint-and-policy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
