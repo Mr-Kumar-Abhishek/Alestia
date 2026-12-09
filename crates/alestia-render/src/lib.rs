@@ -1,13 +1,62 @@
 #![deny(unsafe_code)]
-//! `wgpu`/WGSL linear-HDR astronomical renderer for Alestia.
+//! `wgpu`/WGSL linear-HDR astronomical renderer for Alestia (`FR-032`, `FR-033`, `NFR-005`).
+//!
+//! Provides linear-light HDR color management and sRGB tone mapping, stateful CMOD
+//! material/pipeline binding ([`RenderContext`]), irradiance-based Greg Spencer (1995)
+//! Point Spread Function (PSF) star batching, portable WGSL shaders validated via `naga`,
+//! depth-partitioned multi-interval render queue orchestration, and a headless/windowed
+//! `wgpu` renderer backed by `Rgba16Float` HDR targets.
+//!
+//! ```
+//! use alestia_render::{HdrOutputConfig, ToneMappingMode, tone_map_linear};
+//! use glam::Vec3;
+//!
+//! let mapped = tone_map_linear(Vec3::splat(1.0), ToneMappingMode::Manual, 1.0);
+//! assert!((mapped.x - (1.0 - (-1.0_f32).exp())).abs() < 1.0e-6);
+//! assert!(HdrOutputConfig::default().srgb_rendering);
+//! ```
+
+pub mod color_space;
+pub mod context;
+pub mod gpu;
+pub mod psf;
+pub mod queue;
+pub mod shaders;
+
+pub use color_space::{
+    HALF_FLOAT_MAX, HdrOutputConfig, MaterialColorSpace, ToneMappingMode, convert_overlay_color,
+    linear_to_srgb, linear_to_srgb_channel, post_process_pixel, srgb_to_linear,
+    srgb_to_linear_channel, tone_map_linear,
+};
+pub use context::{PipelineState, RenderContext, RenderPass, ResolvedMaterial};
+pub use gpu::{
+    DEPTH_FORMAT, FrameUniforms, GpuContext, GpuError, HDR_COLOR_FORMAT, OFFSCREEN_OUTPUT_FORMAT,
+    OffscreenHdrTarget, PostProcessUniforms, RenderTargetDesc, SoftwareStarfieldRenderer,
+    StarfieldRenderer, aligned_bytes_per_row,
+};
+pub use psf::{
+    BASE_STAR_DISC_SIZE, GLARE_OPACITY, LegacyPointAppearance, MAX_SCALED_DISC_STAR_SIZE,
+    PSF_SATURATION_LIMIT, PsfConfig, PsfFrameParams, PsfStarBatch, PsfStarInstance,
+    STAR_DISTANCE_LIMIT, StarStyle, legacy_point_appearance, psf_atmosphere_brightness,
+    psf_glow_effective_radius, psf_glow_eval, psf_glow_onset, psf_green_normalization,
+    psf_minimum_irradiance, psf_peak_radiance_scale, psf_point_eval, psf_point_fade,
+    psf_reflective_glow_onset, psf_soft_clip, spectral_class_linear_color,
+};
+pub use queue::{CameraProjection, FrameRenderPlan, IntervalPass, perspective_wgpu};
+pub use shaders::{
+    ALL_SHADERS, LARGE_STAR_WGSL, POST_SRGB_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL, STAR_WGSL,
+    ShaderValidationError, validate_wgsl,
+};
 
 /// Crate version string.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Direct workspace dependency crate versions.
 pub const DEPENDENCY_VERSIONS: &[&str] = &[
+    alestia_astro::CRATE_VERSION,
     alestia_engine::CRATE_VERSION,
     alestia_font::CRATE_VERSION,
     alestia_image::CRATE_VERSION,
+    alestia_math::CRATE_VERSION,
     alestia_model::CRATE_VERSION,
 ];

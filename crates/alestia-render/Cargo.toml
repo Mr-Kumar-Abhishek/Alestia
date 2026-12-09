@@ -7,10 +7,21 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+alestia-astro.workspace = true
 alestia-engine.workspace = true
 alestia-font.workspace = true
 alestia-image.workspace = true
+alestia-math.workspace = true
 alestia-model.workspace = true
+glam.workspace = true
+naga.workspace = true
+wgpu.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+pollster.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+wgpu = { workspace = true, features = ["noop"] }
 
 [lints]
 workspace = true
