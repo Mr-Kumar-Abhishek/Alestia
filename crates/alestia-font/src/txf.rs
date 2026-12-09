@@ -55,6 +55,10 @@ pub struct TxfFont {
 /// # Errors
 /// Returns [`FontError`] on bad magic, invalid endianness tag, excessive dimensions/glyphs,
 /// or truncated payload.
+#[expect(
+    clippy::too_many_lines,
+    reason = "sequential binary header, glyph metrics table, and bitmap unpacking share one reader pass"
+)]
 pub fn parse_txf(bytes: &[u8]) -> Result<TxfFont, FontError> {
     let mut r = BinaryReader::new(bytes);
     let magic = r

@@ -14,7 +14,7 @@ pub enum ImageFormat {
     Png,
     /// JPEG / JFIF (`.jpg`/`.jpeg`).
     Jpeg,
-    /// DirectDraw Surface (`.dds`).
+    /// `DirectDraw` Surface (`.dds`).
     Dds,
     /// AV1 Image File Format (`.avif`).
     Avif,

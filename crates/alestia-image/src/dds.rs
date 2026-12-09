@@ -1,4 +1,4 @@
-//! Bounds-checked DirectDraw Surface (`.dds`) loader and pure-Rust DXT1/DXT3/DXT5
+//! Bounds-checked `DirectDraw` Surface (`.dds`) loader and pure-Rust DXT1/DXT3/DXT5
 //! block decompressors (`FR-024`).
 //!
 //! Matches Celestia's `src/celimage/dds.cpp` and `test/unit/loader_validation_test.cpp`.
@@ -30,7 +30,7 @@ const DXGI_BC7_UNORM_SRGB: u32 = 99;
 
 /// Decode a `.dds` image buffer with strict bounds and mipmap validation.
 ///
-/// Supports uncompressed 24/32-bit RGB/RGBA/BGR/BGRA, FourCC `DXT1`/`DXT3`/`DXT5`,
+/// Supports uncompressed 24/32-bit RGB/RGBA/BGR/BGRA, `FourCC` `DXT1`/`DXT3`/`DXT5`,
 /// and `DX10` extended headers (`BC1`/`BC2`/`BC3`/`BC7` linear & sRGB).
 ///
 /// # Errors
@@ -267,6 +267,10 @@ fn decode_dxt_color_palette(c0_raw: u16, c1_raw: u16, opaque_mode: bool) -> [[u8
     pal[1] = [c1[0], c1[1], c1[2], 255];
 
     if opaque_mode || c0_raw > c1_raw {
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "weighted average of u8 color channels is strictly in 0..=255"
+        )]
         for ch in 0..3 {
             pal[2][ch] = ((2 * u16::from(c0[ch]) + u16::from(c1[ch]) + 1) / 3) as u8;
             pal[3][ch] = ((u16::from(c0[ch]) + 2 * u16::from(c1[ch]) + 1) / 3) as u8;
@@ -275,7 +279,7 @@ fn decode_dxt_color_palette(c0_raw: u16, c1_raw: u16, opaque_mode: bool) -> [[u8
         pal[3][3] = 255;
     } else {
         for ch in 0..3 {
-            pal[2][ch] = ((u16::from(c0[ch]) + u16::from(c1[ch])) / 2) as u8;
+            pal[2][ch] = u8::midpoint(c0[ch], c1[ch]);
         }
         pal[2][3] = 255;
         pal[3] = [0, 0, 0, 0];
@@ -329,6 +333,10 @@ pub fn decompress_dxt5_block(block: &[u8]) -> [[u8; 4]; 16] {
     let mut alpha_pal = [0_u8; 8];
     alpha_pal[0] = a0;
     alpha_pal[1] = a1;
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "linear interpolation of u8 alpha endpoints is strictly in 0..=255"
+    )]
     if a0 > a1 {
         for k in 1_u16..=6 {
             alpha_pal[usize::from(k) + 1] =

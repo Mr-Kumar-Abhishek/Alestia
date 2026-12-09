@@ -367,7 +367,7 @@ fn rasterize_txf_glyph(txf: &TxfFont, ch: char) -> (u32, u32, f32, f32, f32, Vec
     let code = u16::try_from(u32::from(ch)).ok();
     let glyph = code
         .and_then(|c| txf.glyphs.get(&c))
-        .or_else(|| txf.glyphs.get(&(b'?' as u16)));
+        .or_else(|| txf.glyphs.get(&u16::from(b'?')));
 
     let Some(g) = glyph else {
         return rasterize_fallback_glyph(ch, 12.0);

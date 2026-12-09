@@ -273,11 +273,11 @@ impl VirtualTextureCache {
 
     /// Complete a background tile load with a decoded [`Image`].
     pub fn complete_tile(&mut self, coord: TileCoord, image: Arc<Image>) {
-        if !self.entries.contains_key(&coord) {
+        if self.entries.contains_key(&coord) {
+            self.touch_lru(coord);
+        } else {
             self.evict_if_full();
             self.lru_order.push_back(coord);
-        } else {
-            self.touch_lru(coord);
         }
         self.entries.insert(coord, TileState::Ready(image));
     }
