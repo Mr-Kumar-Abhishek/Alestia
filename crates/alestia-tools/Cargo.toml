@@ -6,10 +6,19 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+default = []
+spice = ["alestia-ephem/spice"]
+
 [dependencies]
+alestia-astro.workspace = true
 alestia-core.workspace = true
+alestia-engine.workspace = true
 alestia-ephem.workspace = true
+alestia-math.workspace = true
 alestia-model.workspace = true
+alestia-script.workspace = true
+alestia-util.workspace = true
 
 [lints]
 workspace = true
