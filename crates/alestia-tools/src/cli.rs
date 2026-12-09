@@ -12,6 +12,7 @@ use crate::cmod_tools::{
 };
 use crate::error::ToolError;
 use crate::profiler::{ProfileConfig, run_frame_budget_profile};
+use crate::sbom::generate_sbom_from_lockfile;
 use crate::stardb_tools::{
     StarDbVersion, compile_stc_to_stars_dat, dump_cross_index, dump_stars_dat,
     parse_cross_index_text, write_cross_index,
@@ -39,6 +40,7 @@ SUBCOMMANDS:
   xindex dump <in.dat> [out.txt]             Dump binary CELINDEX .dat records as text
   profile [--stars <n>] [--frames <n>] [--json] Run startup & frame-budget profile (NFR-001/004)
   audit [workspace_root] [--json]            Run safety, lint-policy, and deny.toml audit (NFR-003)
+  sbom [Cargo.lock] [--version <v>] [-o <f>] Generate CycloneDX 1.5 JSON SBOM
   --version | -V                             Print version information
   --help | -h | help                         Show this message";
 
@@ -67,6 +69,7 @@ pub fn run_cli(args: &[String]) -> Result<String, ToolError> {
         "xindex" => run_xindex(rest),
         "profile" => run_profile(rest),
         "audit" => run_audit(rest),
+        "sbom" => run_sbom(rest),
         other => Err(ToolError::InvalidArgument(format!(
             "unknown subcommand '{other}' (run `alestia-tools --help` for usage)"
         ))),
@@ -502,6 +505,58 @@ fn run_audit(args: &[String]) -> Result<String, ToolError> {
             "workspace audit failed with {} finding(s):\n{rendered}",
             report.findings.len()
         )))
+    }
+}
+
+fn run_sbom(args: &[String]) -> Result<String, ToolError> {
+    let mut lockfile: Option<&str> = None;
+    let mut version = crate::CRATE_VERSION;
+    let mut output_path: Option<&str> = None;
+    let mut idx = 0_usize;
+
+    while idx < args.len() {
+        match args[idx].as_str() {
+            "--version" => {
+                idx += 1;
+                version = args.get(idx).map(String::as_str).ok_or_else(|| {
+                    ToolError::InvalidArgument(String::from("sbom: --version requires a value"))
+                })?;
+            }
+            "--output" | "-o" => {
+                idx += 1;
+                let path = args.get(idx).map(String::as_str).ok_or_else(|| {
+                    ToolError::InvalidArgument(String::from("sbom: --output requires a path"))
+                })?;
+                output_path = Some(path);
+            }
+            flag if flag.starts_with('-') => {
+                return Err(ToolError::InvalidArgument(format!(
+                    "sbom: unknown flag '{flag}'"
+                )));
+            }
+            path => {
+                if lockfile.is_some() {
+                    return Err(ToolError::InvalidArgument(String::from(
+                        "sbom accepts at most one [Cargo.lock] positional path",
+                    )));
+                }
+                lockfile = Some(path);
+            }
+        }
+        idx += 1;
+    }
+
+    let doc = generate_sbom_from_lockfile(Path::new(lockfile.unwrap_or("Cargo.lock")), version)?;
+    let json = doc.to_cyclonedx_json();
+    if let Some(out) = output_path {
+        fs::write(out, &json)?;
+        Ok(format!(
+            "sbom: wrote {} components ({} bytes) to {out}",
+            doc.components.len(),
+            json.len()
+        ))
+    } else {
+        Ok(json)
     }
 }
 
