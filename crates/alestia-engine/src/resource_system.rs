@@ -602,7 +602,7 @@ mod tests {
                 }
             });
         }
-        assert!(wait_for(|| order.lock().map_or(false, |g| g.len() == 5)));
+        assert!(wait_for(|| order.lock().is_ok_and(|g| g.len() == 5)));
         assert_eq!(
             order.lock().map(|g| g.clone()).unwrap_or_default(),
             vec![0, 1, 2, 3, 4]

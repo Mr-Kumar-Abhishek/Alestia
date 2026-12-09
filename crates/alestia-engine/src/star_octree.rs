@@ -306,9 +306,17 @@ mod tests {
         [Plane::new(Vec3::Z, 1_000_000.0); 5]
     }
 
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "f32 light-years per parsec constant for star octree tests"
+    )]
+    const fn ly_per_parsec_f32() -> f32 {
+        LY_PER_PARSEC as f32
+    }
+
     #[test]
     fn magnitude_prefilter_retains_boundary_and_extinction_brightened_stars() {
-        let ly_pc = LY_PER_PARSEC as f32;
+        let ly_pc = ly_per_parsec_f32();
         let mut star = Star::new(
             1,
             Vec3::new(ly_pc, 0.0, 0.0),
@@ -346,7 +354,7 @@ mod tests {
 
     #[test]
     fn extinction_corrections_preserve_finite_and_conservative_irradiance() {
-        let ly_pc = LY_PER_PARSEC as f32;
+        let ly_pc = ly_per_parsec_f32();
         for (abs_mag, extinction, distance) in [
             (20.0_f32, -10.0_f32, 10.0_f32),
             (-80.0, 12.0, 10.0),
