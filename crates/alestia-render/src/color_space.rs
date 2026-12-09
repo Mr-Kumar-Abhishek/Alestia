@@ -328,6 +328,11 @@ mod tests {
             present_aa_samples: 1,
         };
         let px = post_process_pixel(Vec4::new(1.0, 0.0, 100.0, 1.0), &cfg);
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "sRGB channel in [0, 1] scaled by 255 fits in u8"
+        )]
         let expected_r = (linear_to_srgb_channel(1.0 - (-1.0_f32).exp()) * 255.0).round() as u8;
         assert_eq!(px[0], expected_r);
         assert_eq!(px[1], 0);
