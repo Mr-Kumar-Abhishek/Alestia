@@ -219,6 +219,10 @@ fn upstream_cel_windowborder() -> Result<(), String> {
 
 #[cfg(feature = "celx")]
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "sequentially executes all 12 upstream Celestia .celx test scripts"
+)]
 fn upstream_celx_all_12_scripts_pass() -> Result<(), String> {
     // 1. StarColorGet.celx
     let h1 = run_celx(
@@ -441,7 +445,7 @@ fn upstream_mark_lg_and_celx_gl_overlay_and_sandbox_guards() -> Result<(), Strin
 
     // 2. Safe celx_gl 2D overlay drawing (FR-041, US-S10-04)
     let h_gl = run_celx(
-        r#"
+        r"
         gl.Ortho(0, 1280, 0, 720)
         gl.PushMatrix()
         gl.Translate(100, 50)
@@ -458,7 +462,7 @@ fn upstream_mark_lg_and_celx_gl_overlay_and_sandbox_guards() -> Result<(), Strin
             gl.Vertex(0, 10)
         gl.End()
         gl.PopMatrix()
-    "#,
+    ",
     )?;
     // 1 Ortho + 1 Line + 2 Triangles (from Quad) = 4 safe overlay commands.
     assert_eq!(h_gl.gl_state.commands.len(), 4);

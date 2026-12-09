@@ -883,16 +883,16 @@ mod tests {
     #[test]
     fn setorientation_rejects_invalid_rotations() {
         assert!(parses_successfully(
-            r#"{ setorientation { angle 10 axis [1 0 0] } }"#
+            r"{ setorientation { angle 10 axis [1 0 0] } }"
         ));
-        assert!(parses_successfully(r#"{ setorientation { ow 1 } }"#));
-        assert!(!parses_successfully(r#"{ setorientation { angle 10 } }"#));
+        assert!(parses_successfully(r"{ setorientation { ow 1 } }"));
+        assert!(!parses_successfully(r"{ setorientation { angle 10 } }"));
         assert!(!parses_successfully(
-            r#"{ setorientation { angle 10 axis [0 0 0] } }"#
+            r"{ setorientation { angle 10 axis [0 0 0] } }"
         ));
         assert!(!parses_successfully(
-            r#"{ setorientation { angle 10 axis [1e-50 0 0] } }"#
+            r"{ setorientation { angle 10 axis [1e-50 0 0] } }"
         ));
-        assert!(!parses_successfully(r#"{ setorientation { } }"#));
+        assert!(!parses_successfully(r"{ setorientation { } }"));
     }
 }
