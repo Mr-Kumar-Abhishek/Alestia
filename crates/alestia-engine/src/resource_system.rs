@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 #[cfg(not(target_arch = "wasm32"))]
 use std::thread::{self, JoinHandle};
 
+#[cfg(not(target_arch = "wasm32"))]
 type BoxedTask = Box<dyn FnOnce() + Send + 'static>;
 
 /// Type-erased cache maintenance hook registered with [`ResourceSystem`].
@@ -172,6 +173,13 @@ impl ResourceSystem {
     }
 
     /// Submit a background task (executed in strict FIFO order when `worker_count() == 1`).
+    #[cfg_attr(
+        target_arch = "wasm32",
+        expect(
+            clippy::unused_self,
+            reason = "wasm32 executes tasks inline instead of queuing onto worker threads"
+        )
+    )]
     pub fn submit<F>(&self, task: F)
     where
         F: FnOnce() + Send + 'static,
