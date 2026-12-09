@@ -144,9 +144,9 @@ mod tests {
         assert_eq!(decoded_png.data()[3], 128);
 
         // Encode RGB JPEG in memory (linear normal/height map test)
-        let rgb_src = RgbImage::from_pixel(4, 4, image::Rgb([128, 128, 255]));
+        let jpeg_rgb = RgbImage::from_pixel(4, 4, image::Rgb([128, 128, 255]));
         let mut jpg_bytes = Vec::new();
-        rgb_src
+        jpeg_rgb
             .write_to(&mut Cursor::new(&mut jpg_bytes), ExternalImageFormat::Jpeg)
             .map_err(|e| e.to_string())?;
 
