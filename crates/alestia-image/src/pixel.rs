@@ -269,21 +269,24 @@ impl Image {
             PixelFormat::Rgba8 => Ok(base.to_vec()),
             PixelFormat::Rgb8 => {
                 let mut out = Vec::with_capacity(pixel_count * 4);
-                for px in base.chunks_exact(3) {
+                let (pixels, _) = base.as_chunks::<3>();
+                for px in pixels {
                     out.extend_from_slice(&[px[0], px[1], px[2], 255]);
                 }
                 Ok(out)
             }
             PixelFormat::Bgr8 => {
                 let mut out = Vec::with_capacity(pixel_count * 4);
-                for px in base.chunks_exact(3) {
+                let (pixels, _) = base.as_chunks::<3>();
+                for px in pixels {
                     out.extend_from_slice(&[px[2], px[1], px[0], 255]);
                 }
                 Ok(out)
             }
             PixelFormat::Bgra8 => {
                 let mut out = Vec::with_capacity(pixel_count * 4);
-                for px in base.chunks_exact(4) {
+                let (pixels, _) = base.as_chunks::<4>();
+                for px in pixels {
                     out.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
                 }
                 Ok(out)
@@ -297,7 +300,8 @@ impl Image {
             }
             PixelFormat::LumaAlpha8 => {
                 let mut out = Vec::with_capacity(pixel_count * 4);
-                for px in base.chunks_exact(2) {
+                let (pixels, _) = base.as_chunks::<2>();
+                for px in pixels {
                     out.extend_from_slice(&[px[0], px[0], px[0], px[1]]);
                 }
                 Ok(out)

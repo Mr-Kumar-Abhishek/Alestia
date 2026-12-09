@@ -602,8 +602,8 @@ fn expand_group_triangles(
     }
 
     let mut filtered = Vec::with_capacity(tri_indices.len());
-    for tri in tri_indices.chunks_exact(3) {
-        let (a, b, c) = (tri[0], tri[1], tri[2]);
+    let (tris, _) = tri_indices.as_chunks::<3>();
+    for &[a, b, c] in tris {
         if a == b || b == c || c == a {
             continue;
         }
@@ -643,7 +643,8 @@ fn recompute_crease_normals(
         if group.prim != PrimitiveGroupType::TriList {
             continue;
         }
-        for tri in group.indices.chunks_exact(3) {
+        let (tris, _) = group.indices.as_chunks::<3>();
+        for tri in tris {
             let (ia, ib, ic) = (tri[0] as usize, tri[1] as usize, tri[2] as usize);
             let face_idx = face_normals.len();
             let normal = match (vertices.get(ia), vertices.get(ib), vertices.get(ic)) {
@@ -675,7 +676,8 @@ fn recompute_crease_normals(
             continue;
         }
         let mut new_indices = Vec::with_capacity(group.indices.len());
-        for tri in group.indices.chunks_exact(3) {
+        let (tris, _) = group.indices.as_chunks::<3>();
+        for tri in tris {
             let f_norm = face_normals.get(face_cursor).copied().unwrap_or(Vec3::Y);
             for &old_idx in tri {
                 let idx = old_idx as usize;
@@ -720,7 +722,8 @@ fn recompute_tangents(vertices: &mut [UnpackedVertex], groups: &[PrimitiveGroup]
         if group.prim != PrimitiveGroupType::TriList {
             continue;
         }
-        for tri in group.indices.chunks_exact(3) {
+        let (tris, _) = group.indices.as_chunks::<3>();
+        for tri in tris {
             let (ia, ib, ic) = (tri[0] as usize, tri[1] as usize, tri[2] as usize);
             let (Some(va), Some(vb), Some(vc)) =
                 (vertices.get(ia), vertices.get(ib), vertices.get(ic))

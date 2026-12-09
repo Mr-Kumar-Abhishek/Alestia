@@ -507,7 +507,8 @@ fn render_guides_scene(w: u32, h: u32) -> Vec<u8> {
 
     let proj = perspective_wgpu(60.0_f32.to_radians(), (w as f32) / (h as f32), 0.1, 100.0);
     let mut hdr = vec![Vec4::new(0.0, 0.0, 0.0, 1.0); (w * h) as usize];
-    for seg in batch.vertices.chunks_exact(2) {
+    let (segs, _) = batch.vertices.as_chunks::<2>();
+    for seg in segs {
         draw_line_hdr(
             &mut hdr,
             w,
@@ -584,7 +585,8 @@ fn render_overlay_scene(w: u32, h: u32) -> Vec<u8> {
         MaterialColorSpace::Srgb,
     );
     let mut hdr = vec![Vec4::new(0.02, 0.03, 0.05, 1.0); (w * h) as usize];
-    for tri in queue.solid_indices().chunks_exact(3) {
+    let (tris, _) = queue.solid_indices().as_chunks::<3>();
+    for tri in tris {
         let v0 = queue.solid_vertices()[tri[0] as usize];
         let v1 = queue.solid_vertices()[tri[1] as usize];
         let v2 = queue.solid_vertices()[tri[2] as usize];
@@ -700,8 +702,9 @@ mod tests {
             );
 
             // Every scene must render non-empty visible astronomical content.
-            let non_black = run1
-                .chunks_exact(4)
+            let (pixels, _) = run1.as_chunks::<4>();
+            let non_black = pixels
+                .iter()
                 .filter(|px| px[0] > 0 || px[1] > 0 || px[2] > 0)
                 .count();
             assert!(non_black > 0, "{scene:?} rendered completely black");

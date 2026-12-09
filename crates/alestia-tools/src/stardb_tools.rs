@@ -255,7 +255,8 @@ pub fn dump_cross_index(bytes: &[u8]) -> Result<String, ToolError> {
     let payload = bytes
         .get(10..)
         .ok_or_else(|| ToolError::InvalidArgument(String::from("truncated cross-index payload")))?;
-    for chunk in payload.chunks_exact(8) {
+    let (chunks, _) = payload.as_chunks::<8>();
+    for chunk in chunks {
         let cat = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
         let cel = u32::from_le_bytes([chunk[4], chunk[5], chunk[6], chunk[7]]);
         let _ = writeln!(out, "{cat} {cel}");

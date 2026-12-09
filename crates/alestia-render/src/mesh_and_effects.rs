@@ -241,7 +241,8 @@ fn expand_to_triangle_list(
     let mut out = Vec::new();
     match prim {
         PrimitiveGroupType::TriList => {
-            for tri in indices.chunks_exact(3) {
+            let (tris, _) = indices.as_chunks::<3>();
+            for tri in tris {
                 if valid(tri[0]) && valid(tri[1]) && valid(tri[2]) {
                     out.extend_from_slice(tri);
                 }

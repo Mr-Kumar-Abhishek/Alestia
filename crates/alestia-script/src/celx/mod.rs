@@ -137,7 +137,7 @@ impl CelxRunner {
 
         let executor = lua
             .try_enter(move |ctx| {
-                install_celx_environment(ctx, h_install, w_install)?;
+                install_celx_environment(ctx, &h_install, &w_install)?;
                 let closure = Closure::load(ctx, Some("script.celx"), src_owned.as_bytes())?;
                 let exec = Executor::start(ctx, closure.into(), ());
                 Ok(ctx.stash(exec))
@@ -318,10 +318,10 @@ fn val_to_display(val: Value<'_>) -> String {
     }
 }
 
-fn make_position_ud<'gc>(
-    ctx: Context<'gc>,
+fn make_position_ud(
+    ctx: Context<'_>,
     pos: UniversalCoord,
-) -> Result<Value<'gc>, piccolo::Error<'gc>> {
+) -> Result<Value<'_>, piccolo::Error<'_>> {
     let ud = UserData::new_static(&ctx, LuaPosition(pos));
     let mt = Table::new(&ctx);
     let methods = Table::new(&ctx);
@@ -410,7 +410,11 @@ fn make_position_ud<'gc>(
     Ok(ud.into())
 }
 
-fn make_vector_ud<'gc>(ctx: Context<'gc>, v: DVec3) -> Result<Value<'gc>, piccolo::Error<'gc>> {
+#[expect(
+    clippy::too_many_lines,
+    reason = "registers all cohesive Lua vector userdata methods and metamethods"
+)]
+fn make_vector_ud(ctx: Context<'_>, v: DVec3) -> Result<Value<'_>, piccolo::Error<'_>> {
     let ud = UserData::new_static(&ctx, LuaVector(v));
     let mt = Table::new(&ctx);
     let methods = Table::new(&ctx);
@@ -518,7 +522,7 @@ fn make_vector_ud<'gc>(ctx: Context<'gc>, v: DVec3) -> Result<Value<'gc>, piccol
     Ok(ud.into())
 }
 
-fn make_rotation_ud<'gc>(ctx: Context<'gc>, q: DQuat) -> Result<Value<'gc>, piccolo::Error<'gc>> {
+fn make_rotation_ud(ctx: Context<'_>, q: DQuat) -> Result<Value<'_>, piccolo::Error<'_>> {
     let ud = UserData::new_static(&ctx, LuaRotation(q.normalize()));
     let mt = Table::new(&ctx);
     let methods = Table::new(&ctx);
@@ -589,7 +593,7 @@ fn make_rotation_ud<'gc>(ctx: Context<'gc>, q: DQuat) -> Result<Value<'gc>, picc
 fn make_frame_ud<'gc>(
     ctx: Context<'gc>,
     frame: LuaFrame,
-    host: Arc<Mutex<ScriptHost>>,
+    host: &Arc<Mutex<ScriptHost>>,
 ) -> Result<Value<'gc>, piccolo::Error<'gc>> {
     let ud = UserData::new_static(&ctx, frame);
     let mt = Table::new(&ctx);
@@ -614,7 +618,7 @@ fn make_frame_ud<'gc>(
         }),
     )?;
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "getrefobject",
@@ -622,7 +626,7 @@ fn make_frame_ud<'gc>(
                 let ud: UserData<'_> = stack.consume(ctx)?;
                 let f = ud.downcast_static::<LuaFrame>()?;
                 if let Some(id) = f.ref_obj {
-                    let obj = make_object_ud(ctx, id, Arc::clone(&h))?;
+                    let obj = make_object_ud(ctx, id, &h)?;
                     stack.replace(ctx, obj);
                 } else {
                     stack.replace(ctx, Value::Nil);
@@ -632,7 +636,7 @@ fn make_frame_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "gettargetobject",
@@ -640,7 +644,7 @@ fn make_frame_ud<'gc>(
                 let ud: UserData<'_> = stack.consume(ctx)?;
                 let f = ud.downcast_static::<LuaFrame>()?;
                 if let Some(id) = f.target_obj {
-                    let obj = make_object_ud(ctx, id, Arc::clone(&h))?;
+                    let obj = make_object_ud(ctx, id, &h)?;
                     stack.replace(ctx, obj);
                 } else {
                     stack.replace(ctx, Value::Nil);
@@ -676,7 +680,7 @@ fn make_frame_ud<'gc>(
 fn make_phase_ud<'gc>(
     ctx: Context<'gc>,
     phase: ScriptPhase,
-    host: Arc<Mutex<ScriptHost>>,
+    host: &Arc<Mutex<ScriptHost>>,
 ) -> Result<Value<'gc>, piccolo::Error<'gc>> {
     let ud = UserData::new_static(&ctx, LuaPhase(phase));
     let mt = Table::new(&ctx);
@@ -693,7 +697,7 @@ fn make_phase_ud<'gc>(
         }),
     )?;
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "orbitframe",
@@ -707,7 +711,7 @@ fn make_phase_ud<'gc>(
                         ref_obj: None,
                         target_obj: None,
                     },
-                    Arc::clone(&h),
+                    &h,
                 )?;
                 stack.replace(ctx, fr);
                 Ok(CallbackReturn::Return)
@@ -715,7 +719,7 @@ fn make_phase_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "bodyframe",
@@ -729,7 +733,7 @@ fn make_phase_ud<'gc>(
                         ref_obj: None,
                         target_obj: None,
                     },
-                    Arc::clone(&h),
+                    &h,
                 )?;
                 stack.replace(ctx, fr);
                 Ok(CallbackReturn::Return)
@@ -745,14 +749,14 @@ fn make_phase_ud<'gc>(
 fn make_category_ud<'gc>(
     ctx: Context<'gc>,
     cat_id: UserCategoryId,
-    host: Arc<Mutex<ScriptHost>>,
+    host: &Arc<Mutex<ScriptHost>>,
 ) -> Result<Value<'gc>, piccolo::Error<'gc>> {
     let ud = UserData::new_static(&ctx, LuaCategory(cat_id));
     let mt = Table::new(&ctx);
     let methods = Table::new(&ctx);
 
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "getname",
@@ -770,15 +774,15 @@ fn make_category_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "addobject",
             Callback::from_fn(&ctx, move |ctx, _, mut stack| {
-                let (cat_ud, obj_ud): (UserData<'_>, UserData<'_>) = stack.consume(ctx)?;
-                let cid = cat_ud.downcast_static::<LuaCategory>()?.0;
+                let (category_ud, obj_ud): (UserData<'_>, UserData<'_>) = stack.consume(ctx)?;
+                let cid = category_ud.downcast_static::<LuaCategory>()?.0;
                 let oid = obj_ud.downcast_static::<LuaObjectHandle>()?.0;
-                let ok = h.lock().ok().is_some_and(|mut g| {
+                let ok = h.lock().is_ok_and(|mut g| {
                     g.category_object(oid)
                         .is_some_and(|co| g.categories.add_object(co, cid))
                 });
@@ -788,15 +792,15 @@ fn make_category_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "removeobject",
             Callback::from_fn(&ctx, move |ctx, _, mut stack| {
-                let (cat_ud, obj_ud): (UserData<'_>, UserData<'_>) = stack.consume(ctx)?;
-                let cid = cat_ud.downcast_static::<LuaCategory>()?.0;
+                let (category_ud, obj_ud): (UserData<'_>, UserData<'_>) = stack.consume(ctx)?;
+                let cid = category_ud.downcast_static::<LuaCategory>()?.0;
                 let oid = obj_ud.downcast_static::<LuaObjectHandle>()?.0;
-                let ok = h.lock().ok().is_some_and(|mut g| {
+                let ok = h.lock().is_ok_and(|mut g| {
                     g.category_object(oid)
                         .is_some_and(|co| g.categories.remove_object(&co, cid))
                 });
@@ -818,14 +822,14 @@ fn make_category_ud<'gc>(
 fn make_object_ud<'gc>(
     ctx: Context<'gc>,
     object_id: u64,
-    host: Arc<Mutex<ScriptHost>>,
+    host: &Arc<Mutex<ScriptHost>>,
 ) -> Result<Value<'gc>, piccolo::Error<'gc>> {
     let ud = UserData::new_static(&ctx, LuaObjectHandle(object_id));
     let mt = Table::new(&ctx);
     let methods = Table::new(&ctx);
 
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "name",
@@ -843,7 +847,7 @@ fn make_object_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "type",
@@ -861,7 +865,7 @@ fn make_object_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "absmag",
@@ -879,7 +883,7 @@ fn make_object_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "radius",
@@ -897,7 +901,7 @@ fn make_object_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "getposition",
@@ -916,7 +920,7 @@ fn make_object_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "setatmosphere",
@@ -935,17 +939,16 @@ fn make_object_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "mark",
             Callback::from_fn(&ctx, move |_, _, mut stack| {
-                let id = match stack.get(0) {
-                    Value::UserData(ud) => ud.downcast_static::<LuaObjectHandle>()?.0,
-                    _ => {
-                        stack.clear();
-                        return Ok(CallbackReturn::Return);
-                    }
+                let id = if let Value::UserData(ud) = stack.get(0) {
+                    ud.downcast_static::<LuaObjectHandle>()?.0
+                } else {
+                    stack.clear();
+                    return Ok(CallbackReturn::Return);
                 };
                 let color = val_as_string(stack.get(1)).unwrap_or_else(|| String::from("green"));
                 let symbol = val_as_string(stack.get(2)).unwrap_or_else(|| String::from("diamond"));
@@ -975,7 +978,7 @@ fn make_object_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "unmark",
@@ -992,7 +995,7 @@ fn make_object_ud<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         methods.set(
             ctx,
             "phases",
@@ -1006,7 +1009,7 @@ fn make_object_ud<'gc>(
                     .unwrap_or_default();
                 let list = Table::new(&ctx);
                 for (idx, ph) in phases.into_iter().enumerate() {
-                    let ph_ud = make_phase_ud(ctx, ph, Arc::clone(&h))?;
+                    let ph_ud = make_phase_ud(ctx, ph, &h)?;
                     #[expect(
                         clippy::cast_possible_wrap,
                         reason = "phase table length is small and fits i64"
@@ -1058,12 +1061,12 @@ fn parse_lua_atmosphere<'gc>(ctx: Context<'gc>, tbl: Table<'gc>) -> Atmosphere {
 )]
 fn make_observer_table<'gc>(
     ctx: Context<'gc>,
-    host: Arc<Mutex<ScriptHost>>,
+    host: &Arc<Mutex<ScriptHost>>,
 ) -> Result<Table<'gc>, piccolo::Error<'gc>> {
     let obs = Table::new(&ctx);
 
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "getposition",
@@ -1080,7 +1083,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "setposition",
@@ -1097,7 +1100,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "getorientation",
@@ -1114,7 +1117,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "setorientation",
@@ -1131,7 +1134,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "follow",
@@ -1151,7 +1154,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "synchronous",
@@ -1165,7 +1168,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "chase",
@@ -1179,7 +1182,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "lock",
@@ -1193,7 +1196,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "goto",
@@ -1212,7 +1215,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "gotodistance",
@@ -1232,7 +1235,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "gotolonglat",
@@ -1254,7 +1257,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "center",
@@ -1282,7 +1285,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "getfov",
@@ -1297,7 +1300,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "setfov",
@@ -1317,7 +1320,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "getframe",
@@ -1333,7 +1336,7 @@ fn make_observer_table<'gc>(
                         ref_obj: None,
                         target_obj: None,
                     },
-                    Arc::clone(&h),
+                    &h,
                 )?;
                 stack.replace(ctx, fr);
                 Ok(CallbackReturn::Return)
@@ -1341,7 +1344,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "setframe",
@@ -1358,7 +1361,7 @@ fn make_observer_table<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         obs.set(
             ctx,
             "setsurface",
@@ -1383,8 +1386,8 @@ fn make_observer_table<'gc>(
 )]
 fn install_celx_environment<'gc>(
     ctx: Context<'gc>,
-    host: Arc<Mutex<ScriptHost>>,
-    wait_slot: Arc<Mutex<WaitSlot>>,
+    host: &Arc<Mutex<ScriptHost>>,
+    wait_slot: &Arc<Mutex<WaitSlot>>,
 ) -> Result<(), piccolo::Error<'gc>> {
     // Version globals checked by upstream `version.celx`.
     ctx.set_global("_VERSION", "Lua 5.4 (Alestia/piccolo)")?;
@@ -1393,7 +1396,7 @@ fn install_celx_environment<'gc>(
 
     // Sandboxed print(...) captures output into ScriptHost::log_output.
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         ctx.set_global(
             "print",
             Callback::from_fn(&ctx, move |_, _, mut stack| {
@@ -1412,7 +1415,7 @@ fn install_celx_environment<'gc>(
 
     // Coroutine wait(seconds) yields control back to CelxRunner::tick.
     {
-        let ws = Arc::clone(&wait_slot);
+        let ws = Arc::clone(wait_slot);
         ctx.set_global(
             "wait",
             Callback::from_fn(&ctx, move |_, _, mut stack| {
@@ -1441,7 +1444,7 @@ fn install_celx_environment<'gc>(
     )?;
 
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "flash",
@@ -1456,7 +1459,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "print",
@@ -1488,7 +1491,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "find",
@@ -1499,7 +1502,7 @@ fn install_celx_environment<'gc>(
                     .ok()
                     .and_then(|g| g.find_object(&name).map(|o| o.id));
                 if let Some(id) = found_id {
-                    let obj = make_object_ud(ctx, id, Arc::clone(&h))?;
+                    let obj = make_object_ud(ctx, id, &h)?;
                     stack.replace(ctx, obj);
                 } else {
                     stack.replace(ctx, Value::Nil);
@@ -1509,7 +1512,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "select",
@@ -1526,14 +1529,14 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "getselection",
             Callback::from_fn(&ctx, move |ctx, _, mut stack| {
                 let sel_id = h.lock().ok().and_then(|g| g.selection_id);
                 if let Some(id) = sel_id {
-                    let obj = make_object_ud(ctx, id, Arc::clone(&h))?;
+                    let obj = make_object_ud(ctx, id, &h)?;
                     stack.replace(ctx, obj);
                 } else {
                     stack.replace(ctx, Value::Nil);
@@ -1543,19 +1546,19 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "getobserver",
             Callback::from_fn(&ctx, move |ctx, _, mut stack| {
-                let obs = make_observer_table(ctx, Arc::clone(&h))?;
+                let obs = make_observer_table(ctx, &h)?;
                 stack.replace(ctx, obs);
                 Ok(CallbackReturn::Return)
             }),
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "pause",
@@ -1574,7 +1577,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "gettime",
@@ -1586,7 +1589,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "settime",
@@ -1602,7 +1605,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "getstarcolor",
@@ -1617,7 +1620,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "setstarcolor",
@@ -1635,7 +1638,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "show",
@@ -1653,7 +1656,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "hide",
@@ -1671,7 +1674,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "getrenderflags",
@@ -1688,7 +1691,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "setrenderflags",
@@ -1696,7 +1699,7 @@ fn install_celx_environment<'gc>(
                 if let Value::Table(tbl) = stack.get(1)
                     && let Ok(mut g) = h.lock()
                 {
-                    for (k, v) in tbl.iter() {
+                    for (k, v) in tbl {
                         if let Some(name) = val_as_string(k)
                             && let Value::Boolean(b) = v
                         {
@@ -1710,7 +1713,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "setconstellationcolor",
@@ -1735,7 +1738,7 @@ fn install_celx_environment<'gc>(
                 let b = val_as_f64(stack.get(3)).unwrap_or(0.0).clamp(0.0, 255.0) as u8;
                 let mut names = Vec::new();
                 if let Value::Table(tbl) = stack.get(4) {
-                    for (_, v) in tbl.iter() {
+                    for (_, v) in tbl {
                         if let Some(s) = val_as_string(v) {
                             names.push(s.to_ascii_lowercase());
                         }
@@ -1752,24 +1755,21 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "loadfragment",
             Callback::from_fn(&ctx, move |ctx, _, mut stack| {
                 let kind = val_as_string(stack.get(1)).unwrap_or_default();
                 let frag = val_as_string(stack.get(2)).unwrap_or_default();
-                let ok = h
-                    .lock()
-                    .ok()
-                    .is_some_and(|mut g| g.load_fragment(&kind, &frag));
+                let ok = h.lock().is_ok_and(|mut g| g.load_fragment(&kind, &frag));
                 stack.replace(ctx, ok);
                 Ok(CallbackReturn::Return)
             }),
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "verbosity",
@@ -1794,7 +1794,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "unmarkall",
@@ -1808,7 +1808,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "dsos",
@@ -1837,7 +1837,7 @@ fn install_celx_environment<'gc>(
                         id
                     });
                     if let Some(id) = next_id {
-                        let obj = make_object_ud(ctx, id, Arc::clone(&h_iter))?;
+                        let obj = make_object_ud(ctx, id, &h_iter)?;
                         stack.replace(ctx, obj);
                     } else {
                         stack.replace(ctx, Value::Nil);
@@ -1850,7 +1850,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "getscreendimension",
@@ -1894,17 +1894,17 @@ fn install_celx_environment<'gc>(
         ctx,
         "newrotation",
         Callback::from_fn(&ctx, |ctx, _, mut stack| {
-            let w = val_as_f64(stack.get(1)).unwrap_or(1.0);
-            let x = val_as_f64(stack.get(2)).unwrap_or(0.0);
-            let y = val_as_f64(stack.get(3)).unwrap_or(0.0);
-            let z = val_as_f64(stack.get(4)).unwrap_or(0.0);
-            let r = make_rotation_ud(ctx, DQuat::from_xyzw(x, y, z, w))?;
-            stack.replace(ctx, r);
+            let qw = val_as_f64(stack.get(1)).unwrap_or(1.0);
+            let qx = val_as_f64(stack.get(2)).unwrap_or(0.0);
+            let qy = val_as_f64(stack.get(3)).unwrap_or(0.0);
+            let qz = val_as_f64(stack.get(4)).unwrap_or(0.0);
+            let rot = make_rotation_ud(ctx, DQuat::from_xyzw(qx, qy, qz, qw))?;
+            stack.replace(ctx, rot);
             Ok(CallbackReturn::Return)
         }),
     )?;
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "newframe",
@@ -1937,7 +1937,7 @@ fn install_celx_environment<'gc>(
                         ref_obj,
                         target_obj,
                     },
-                    Arc::clone(&h),
+                    &h,
                 )?;
                 stack.replace(ctx, fr);
                 Ok(CallbackReturn::Return)
@@ -1945,7 +1945,7 @@ fn install_celx_environment<'gc>(
         )?;
     }
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         celestia.set(
             ctx,
             "newcategory",
@@ -1956,7 +1956,7 @@ fn install_celx_environment<'gc>(
                     .ok()
                     .and_then(|mut g| g.create_category(&name, None));
                 if let Some(id) = cid {
-                    let cat = make_category_ud(ctx, id, Arc::clone(&h))?;
+                    let cat = make_category_ud(ctx, id, &h)?;
                     stack.replace(ctx, cat);
                 } else {
                     stack.replace(ctx, Value::Nil);

@@ -195,6 +195,10 @@ impl SafeGlState {
     }
 
     /// Flush buffered vertices into [`ScriptOverlayCommand`]s according to `active_primitive`.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "dispatches all 8 OpenGL primitive topologies into overlay commands in one cohesive match"
+    )]
     pub fn flush_primitive(&mut self) {
         let Some(prim) = self.active_primitive.take() else {
             self.pending_vertices.clear();
@@ -214,7 +218,8 @@ impl SafeGlState {
             }
             // GL_LINES = 1
             1 => {
-                for pair in verts.chunks_exact(2) {
+                let (pairs, _) = verts.as_chunks::<2>();
+                for pair in pairs {
                     self.commands.push(ScriptOverlayCommand::Line {
                         p0: pair[0].0,
                         p1: pair[1].0,
@@ -257,7 +262,8 @@ impl SafeGlState {
             }
             // GL_TRIANGLES = 4
             4 => {
-                for tri in verts.chunks_exact(3) {
+                let (tris, _) = verts.as_chunks::<3>();
+                for tri in tris {
                     self.commands.push(ScriptOverlayCommand::Triangle {
                         p0: tri[0].0,
                         p1: tri[1].0,
@@ -292,7 +298,8 @@ impl SafeGlState {
             }
             // GL_QUADS = 7
             7 => {
-                for quad in verts.chunks_exact(4) {
+                let (quads, _) = verts.as_chunks::<4>();
+                for quad in quads {
                     self.commands.push(ScriptOverlayCommand::Triangle {
                         p0: quad[0].0,
                         p1: quad[1].0,
@@ -367,6 +374,10 @@ impl ScriptHost {
     /// Construct a [`ScriptHost`] pre-populated with standard Solar System, star, and
     /// Local Group DSO fixtures used across upstream `.cel` / `.celx` scripts.
     #[must_use]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "populates the standard upstream Celestia Solar System, star, and Local Group fixture table"
+    )]
     pub fn with_standard_universe() -> Self {
         let mut render_flags = BTreeMap::new();
         for flag in [
@@ -604,14 +615,14 @@ impl ScriptHost {
         let Some(target) = self.object(target_id).cloned() else {
             return;
         };
-        let dist = distance_km
+        let distance = distance_km
             .unwrap_or(target.radius_km * 5.0)
             .max(target.radius_km * 1.1);
-        let dest = target.position.offset_km(DVec3::new(0.0, 0.0, dist));
+        let destination = target.position.offset_km(DVec3::new(0.0, 0.0, distance));
         let orient = self.simulation.observer().orientation();
         self.simulation
             .observer_mut()
-            .start_goto(dest, orient, duration_s.max(0.0));
+            .start_goto(destination, orient, duration_s.max(0.0));
     }
 
     /// Start a smooth observer `gotolonglat` transition toward `target_id`.

@@ -254,7 +254,8 @@ pub mod video {
                     let mut y_plane = Vec::with_capacity(px_count);
                     let mut cb_plane = Vec::with_capacity(px_count);
                     let mut cr_plane = Vec::with_capacity(px_count);
-                    for px in rgba.chunks_exact(4) {
+                    let (pixels, _) = rgba.as_chunks::<4>();
+                    for px in pixels {
                         let r = f32::from(px[0]);
                         let g = f32::from(px[1]);
                         let b = f32::from(px[2]);

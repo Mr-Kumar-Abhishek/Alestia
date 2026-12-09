@@ -306,7 +306,8 @@ fn get_vec3(params: &AssociativeArray, key: &str) -> Option<DVec3> {
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    reason = "color channels and integer offsets are explicitly clamped before narrowing"
+    clippy::too_many_lines,
+    reason = "color channels are clamped before narrowing and all legacy .cel command parsers live in one dispatch"
 )]
 fn build_command(
     name: &str,
@@ -683,6 +684,10 @@ impl LegacyScriptRunner {
         false
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "dispatches all legacy .cel runtime commands in one flat state-machine match"
+    )]
     fn execute_one(&mut self, cmd: &CelCommand, host: &mut ScriptHost) {
         match cmd {
             CelCommand::Wait { duration } => {

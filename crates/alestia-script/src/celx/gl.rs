@@ -16,9 +16,13 @@ use crate::host::{ScriptHost, ScriptOverlayCommand};
 ///
 /// # Errors
 /// Returns a `piccolo::Error` if table registration fails.
+#[expect(
+    clippy::too_many_lines,
+    reason = "registers all cohesive celx_gl 2D overlay bindings in one initialization pass"
+)]
 pub fn install_celx_gl<'gc>(
     ctx: Context<'gc>,
-    host: Arc<Mutex<ScriptHost>>,
+    host: &Arc<Mutex<ScriptHost>>,
 ) -> Result<(), piccolo::Error<'gc>> {
     let gl = Table::new(&ctx);
 
@@ -48,7 +52,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.Begin(mode)
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "Begin",
@@ -67,7 +71,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.End()
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "End",
@@ -83,7 +87,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.Vertex(x, y [, z])
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "Vertex",
@@ -101,18 +105,18 @@ pub fn install_celx_gl<'gc>(
 
     // gl.Color(r, g, b [, a])
     {
-        let h = Arc::clone(&host);
+        let host_ref = Arc::clone(host);
         gl.set(
             ctx,
             "Color",
             Callback::from_fn(&ctx, move |_, _, mut stack| {
-                let r = val_as_f32(stack.get(0)).unwrap_or(1.0);
-                let g = val_as_f32(stack.get(1)).unwrap_or(1.0);
-                let b = val_as_f32(stack.get(2)).unwrap_or(1.0);
-                let a = val_as_f32(stack.get(3)).unwrap_or(1.0);
+                let red = val_as_f32(stack.get(0)).unwrap_or(1.0);
+                let green = val_as_f32(stack.get(1)).unwrap_or(1.0);
+                let blue = val_as_f32(stack.get(2)).unwrap_or(1.0);
+                let alpha = val_as_f32(stack.get(3)).unwrap_or(1.0);
                 stack.clear();
-                if let Ok(mut guard) = h.lock() {
-                    guard.gl_state.current_color = Vec4::new(r, g, b, a);
+                if let Ok(mut guard) = host_ref.lock() {
+                    guard.gl_state.current_color = Vec4::new(red, green, blue, alpha);
                 }
                 Ok(CallbackReturn::Return)
             }),
@@ -121,7 +125,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.LineWidth(width)
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "LineWidth",
@@ -138,7 +142,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.PointSize(size)
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "PointSize",
@@ -155,7 +159,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.LoadIdentity()
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "LoadIdentity",
@@ -171,7 +175,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.PushMatrix()
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "PushMatrix",
@@ -191,7 +195,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.PopMatrix()
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "PopMatrix",
@@ -209,7 +213,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.Translate(x, y [, z])
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "Translate",
@@ -228,7 +232,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.Rotate(angle_deg, x, y, z)
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "Rotate",
@@ -250,7 +254,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.Scale(x, y [, z])
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "Scale",
@@ -269,7 +273,7 @@ pub fn install_celx_gl<'gc>(
 
     // gl.Ortho(left, right, bottom, top [, near, far])
     {
-        let h = Arc::clone(&host);
+        let h = Arc::clone(host);
         gl.set(
             ctx,
             "Ortho",
