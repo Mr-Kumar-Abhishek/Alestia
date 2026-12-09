@@ -531,9 +531,9 @@ pub struct CelestiaConfig {
     pub projection_mode: ProjectionMode,
     /// Viewport distortion effect (`None` / `WarpMesh`).
     pub viewport_effect: ViewportEffect,
-    /// FFmpeg x264 encoder options (`X264EncoderOptions`).
+    /// `FFmpeg` `x264` encoder options (`X264EncoderOptions`).
     pub x264_encoder_options: String,
-    /// FFmpeg FFVHUFF encoder options (`FFVHEncoderOptions`).
+    /// `FFmpeg` `FFVHUFF` encoder options (`FFVHEncoderOptions`).
     pub ffvh_encoder_options: String,
     /// HUD unit system (`Metric` / `Imperial`).
     pub measurement_system: MeasurementSystem,
@@ -701,19 +701,19 @@ fn apply_paths(paths: &mut ConfigPaths, hash: &AssociativeArray) {
 
 fn apply_fonts(fonts: &mut FontConfig, hash: &AssociativeArray) {
     if let Some(s) = hash.get_string("Font") {
-        fonts.main_font = s.to_owned();
+        s.clone_into(&mut fonts.main_font);
     }
     if let Some(s) = hash.get_string("LabelFont") {
-        fonts.label_font = s.to_owned();
+        s.clone_into(&mut fonts.label_font);
     }
     if let Some(s) = hash.get_string("TitleFont") {
-        fonts.title_font = s.to_owned();
+        s.clone_into(&mut fonts.title_font);
     }
 }
 
 fn apply_mouse(mouse: &mut MouseConfig, hash: &AssociativeArray) {
     if let Some(s) = hash.get_string("Cursor") {
-        mouse.cursor = s.to_owned();
+        s.clone_into(&mut mouse.cursor);
     }
     if let Some(v) = get_f32(hash, "RotateAcceleration") {
         mouse.rotate_acceleration = v;
@@ -904,10 +904,10 @@ fn apply_general_settings(config: &mut CelestiaConfig, hash: &AssociativeArray) 
         config.viewport_effect = effect;
     }
     if let Some(s) = hash.get_string("X264EncoderOptions") {
-        config.x264_encoder_options = s.to_owned();
+        s.clone_into(&mut config.x264_encoder_options);
     }
     if let Some(s) = hash.get_string("FFVHEncoderOptions") {
-        config.ffvh_encoder_options = s.to_owned();
+        s.clone_into(&mut config.ffvh_encoder_options);
     }
     if let Some(s) = hash.get_string("MeasurementSystem")
         && let Some(system) = MeasurementSystem::parse(s)

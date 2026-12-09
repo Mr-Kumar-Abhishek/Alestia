@@ -111,7 +111,7 @@ pub fn find_eclipses(
             });
         } else if !in_eclipse && prev_margin > 0.0 && next_margin > 0.0 {
             // Check midpoint in case a brief graze dipped below 0 within one step
-            let mid = 0.5 * (t + next_t);
+            let mid = f64::midpoint(t, next_t);
             if shadow_margin_km(params, mid, kind) <= 0.0 {
                 let c_start = bisect_contact(params, t, mid, kind, true);
                 let c_end = bisect_contact(params, mid, next_t, kind, false);
@@ -217,7 +217,7 @@ fn bisect_contact(
     entering: bool,
 ) -> f64 {
     for _ in 0..40 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         let inside = shadow_margin_km(params, mid, kind) <= 0.0;
         if inside == entering {
             hi = mid;
@@ -225,7 +225,7 @@ fn bisect_contact(
             lo = mid;
         }
     }
-    0.5 * (lo + hi)
+    f64::midpoint(lo, hi)
 }
 
 fn refine_minimum(
@@ -254,7 +254,7 @@ fn refine_minimum(
             fd = shadow_margin_km(params, d, kind);
         }
     }
-    0.5 * (a + b)
+    f64::midpoint(a, b)
 }
 
 /// Truncated ELP-2000/82 geocentric lunar ephemeris (Meeus *Astronomical Algorithms*, Ch. 47).
@@ -266,100 +266,106 @@ pub struct MeeusLunarOrbit;
 
 impl Orbit for MeeusLunarOrbit {
     fn position_at_time(&self, tdb_jd: f64) -> DVec3 {
-        let t = (tdb_jd - J2000) / 36_525.0;
-        let t2 = t * t;
-        let t3 = t2 * t;
-        let t4 = t3 * t;
+        let centuries = (tdb_jd - J2000) / 36_525.0;
+        let t2 = centuries * centuries;
+        let t3 = t2 * centuries;
+        let t4 = t3 * centuries;
 
         // Fundamental arguments in degrees (Meeus Ch. 47)
-        let l_prime = 218.316_447_7 + 481_267.881_234_21 * t - 0.001_578_6 * t2 + t3 / 538_841.0
+        let l_prime = 218.316_447_7 + 481_267.881_234_21 * centuries - 0.001_578_6 * t2
+            + t3 / 538_841.0
             - t4 / 65_194_000.0;
-        let d = deg_to_rad(
-            297.850_192_1 + 445_267.111_403_4 * t - 0.001_881_9 * t2 + t3 / 545_868.0
+        let elong_d = deg_to_rad(
+            297.850_192_1 + 445_267.111_403_4 * centuries - 0.001_881_9 * t2 + t3 / 545_868.0
                 - t4 / 113_065_000.0,
         );
-        let m =
-            deg_to_rad(357.529_109_2 + 35_999.050_290_9 * t - 0.000_153_6 * t2 + t3 / 24_490_000.0);
-        let mp = deg_to_rad(
-            134.963_396_4 + 477_198.867_505_5 * t + 0.008_741_4 * t2 + t3 / 69_699.0
+        let sun_anom_m = deg_to_rad(
+            357.529_109_2 + 35_999.050_290_9 * centuries - 0.000_153_6 * t2 + t3 / 24_490_000.0,
+        );
+        let moon_anom_mp = deg_to_rad(
+            134.963_396_4 + 477_198.867_505_5 * centuries + 0.008_741_4 * t2 + t3 / 69_699.0
                 - t4 / 14_712_000.0,
         );
-        let f = deg_to_rad(
-            93.272_095_0 + 483_202.017_523_3 * t - 0.003_653_9 * t2 - t3 / 3_526_000.0
+        let arg_lat_f = deg_to_rad(
+            93.272_095_0 + 483_202.017_523_3 * centuries - 0.003_653_9 * t2 - t3 / 3_526_000.0
                 + t4 / 863_310_000.0,
         );
-        let e = 1.0 - 0.002_516 * t - 0.000_007_4 * t2;
-        let e2 = e * e;
+        let ecc_e = 1.0 - 0.002_516 * centuries - 0.000_007_4 * t2;
+        let ecc_e2 = ecc_e * ecc_e;
 
         // Principal longitude (1e-6 deg) and distance (1e-3 km) periodic terms (Table 47.A)
-        let lon_terms: &[(f64, f64, f64, f64, f64, f64)] = &[
-            (0.0, 0.0, 1.0, 0.0, 6_288_774.0, -20_905_355.0),
-            (2.0, 0.0, -1.0, 0.0, 1_274_027.0, -3_699_111.0),
-            (2.0, 0.0, 0.0, 0.0, 658_314.0, -2_955_968.0),
-            (0.0, 0.0, 2.0, 0.0, 213_618.0, -569_925.0),
-            (0.0, 1.0, 0.0, 0.0, -185_116.0, 48_888.0),
-            (0.0, 0.0, 0.0, 2.0, -114_332.0, -3_149.0),
-            (2.0, 0.0, -2.0, 0.0, 58_793.0, 246_158.0),
-            (2.0, -1.0, -1.0, 0.0, 57_066.0, -152_138.0),
-            (2.0, 0.0, 1.0, 0.0, 53_322.0, -170_733.0),
-            (2.0, -1.0, 0.0, 0.0, 45_758.0, -204_586.0),
-            (0.0, 1.0, -1.0, 0.0, -40_923.0, -129_620.0),
-            (1.0, 0.0, 0.0, 0.0, -34_720.0, 108_743.0),
-            (0.0, 1.0, 1.0, 0.0, -30_383.0, 104_755.0),
-            (2.0, 0.0, 0.0, -2.0, 15_327.0, 10_321.0),
-            (0.0, 0.0, 1.0, 2.0, -12_528.0, 0.0),
-            (0.0, 0.0, 1.0, -2.0, 10_980.0, 79_661.0),
-            (4.0, 0.0, -1.0, 0.0, 10_675.0, -34_782.0),
-            (0.0, 0.0, 3.0, 0.0, 10_034.0, -23_210.0),
-            (4.0, 0.0, -2.0, 0.0, 8_548.0, -21_636.0),
-            (2.0, 1.0, -1.0, 0.0, -7_888.0, 24_208.0),
-            (2.0, 1.0, 0.0, 0.0, -6_766.0, 30_824.0),
-            (1.0, 0.0, -1.0, 0.0, -5_163.0, -8_379.0),
-            (1.0, 1.0, 0.0, 0.0, 4_987.0, -16_675.0),
-            (2.0, -1.0, 1.0, 0.0, 4_036.0, -12_831.0),
+        let lon_terms: &[(i8, i8, i8, i8, f64, f64)] = &[
+            (0, 0, 1, 0, 6_288_774.0, -20_905_355.0),
+            (2, 0, -1, 0, 1_274_027.0, -3_699_111.0),
+            (2, 0, 0, 0, 658_314.0, -2_955_968.0),
+            (0, 0, 2, 0, 213_618.0, -569_925.0),
+            (0, 1, 0, 0, -185_116.0, 48_888.0),
+            (0, 0, 0, 2, -114_332.0, -3_149.0),
+            (2, 0, -2, 0, 58_793.0, 246_158.0),
+            (2, -1, -1, 0, 57_066.0, -152_138.0),
+            (2, 0, 1, 0, 53_322.0, -170_733.0),
+            (2, -1, 0, 0, 45_758.0, -204_586.0),
+            (0, 1, -1, 0, -40_923.0, -129_620.0),
+            (1, 0, 0, 0, -34_720.0, 108_743.0),
+            (0, 1, 1, 0, -30_383.0, 104_755.0),
+            (2, 0, 0, -2, 15_327.0, 10_321.0),
+            (0, 0, 1, 2, -12_528.0, 0.0),
+            (0, 0, 1, -2, 10_980.0, 79_661.0),
+            (4, 0, -1, 0, 10_675.0, -34_782.0),
+            (0, 0, 3, 0, 10_034.0, -23_210.0),
+            (4, 0, -2, 0, 8_548.0, -21_636.0),
+            (2, 1, -1, 0, -7_888.0, 24_208.0),
+            (2, 1, 0, 0, -6_766.0, 30_824.0),
+            (1, 0, -1, 0, -5_163.0, -8_379.0),
+            (1, 1, 0, 0, 4_987.0, -16_675.0),
+            (2, -1, 1, 0, 4_036.0, -12_831.0),
         ];
 
         let mut sum_l = 0.0_f64;
         let mut sum_r = 0.0_f64;
         for &(cd, cm, cmp, cf, sl, sr) in lon_terms {
-            let arg = cd * d + cm * m + cmp * mp + cf * f;
-            let mult = if cm.abs() == 1.0 {
-                e
-            } else if cm.abs() == 2.0 {
-                e2
-            } else {
-                1.0
+            let arg = f64::from(cd) * elong_d
+                + f64::from(cm) * sun_anom_m
+                + f64::from(cmp) * moon_anom_mp
+                + f64::from(cf) * arg_lat_f;
+            let mult = match cm.abs() {
+                1 => ecc_e,
+                2 => ecc_e2,
+                _ => 1.0,
             };
             sum_l += mult * sl * arg.sin();
             sum_r += mult * sr * arg.cos();
         }
 
         // Principal latitude terms (Table 47.B, 1e-6 deg)
-        let lat_terms: &[(f64, f64, f64, f64, f64)] = &[
-            (0.0, 0.0, 0.0, 1.0, 5_128_122.0),
-            (0.0, 0.0, 1.0, 1.0, 280_602.0),
-            (0.0, 0.0, 1.0, -1.0, 277_693.0),
-            (2.0, 0.0, 0.0, -1.0, 173_237.0),
-            (2.0, 0.0, -1.0, 1.0, 55_413.0),
-            (2.0, 0.0, -1.0, -1.0, 46_271.0),
-            (2.0, 0.0, 0.0, 1.0, 32_573.0),
-            (0.0, 0.0, 2.0, 1.0, 17_198.0),
-            (2.0, 0.0, 1.0, -1.0, 9_266.0),
-            (0.0, 0.0, 2.0, -1.0, 8_822.0),
-            (2.0, -1.0, 0.0, -1.0, 8_216.0),
-            (2.0, 0.0, -2.0, -1.0, 4_324.0),
-            (2.0, 0.0, 1.0, 1.0, 4_200.0),
+        let lat_terms: &[(i8, i8, i8, i8, f64)] = &[
+            (0, 0, 0, 1, 5_128_122.0),
+            (0, 0, 1, 1, 280_602.0),
+            (0, 0, 1, -1, 277_693.0),
+            (2, 0, 0, -1, 173_237.0),
+            (2, 0, -1, 1, 55_413.0),
+            (2, 0, -1, -1, 46_271.0),
+            (2, 0, 0, 1, 32_573.0),
+            (0, 0, 2, 1, 17_198.0),
+            (2, 0, 1, -1, 9_266.0),
+            (0, 0, 2, -1, 8_822.0),
+            (2, -1, 0, -1, 8_216.0),
+            (2, 0, -2, -1, 4_324.0),
+            (2, 0, 1, 1, 4_200.0),
         ];
 
         let mut sum_b = 0.0_f64;
         for &(cd, cm, cmp, cf, sb) in lat_terms {
-            let arg = cd * d + cm * m + cmp * mp + cf * f;
-            let mult = if cm.abs() == 1.0 { e } else { 1.0 };
+            let arg = f64::from(cd) * elong_d
+                + f64::from(cm) * sun_anom_m
+                + f64::from(cmp) * moon_anom_mp
+                + f64::from(cf) * arg_lat_f;
+            let mult = if cm.abs() == 1 { ecc_e } else { 1.0 };
             sum_b += mult * sb * arg.sin();
         }
 
         // Convert mean ecliptic of date longitude back to J2000 ecliptic (general precession)
-        let precession_deg = 1.396_971_278 * t + 0.000_308_6 * t2;
+        let precession_deg = 1.396_971_278 * centuries + 0.000_308_6 * t2;
         let lon_rad = deg_to_rad(l_prime + sum_l * 1e-6 - precession_deg);
         let lat_rad = deg_to_rad(sum_b * 1e-6);
         let dist_km = 385_000.56 + sum_r * 1e-3;
