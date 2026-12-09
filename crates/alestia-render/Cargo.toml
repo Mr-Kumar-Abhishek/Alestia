@@ -13,6 +13,7 @@ alestia-font.workspace = true
 alestia-image.workspace = true
 alestia-math.workspace = true
 alestia-model.workspace = true
+alestia-util.workspace = true
 glam.workspace = true
 naga.workspace = true
 wgpu.workspace = true

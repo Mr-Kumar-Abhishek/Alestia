@@ -19,13 +19,18 @@
 pub mod atmosphere;
 pub mod color_space;
 pub mod context;
+pub mod dso_render;
 pub mod gpu;
+pub mod guides;
 pub mod mesh_and_effects;
+pub mod overlay;
 pub mod planet;
+pub mod projection;
 pub mod psf;
 pub mod queue;
 pub mod rings;
 pub mod shaders;
+pub mod snapshot;
 pub mod virtual_tex_stream;
 
 pub use atmosphere::{
@@ -38,18 +43,31 @@ pub use color_space::{
     srgb_to_linear_channel, tone_map_linear,
 };
 pub use context::{PipelineState, RenderContext, RenderPass, ResolvedMaterial};
+pub use dso_render::{
+    DsoRenderItem, GLOBULAR_CLIP_DISTANCE_LY, GalaxyBlobInstance, GalaxyTemplate,
+    GlobularClusterModel, GlobularStarInstance, prepare_dso_render_item,
+};
 pub use gpu::{
-    DEPTH_FORMAT, FrameUniforms, GpuContext, GpuError, HDR_COLOR_FORMAT, OFFSCREEN_OUTPUT_FORMAT,
-    OffscreenHdrTarget, PostProcessUniforms, RenderTargetDesc, SoftwareStarfieldRenderer,
-    SolarSystemPipelines, StarfieldRenderer, aligned_bytes_per_row,
+    DEPTH_FORMAT, DeepSkyAndOverlayPipelines, FrameUniforms, GpuContext, GpuError,
+    HDR_COLOR_FORMAT, OFFSCREEN_OUTPUT_FORMAT, OffscreenHdrTarget, PostProcessUniforms,
+    RenderTargetDesc, SoftwareStarfieldRenderer, SolarSystemPipelines, StarfieldRenderer,
+    aligned_bytes_per_row,
+};
+pub use guides::{
+    GuideLineBatch, GuideVertex, MarkerSymbol, ReferenceMarkKind, RenderFlags, SkyGridKind,
 };
 pub use mesh_and_effects::{
     CmodGpuSubmesh, CmodGpuVertex, CometTailGeometry, CometTailVertex, TidalDistortionMesh,
     TidalVertex, prepare_cmod_model,
 };
+pub use overlay::{OverlayPassKind, OverlayQuadVertex, OverlayQueue, composite_over_linear};
 pub use planet::{
     EclipseShadow, LightSource, LodSphereMesh, MAX_ECLIPSE_SHADOWS, PlanetMaterial, PlanetVertex,
     eclipse_shadow_factor, shade_planet_surface,
+};
+pub use projection::{
+    ProjectionMode, WarpMesh, WarpMeshError, WarpMeshNode, WarpMeshVertex, project_fisheye,
+    unproject_fisheye,
 };
 pub use psf::{
     BASE_STAR_DISC_SIZE, GLARE_OPACITY, LegacyPointAppearance, MAX_SCALED_DISC_STAR_SIZE,
@@ -65,9 +83,14 @@ pub use rings::{
     ring_system_render_entries, shade_ring_fragment,
 };
 pub use shaders::{
-    ALL_SHADERS, ATMOSPHERE_WGSL, CMOD_WGSL, COMET_WGSL, LARGE_STAR_WGSL, PLANET_WGSL,
-    POST_SRGB_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL, RING_WGSL, STAR_WGSL, ShaderValidationError,
-    TIDAL_WGSL, validate_wgsl,
+    ALL_SHADERS, ATMOSPHERE_WGSL, CMOD_WGSL, COMET_WGSL, GALAXY_WGSL, GLOBULAR_WGSL,
+    GUIDE_LINE_WGSL, LARGE_STAR_WGSL, OVERLAY_UI_WGSL, PLANET_WGSL, POST_SRGB_WGSL,
+    POST_WARPMESH_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL, RING_WGSL, STAR_WGSL,
+    ShaderValidationError, TEXT_WGSL, TIDAL_WGSL, validate_wgsl,
+};
+pub use snapshot::{
+    GOLDEN_MAX_RMSE, GOLDEN_MIN_SSIM, GoldenScene, compute_rmse, compute_ssim, frame_fnv1a_64,
+    render_golden_scene,
 };
 pub use virtual_tex_stream::{
     ResolvedTile, StreamerStats, TileDecodeFn, TileUvRect, VirtualTextureStreamer,

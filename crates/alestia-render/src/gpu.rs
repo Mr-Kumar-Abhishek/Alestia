@@ -16,8 +16,12 @@ use std::fmt;
 use glam::{Mat4, Vec2, Vec3, Vec4};
 
 use crate::color_space::{HdrOutputConfig, post_process_pixel};
+use crate::dso_render::{GalaxyBlobInstance, GlobularStarInstance};
+use crate::guides::GuideVertex;
 use crate::mesh_and_effects::{CmodGpuVertex, CometTailVertex, TidalVertex};
+use crate::overlay::OverlayQuadVertex;
 use crate::planet::PlanetVertex;
+use crate::projection::WarpMeshVertex;
 use crate::psf::{
     PsfFrameParams, PsfStarBatch, PsfStarInstance, psf_glow_effective_radius, psf_glow_eval,
     psf_point_eval,
@@ -25,8 +29,9 @@ use crate::psf::{
 use crate::queue::FrameRenderPlan;
 use crate::rings::RingVertex;
 use crate::shaders::{
-    ATMOSPHERE_WGSL, CMOD_WGSL, COMET_WGSL, PLANET_WGSL, POST_SRGB_WGSL, PSF_GLOW_WGSL,
-    PSF_STAR_WGSL, RING_WGSL, TIDAL_WGSL,
+    ATMOSPHERE_WGSL, CMOD_WGSL, COMET_WGSL, GALAXY_WGSL, GLOBULAR_WGSL, GUIDE_LINE_WGSL,
+    OVERLAY_UI_WGSL, PLANET_WGSL, POST_SRGB_WGSL, POST_WARPMESH_WGSL, PSF_GLOW_WGSL,
+    PSF_STAR_WGSL, RING_WGSL, TEXT_WGSL, TIDAL_WGSL,
 };
 
 /// Texture format used for the linear-light HDR scene framebuffer (`FR-032`).
@@ -1228,6 +1233,265 @@ impl SolarSystemPipelines {
     }
 }
 
+/// Compiled `wgpu::RenderPipeline` bundle for Sprint 9 DSOs, astronomical guides,
+/// planetarium `WarpMesh`, and 2D HUD text/overlays (`FR-032`, `FR-037`, `FR-038`).
+pub struct DeepSkyAndOverlayPipelines {
+    /// Instanced galaxy sprite-blob pipeline (`galaxy.wgsl`).
+    pub galaxy: wgpu::RenderPipeline,
+    /// Instanced King-profile globular cluster pipeline (`globular.wgsl`).
+    pub globular: wgpu::RenderPipeline,
+    /// 3D line-list pipeline for sky grids, asterisms, boundaries, and marks (`guide_line.wgsl`).
+    pub guide_line: wgpu::RenderPipeline,
+    /// Paul Bourke `.map` WarpMesh post-process pipeline (`post_warpmesh.wgsl`).
+    pub warpmesh: wgpu::RenderPipeline,
+    /// 2D R8 glyph-atlas text pipeline (`text.wgsl`).
+    pub text: wgpu::RenderPipeline,
+    /// 2D crosshair, selection pointer, and image overlay pipeline (`overlay_ui.wgsl`).
+    pub overlay_ui: wgpu::RenderPipeline,
+}
+
+impl fmt::Debug for DeepSkyAndOverlayPipelines {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DeepSkyAndOverlayPipelines")
+            .finish_non_exhaustive()
+    }
+}
+
+impl DeepSkyAndOverlayPipelines {
+    /// Compile all 6 Sprint 9 WGSL shaders into `wgpu` pipelines targeting linear HDR (`Rgba16Float`)
+    /// for 3D DSOs/guides and `output_format` for WarpMesh & 2D HUD overlays.
+    #[must_use]
+    pub fn new(device: &wgpu::Device, output_format: wgpu::TextureFormat) -> Self {
+        let additive = wgpu::BlendState {
+            color: wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::SrcAlpha,
+                dst_factor: wgpu::BlendFactor::One,
+                operation: wgpu::BlendOperation::Add,
+            },
+            alpha: wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::One,
+                dst_factor: wgpu::BlendFactor::One,
+                operation: wgpu::BlendOperation::Add,
+            },
+        };
+
+        let dso_attrs = [
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x3,
+                offset: 0,
+                shader_location: 0,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32,
+                offset: 12,
+                shader_location: 1,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32,
+                offset: 16,
+                shader_location: 2,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32,
+                offset: 20,
+                shader_location: 3,
+            },
+        ];
+
+        let galaxy = Self::build_pipeline(
+            device,
+            "alestia-galaxy-pipeline",
+            GALAXY_WGSL,
+            GalaxyBlobInstance::BYTE_STRIDE as u64,
+            wgpu::VertexStepMode::Instance,
+            &dso_attrs,
+            wgpu::PrimitiveTopology::TriangleStrip,
+            HDR_COLOR_FORMAT,
+            Some(DEPTH_FORMAT),
+            additive,
+        );
+        let globular = Self::build_pipeline(
+            device,
+            "alestia-globular-pipeline",
+            GLOBULAR_WGSL,
+            GlobularStarInstance::BYTE_STRIDE as u64,
+            wgpu::VertexStepMode::Instance,
+            &dso_attrs,
+            wgpu::PrimitiveTopology::TriangleStrip,
+            HDR_COLOR_FORMAT,
+            Some(DEPTH_FORMAT),
+            additive,
+        );
+
+        let guide_attrs = [
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x3,
+                offset: 0,
+                shader_location: 0,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x4,
+                offset: 12,
+                shader_location: 1,
+            },
+        ];
+        let guide_line = Self::build_pipeline(
+            device,
+            "alestia-guide-line-pipeline",
+            GUIDE_LINE_WGSL,
+            GuideVertex::BYTE_STRIDE as u64,
+            wgpu::VertexStepMode::Vertex,
+            &guide_attrs,
+            wgpu::PrimitiveTopology::LineList,
+            HDR_COLOR_FORMAT,
+            Some(DEPTH_FORMAT),
+            wgpu::BlendState::ALPHA_BLENDING,
+        );
+
+        let warp_attrs = [
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x2,
+                offset: 0,
+                shader_location: 0,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x2,
+                offset: 8,
+                shader_location: 1,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32,
+                offset: 16,
+                shader_location: 2,
+            },
+        ];
+        let warpmesh = Self::build_pipeline(
+            device,
+            "alestia-warpmesh-pipeline",
+            POST_WARPMESH_WGSL,
+            WarpMeshVertex::BYTE_STRIDE as u64,
+            wgpu::VertexStepMode::Vertex,
+            &warp_attrs,
+            wgpu::PrimitiveTopology::TriangleList,
+            output_format,
+            None,
+            wgpu::BlendState::REPLACE,
+        );
+
+        let overlay_attrs = [
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x2,
+                offset: 0,
+                shader_location: 0,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x2,
+                offset: 8,
+                shader_location: 1,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x4,
+                offset: 16,
+                shader_location: 2,
+            },
+        ];
+        let text = Self::build_pipeline(
+            device,
+            "alestia-text-pipeline",
+            TEXT_WGSL,
+            OverlayQuadVertex::BYTE_STRIDE as u64,
+            wgpu::VertexStepMode::Vertex,
+            &overlay_attrs,
+            wgpu::PrimitiveTopology::TriangleList,
+            output_format,
+            None,
+            wgpu::BlendState::ALPHA_BLENDING,
+        );
+        let overlay_ui = Self::build_pipeline(
+            device,
+            "alestia-overlay-ui-pipeline",
+            OVERLAY_UI_WGSL,
+            OverlayQuadVertex::BYTE_STRIDE as u64,
+            wgpu::VertexStepMode::Vertex,
+            &overlay_attrs,
+            wgpu::PrimitiveTopology::TriangleList,
+            output_format,
+            None,
+            wgpu::BlendState::ALPHA_BLENDING,
+        );
+
+        Self {
+            galaxy,
+            globular,
+            guide_line,
+            warpmesh,
+            text,
+            overlay_ui,
+        }
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "shared builder parameterizes shader, vertex/instance layout, topology, target format, depth, and blend"
+    )]
+    fn build_pipeline(
+        device: &wgpu::Device,
+        label: &str,
+        source: &str,
+        stride: u64,
+        step_mode: wgpu::VertexStepMode,
+        attributes: &[wgpu::VertexAttribute],
+        topology: wgpu::PrimitiveTopology,
+        target_format: wgpu::TextureFormat,
+        depth_format: Option<wgpu::TextureFormat>,
+        blend: wgpu::BlendState,
+    ) -> wgpu::RenderPipeline {
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some(label),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
+        });
+        let layout = wgpu::VertexBufferLayout {
+            array_stride: stride,
+            step_mode,
+            attributes,
+        };
+        device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some(label),
+            layout: None,
+            vertex: wgpu::VertexState {
+                module: &shader,
+                entry_point: Some("vs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                buffers: &[Some(layout)],
+            },
+            primitive: wgpu::PrimitiveState {
+                topology,
+                ..wgpu::PrimitiveState::default()
+            },
+            depth_stencil: depth_format.map(|format| wgpu::DepthStencilState {
+                format,
+                depth_write_enabled: Some(false),
+                depth_compare: Some(wgpu::CompareFunction::LessEqual),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: wgpu::MultisampleState::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &shader,
+                entry_point: Some("fs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: target_format,
+                    blend: Some(blend),
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+            }),
+            multiview_mask: None,
+            cache: None,
+        })
+    }
+}
+
 /// Deterministic pure-Rust software starfield renderer matching `psf_star.wgsl`,
 /// `psf_glow.wgsl`, and `post_srgb.wgsl` pixel-for-pixel for headless regression testing.
 #[derive(Clone, Debug)]
@@ -1446,9 +1710,11 @@ mod tests {
         assert_eq!(pixels.len(), 64 * 64 * 4);
         assert!(OffscreenHdrTarget::new(gpu.device(), 0, 64).is_err());
 
-        // Verify all 6 Sprint 8 solar-system pipelines compile cleanly on wgpu.
+        // Verify all 6 Sprint 8 solar-system pipelines and 6 Sprint 9 DSO/overlay pipelines compile.
         let solar = SolarSystemPipelines::new(gpu.device());
-        let _ = format!("{solar:?}");
+        let dso_overlay =
+            DeepSkyAndOverlayPipelines::new(gpu.device(), OFFSCREEN_OUTPUT_FORMAT);
+        let _ = format!("{solar:?} {dso_overlay:?}");
         Ok(())
     }
 

@@ -25,6 +25,18 @@ pub const CMOD_WGSL: &str = include_str!("../shaders/cmod.wgsl");
 pub const COMET_WGSL: &str = include_str!("../shaders/comet.wgsl");
 /// Tidal distortion / Roche-lobe plume WGSL module.
 pub const TIDAL_WGSL: &str = include_str!("../shaders/tidal.wgsl");
+/// Instanced galaxy sprite-blob WGSL module (`FR-037`).
+pub const GALAXY_WGSL: &str = include_str!("../shaders/galaxy.wgsl");
+/// Instanced King-profile globular cluster WGSL module (`FR-037`).
+pub const GLOBULAR_WGSL: &str = include_str!("../shaders/globular.wgsl");
+/// 3D astronomical guide-line WGSL module (`FR-037`).
+pub const GUIDE_LINE_WGSL: &str = include_str!("../shaders/guide_line.wgsl");
+/// Paul Bourke `.map` planetarium dome WarpMesh post-process WGSL module (`FR-038`).
+pub const POST_WARPMESH_WGSL: &str = include_str!("../shaders/post_warpmesh.wgsl");
+/// 2D R8 glyph-atlas text WGSL module (`FR-032`, `FR-037`).
+pub const TEXT_WGSL: &str = include_str!("../shaders/text.wgsl");
+/// 2D crosshair, selection pointer, and image overlay WGSL module (`FR-032`, `FR-037`).
+pub const OVERLAY_UI_WGSL: &str = include_str!("../shaders/overlay_ui.wgsl");
 
 /// All embedded WGSL shader sources paired with diagnostic labels.
 pub const ALL_SHADERS: &[(&str, &str)] = &[
@@ -39,6 +51,12 @@ pub const ALL_SHADERS: &[(&str, &str)] = &[
     ("cmod.wgsl", CMOD_WGSL),
     ("comet.wgsl", COMET_WGSL),
     ("tidal.wgsl", TIDAL_WGSL),
+    ("galaxy.wgsl", GALAXY_WGSL),
+    ("globular.wgsl", GLOBULAR_WGSL),
+    ("guide_line.wgsl", GUIDE_LINE_WGSL),
+    ("post_warpmesh.wgsl", POST_WARPMESH_WGSL),
+    ("text.wgsl", TEXT_WGSL),
+    ("overlay_ui.wgsl", OVERLAY_UI_WGSL),
 ];
 
 /// Errors reported while parsing or validating a WGSL module with `naga`.
