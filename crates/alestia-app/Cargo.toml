@@ -6,10 +6,23 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+default = []
+audio = []
+video = []
+
 [dependencies]
+alestia-astro.workspace = true
 alestia-core.workspace = true
+alestia-engine.workspace = true
+alestia-ephem.workspace = true
+alestia-font.workspace = true
+alestia-math.workspace = true
 alestia-render.workspace = true
 alestia-script.workspace = true
+alestia-util.workspace = true
+glam.workspace = true
+image.workspace = true
 
 [lints]
 workspace = true
