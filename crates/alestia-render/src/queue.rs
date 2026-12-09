@@ -74,9 +74,7 @@ impl FrameRenderPlan {
         let grouped = partition_render_list(entries, &partitions);
 
         let mut passes = Vec::with_capacity(partitions.len());
-        for (index, (partition, entry_indices)) in
-            partitions.into_iter().zip(grouped.into_iter()).enumerate()
-        {
+        for (index, (partition, entry_indices)) in partitions.into_iter().zip(grouped).enumerate() {
             let near_distance = (-partition.near_z).max(1.0e-6);
             let far_distance = (-partition.far_z).max(near_distance * 1.0001);
             let projection =

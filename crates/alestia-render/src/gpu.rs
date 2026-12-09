@@ -173,7 +173,7 @@ impl fmt::Debug for GpuContext {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("GpuContext")
             .field("adapter_info", &self.adapter.get_info())
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -198,17 +198,17 @@ impl GpuContext {
     ///
     /// # Errors
     /// Returns [`GpuError::NoAdapter`] or [`GpuError::DeviceRequest`] if initialization fails.
-    pub async fn request_for_surface_async<'window>(
+    pub async fn request_for_surface_async(
         instance: wgpu::Instance,
-        surface: &wgpu::Surface<'window>,
+        surface: &wgpu::Surface<'_>,
         power_preference: wgpu::PowerPreference,
     ) -> Result<Self, GpuError> {
         Self::from_instance_async(instance, Some(surface), power_preference, true).await
     }
 
-    async fn from_instance_async<'window>(
+    async fn from_instance_async(
         instance: wgpu::Instance,
-        compatible_surface: Option<&wgpu::Surface<'window>>,
+        compatible_surface: Option<&wgpu::Surface<'_>>,
         power_preference: wgpu::PowerPreference,
         allow_fallback_adapter: bool,
     ) -> Result<Self, GpuError> {
@@ -347,7 +347,7 @@ impl fmt::Debug for OffscreenHdrTarget {
             .field("width", &self.width)
             .field("height", &self.height)
             .field("padded_bytes_per_row", &self.padded_bytes_per_row)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -554,6 +554,10 @@ impl StarfieldRenderer {
     /// Compile WGSL shaders (`psf_star.wgsl`, `psf_glow.wgsl`, `post_srgb.wgsl`) and create
     /// all `wgpu` pipelines for linear `Rgba16Float` HDR rendering and `output_format` presentation.
     #[must_use]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "sequential wgpu bind-group and render-pipeline descriptor construction"
+    )]
     pub fn new(device: &wgpu::Device, output_format: wgpu::TextureFormat) -> Self {
         let star_bind_group_layout =
             device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -796,8 +800,10 @@ impl StarfieldRenderer {
     /// Encode the depth-partitioned HDR starfield passes and the final sRGB post-process pass.
     #[expect(
         clippy::too_many_arguments,
+        clippy::too_many_lines,
         clippy::cast_possible_truncation,
-        reason = "GPU draw encoding passes all explicit render targets, plan, and star batches; counts fit u32"
+        clippy::cast_precision_loss,
+        reason = "GPU draw encoding passes all explicit render targets, plan, and star batches; dimensions/counts fit f32/u32"
     )]
     pub fn encode_frame(
         &self,
@@ -996,6 +1002,10 @@ impl fmt::Debug for SolarSystemPipelines {
 impl SolarSystemPipelines {
     /// Compile all 6 Sprint 8 WGSL shaders into linear `Rgba16Float` HDR render pipelines.
     #[must_use]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "sequential wgpu pipeline creation for all solar-system shaders"
+    )]
     pub fn new(device: &wgpu::Device) -> Self {
         let planet = Self::build_pipeline(
             device,
@@ -1240,7 +1250,7 @@ pub struct DeepSkyAndOverlayPipelines {
     pub globular: wgpu::RenderPipeline,
     /// 3D line-list pipeline for sky grids, asterisms, boundaries, and marks (`guide_line.wgsl`).
     pub guide_line: wgpu::RenderPipeline,
-    /// Paul Bourke `.map` WarpMesh post-process pipeline (`post_warpmesh.wgsl`).
+    /// Paul Bourke `.map` `WarpMesh` post-process pipeline (`post_warpmesh.wgsl`).
     pub warpmesh: wgpu::RenderPipeline,
     /// 2D R8 glyph-atlas text pipeline (`text.wgsl`).
     pub text: wgpu::RenderPipeline,
@@ -1257,8 +1267,12 @@ impl fmt::Debug for DeepSkyAndOverlayPipelines {
 
 impl DeepSkyAndOverlayPipelines {
     /// Compile all 6 Sprint 9 WGSL shaders into `wgpu` pipelines targeting linear HDR (`Rgba16Float`)
-    /// for 3D DSOs/guides and `output_format` for WarpMesh & 2D HUD overlays.
+    /// for 3D DSOs/guides and `output_format` for `WarpMesh` & 2D HUD overlays.
     #[must_use]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "sequential wgpu pipeline creation for DSO, guide, warpmesh, and overlay shaders"
+    )]
     pub fn new(device: &wgpu::Device, output_format: wgpu::TextureFormat) -> Self {
         let additive = wgpu::BlendState {
             color: wgpu::BlendComponent {

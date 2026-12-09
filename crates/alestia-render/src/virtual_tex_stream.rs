@@ -301,10 +301,16 @@ impl VirtualTextureStreamer {
             if let Some(img) = self.resident.get(&cur).cloned() {
                 self.touch_lru(cur);
                 self.stats.ancestor_fallbacks += 1;
-                let divisor = (1_u32 << levels_up) as f32;
+                #[expect(
+                    clippy::cast_precision_loss,
+                    reason = "LOD tile divisor and local tile offsets are small powers of two"
+                )]
+                let (divisor, local_u, local_v) = (
+                    (1_u32 << levels_up) as f32,
+                    (coord.u & ((1_u32 << levels_up) - 1)) as f32,
+                    (coord.v & ((1_u32 << levels_up) - 1)) as f32,
+                );
                 let scale = 1.0 / divisor;
-                let local_u = (coord.u & ((1_u32 << levels_up) - 1)) as f32;
-                let local_v = (coord.v & ((1_u32 << levels_up) - 1)) as f32;
                 return Some(ResolvedTile {
                     requested: coord,
                     resident: cur,
@@ -341,8 +347,8 @@ impl VirtualTextureStreamer {
     }
 
     fn insert_resident(&mut self, coord: TileCoord, image: Arc<Image>) {
-        if self.resident.contains_key(&coord) {
-            self.resident.insert(coord, image);
+        if let Some(slot) = self.resident.get_mut(&coord) {
+            *slot = image;
             self.touch_lru(coord);
             return;
         }

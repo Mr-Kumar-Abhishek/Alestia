@@ -24,6 +24,10 @@ pub enum RenderPass {
 
 /// Resolved pipeline input flags derived from a CMOD [`VertexDescription`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "mirrors independent vertex-attribute enable flags for CMOD pipeline keys"
+)]
 pub struct PipelineState {
     /// Vertex buffer supplies surface normals.
     pub use_normals: bool,

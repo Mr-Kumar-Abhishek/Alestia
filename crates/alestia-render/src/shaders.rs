@@ -31,7 +31,7 @@ pub const GALAXY_WGSL: &str = include_str!("../shaders/galaxy.wgsl");
 pub const GLOBULAR_WGSL: &str = include_str!("../shaders/globular.wgsl");
 /// 3D astronomical guide-line WGSL module (`FR-037`).
 pub const GUIDE_LINE_WGSL: &str = include_str!("../shaders/guide_line.wgsl");
-/// Paul Bourke `.map` planetarium dome WarpMesh post-process WGSL module (`FR-038`).
+/// Paul Bourke `.map` planetarium dome `WarpMesh` post-process WGSL module (`FR-038`).
 pub const POST_WARPMESH_WGSL: &str = include_str!("../shaders/post_warpmesh.wgsl");
 /// 2D R8 glyph-atlas text WGSL module (`FR-032`, `FR-037`).
 pub const TEXT_WGSL: &str = include_str!("../shaders/text.wgsl");
