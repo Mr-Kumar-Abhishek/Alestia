@@ -55,7 +55,7 @@ pub enum GoldenScene {
     OmegaCentauriGlobular,
     /// Equatorial sky grid + Orion asterism guide lines.
     EquatorialSkyGridAndAsterisms,
-    /// 180-degree Fisheye dome projection passed through Bourke WarpMesh.
+    /// 180-degree Fisheye dome projection passed through Bourke `WarpMesh`.
     FisheyeDomeWarpMesh,
     /// 2D crosshair, selection pointer, and `#2794` sRGB overlay composition.
     OverlayCrosshairAndText,
@@ -247,7 +247,8 @@ fn render_starfield_scene(w: u32, h: u32, mode: ToneMappingMode, exposure: f32) 
 
 #[expect(
     clippy::cast_precision_loss,
-    reason = "small viewport pixel coordinates convert cleanly to f32"
+    clippy::many_single_char_names,
+    reason = "small viewport pixel coordinates and shading math use concise geometric symbols"
 )]
 fn render_earth_scene(w: u32, h: u32, with_eclipse: bool) -> Vec<u8> {
     let cfg = HdrOutputConfig::default();
@@ -340,7 +341,8 @@ fn render_atmosphere_scene(w: u32, h: u32, params: &AtmosphereParams) -> Vec<u8>
 
 #[expect(
     clippy::cast_precision_loss,
-    reason = "small viewport coordinates convert cleanly to f32"
+    clippy::many_single_char_names,
+    reason = "small viewport coordinates and ring-plane geometry use concise geometric symbols"
 )]
 fn render_saturn_ring_scene(w: u32, h: u32) -> Vec<u8> {
     let cfg = HdrOutputConfig::default();
@@ -398,7 +400,7 @@ fn render_cmod_scene(w: u32, h: u32) -> Vec<u8> {
             let v = 1.0 - ((py as f32 + 0.5) / (h as f32)) * 2.0;
             let inside = u.abs() < 0.45 && v.abs() < 0.25 || (u.abs() < 0.12 && v.abs() < 0.75);
             let rgb = if inside {
-                linear_diffuse * (0.4 + 0.6 * (0.5 * (u + 1.0)))
+                linear_diffuse * (0.4 + 0.6 * f32::midpoint(u, 1.0))
             } else {
                 Vec3::ZERO
             };
@@ -549,7 +551,7 @@ fn render_fisheye_warp_scene(w: u32, h: u32) -> Vec<u8> {
             let ndc = Vec2::new(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
             let rgb = if let Some(ray) = unproject_fisheye(ndc, std::f32::consts::PI) {
                 let re = project_fisheye(ray, std::f32::consts::PI).unwrap_or(Vec2::ZERO);
-                let ring = ((re.length() * 6.0).fract() < 0.12) as u8;
+                let ring = u8::from((re.length() * 6.0).fract() < 0.12);
                 Vec3::new(
                     0.1 + 0.6 * f32::from(ring),
                     0.2 + 0.4 * (-ray.z).max(0.0),
@@ -641,8 +643,11 @@ fn splat_hdr(hdr: &mut [Vec4], w: u32, h: u32, cx: f32, cy: f32, rgb: Vec3, radi
 }
 
 #[expect(
+    clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
-    reason = "small viewport dimensions convert cleanly to f32"
+    clippy::cast_sign_loss,
+    clippy::many_single_char_names,
+    reason = "small viewport dimensions and bounded raster step counts convert cleanly to f32/u32"
 )]
 fn draw_line_hdr(hdr: &mut [Vec4], w: u32, h: u32, proj: Mat4, a: Vec3, b: Vec3, rgb: Vec3) {
     let ca = proj * Vec4::new(a.x, a.y, a.z, 1.0);

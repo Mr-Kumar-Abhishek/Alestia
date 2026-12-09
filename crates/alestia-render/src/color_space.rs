@@ -281,8 +281,8 @@ mod tests {
             ToneMappingMode::Reinhard,
         ] {
             let mut prev = 0.0_f32;
-            for step in 0..=100 {
-                let l = (step as f32) * 0.2;
+            for step in 0..=100_u16 {
+                let l = f32::from(step) * 0.2;
                 let y = tone_map_linear(Vec3::splat(l), mode, 1.0).x;
                 assert!(y >= prev - 1.0e-6);
                 assert!((0.0..=1.0).contains(&y));

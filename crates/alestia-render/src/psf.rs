@@ -606,6 +606,10 @@ mod tests {
             let p = f64::from(peak);
             let g = p * 0.5;
             assert!(actual.is_finite());
+            #[expect(
+                clippy::cast_possible_truncation,
+                reason = "reference f64 soft-clip check downcasts to f32 for tolerance comparison"
+            )]
             let expected = (p * p - g * g).sqrt() as f32;
             assert!(approx(actual, expected, 1.0e-5));
         }
@@ -614,6 +618,10 @@ mod tests {
         let peak = gate.next_up();
         let p = f64::from(peak);
         let g = f64::from(gate);
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "reference f64 soft-clip check downcasts to f32 for tolerance comparison"
+        )]
         let expected = ((p - g) * (p + g)).sqrt() as f32;
         assert!(approx(psf_soft_clip(peak, gate), expected, 1.0e-5));
     }
@@ -651,8 +659,8 @@ mod tests {
     #[test]
     fn psf_glow_onset_is_bounded_and_monotonic() {
         let mut previous = 0.0_f32;
-        for i in 0..=300 {
-            let alpha = psf_glow_onset((i as f32) / 100.0);
+        for i in 0..=300_u16 {
+            let alpha = psf_glow_onset(f32::from(i) / 100.0);
             assert!(alpha >= previous);
             assert!((0.0..=1.0).contains(&alpha));
             previous = alpha;
@@ -705,9 +713,9 @@ mod tests {
             );
 
             let mut previous = 0.0_f32;
-            for i in 0..=300 {
+            for i in 0..=300_u16 {
                 let alpha =
-                    psf_reflective_glow_onset(linked_peak * ((i as f32) / 100.0), linked_peak);
+                    psf_reflective_glow_onset(linked_peak * (f32::from(i) / 100.0), linked_peak);
                 assert!(alpha >= previous);
                 assert!((0.0..=1.0).contains(&alpha));
                 previous = alpha;
@@ -741,8 +749,8 @@ mod tests {
                 assert_eq!(psf_point_fade(fade_end, radius, scale), 0.0);
 
                 let mut previous = 1.0_f32;
-                for i in 0..=200 {
-                    let disc_radius = (i as f32) * fade_end / 100.0;
+                for i in 0..=200_u16 {
+                    let disc_radius = f32::from(i) * fade_end / 100.0;
                     let fade = psf_point_fade(disc_radius, radius, scale);
                     assert!(fade <= previous);
                     assert!((0.0..=1.0).contains(&fade));
