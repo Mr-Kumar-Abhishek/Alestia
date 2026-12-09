@@ -655,11 +655,11 @@ impl MixedOrbit {
         if end <= begin || !begin.is_finite() || !end.is_finite() {
             return Err(OrbitError::InvalidTimeRange);
         }
-        let dt = 1.0 / 1440.0;
+        let dt = (1.0 / 1440.0_f64).min(0.25 * (end - begin));
         let p0 = primary.position_at_time(begin);
         let p1 = primary.position_at_time(end);
         let v0 = (primary.position_at_time(begin + dt) - p0) / dt;
-        let v1 = (primary.position_at_time(end + dt) - p1) / dt;
+        let v1 = (p1 - primary.position_at_time(end - dt)) / dt;
 
         let grav_day = GRAVITATIONAL_CONSTANT * square(86400.0) * 1e-9;
         let g_mass = grav_day * mass_kg;
