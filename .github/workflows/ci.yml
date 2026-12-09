@@ -114,3 +114,5 @@ jobs:
       - run: cargo llvm-cov nextest --workspace --ignore-filename-regex 'main\.rs' --lcov --output-path lcov.info
       - name: Enforce minimum workspace coverage (85%)
         run: cargo llvm-cov report --ignore-filename-regex 'main\.rs' --fail-under-lines 85
+      - name: Enforce core crate coverage floors (util/math/astro/ephem >= 90%)
+        run: python3 scripts/check_core_coverage.py lcov.info
