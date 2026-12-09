@@ -13,7 +13,10 @@ use alestia_tools::{ToolError, run_cli};
 use alestia_util::BinaryError;
 
 fn temp_file(tag: &str, ext: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("alestia_tools_cli_{tag}_{}.{ext}", std::process::id()))
+    std::env::temp_dir().join(format!(
+        "alestia_tools_cli_{tag}_{}.{ext}",
+        std::process::id()
+    ))
 }
 
 #[test]
