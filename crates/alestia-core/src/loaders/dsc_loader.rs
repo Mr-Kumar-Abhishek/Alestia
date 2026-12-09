@@ -412,7 +412,7 @@ mod tests {
         assert_eq!(list[0].name(), "Orion");
         assert_eq!(list[0].chains().len(), 1);
         assert_eq!(list[0].chains()[0].len(), 2);
-        assert!(!diags.is_empty());
+        assert_ne!(diags, []);
 
         let boundaries_txt = "\
 # IAU Boundaries sample

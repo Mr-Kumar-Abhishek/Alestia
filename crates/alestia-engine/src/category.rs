@@ -334,8 +334,8 @@ mod tests {
 
         let cat = manager.get(cat_id).ok_or("missing foo")?;
         assert_eq!(cat.name(), "foo");
-        assert!(cat.children().is_empty());
-        assert!(cat.members().is_empty());
+        assert_eq!(cat.children(), []);
+        assert_eq!(cat.members(), &BTreeSet::new());
 
         // Duplicate name rejected
         assert_eq!(
@@ -429,13 +429,19 @@ mod tests {
         // Remove object
         assert!(manager.remove_object(&obj, cat));
         assert_eq!(manager.get_categories(&obj), None);
-        assert!(manager.get(cat).ok_or("missing cat")?.members().is_empty());
+        assert_eq!(
+            manager.get(cat).ok_or("missing cat")?.members(),
+            &BTreeSet::new()
+        );
 
         // Clear categories
         assert!(manager.add_object(obj.clone(), cat));
         manager.clear_categories(&obj);
         assert_eq!(manager.get_categories(&obj), None);
-        assert!(manager.get(cat).ok_or("missing cat")?.members().is_empty());
+        assert_eq!(
+            manager.get(cat).ok_or("missing cat")?.members(),
+            &BTreeSet::new()
+        );
 
         // Destroy clears object reference
         assert!(manager.add_object(obj.clone(), cat));

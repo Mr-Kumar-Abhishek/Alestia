@@ -377,7 +377,7 @@ mod tests {
             far: 250_000.0,
             is_ring: true,
         }]);
-        assert!(!intervals.is_empty());
+        assert_ne!(intervals, []);
         let covered_far = intervals.iter().map(|i| i.far).fold(0.0_f64, f64::max);
         assert!(covered_far >= 250_000.0);
     }

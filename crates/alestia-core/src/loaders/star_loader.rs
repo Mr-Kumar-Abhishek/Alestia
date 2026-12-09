@@ -799,12 +799,12 @@ mod tests {
     #[test]
     fn loads_stars_dat_names_and_cross_indices_for_sirius() -> Result<(), String> {
         let sirius_spec = StellarClass::parse("A1V").pack_v1();
-        let alfa_cen_a_spec = StellarClass::parse("G2V").pack_v1();
-        let alfa_cen_b_spec = StellarClass::parse("K1V").pack_v1();
+        let rigil_kent_spec = StellarClass::parse("G2V").pack_v1();
+        let toliman_spec = StellarClass::parse("K1V").pack_v1();
         let dat = build_stars_dat_v1(&[
             (32349, [-1.61, 8.07, -2.47], 363, sirius_spec),
-            (71683, [-1.64, -1.36, -3.82], 1121, alfa_cen_a_spec),
-            (71681, [-1.64, -1.36, -3.82], 1462, alfa_cen_b_spec),
+            (71683, [-1.64, -1.36, -3.82], 1121, rigil_kent_spec),
+            (71681, [-1.64, -1.36, -3.82], 1462, toliman_spec),
         ]);
 
         let mut db = StarDatabase::new();
