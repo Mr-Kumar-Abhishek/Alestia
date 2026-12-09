@@ -124,6 +124,7 @@ flowchart TB
 | **05 — Compliance Report** | Licensing, SPDX headers, `cargo-deny` audit, and Tier-1 `#![forbid(unsafe_code)]` compliance verification. | [05-COMPLIANCE-REPORT.md](./05-COMPLIANCE-REPORT.md) |
 | **06 — v1.0-RC Audit** | Sprint 1–12 release-candidate parity audit, CLI tools, profiling harness, SBOM, and security/policy verification. | [06-V1-RC-AUDIT.md](./06-V1-RC-AUDIT.md) |
 | **07 — COCOMO Cost Report** | Fully calculated Basic COCOMO-81, Intermediate COCOMO-81 (15 drivers), and COCOMO II.2000 Post-Architecture effort, schedule, per-crate allocation, and cost report. | [07-COCOMO-REPORT.md](./07-COCOMO-REPORT.md) |
+| **08 — Sprint 13 Plan (`v1.0.0` GA)** | Post-RC hardening backlog covering CI Node 24 upgrades, `TASS17` Saturnian moon ephemeris, differential/coverage gates, WebGPU, desktop windowing, and `v1.0.0` GA release. | [08-SPRINT-13-PLAN.md](./08-SPRINT-13-PLAN.md) |
 
 ### Recommended Reading Order
 
