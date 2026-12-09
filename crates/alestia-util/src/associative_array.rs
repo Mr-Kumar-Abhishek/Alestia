@@ -99,6 +99,7 @@ impl Value {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct AssociativeArray {
     entries: BTreeMap<String, Value>,
+    units: BTreeMap<String, Vec<String>>,
 }
 
 impl AssociativeArray {
@@ -107,12 +108,32 @@ impl AssociativeArray {
     pub const fn new() -> Self {
         Self {
             entries: BTreeMap::new(),
+            units: BTreeMap::new(),
         }
     }
 
-    /// Insert or overwrite a key-value entry.
+    /// Insert or overwrite a key-value entry, clearing any prior unit annotations for that key.
     pub fn insert(&mut self, key: impl Into<String>, value: Value) {
-        self.entries.insert(key.into(), value);
+        let key = key.into();
+        self.units.remove(&key);
+        self.entries.insert(key, value);
+    }
+
+    /// Insert or overwrite a key-value entry along with optional `<unit ...>` annotations.
+    pub fn insert_with_units(&mut self, key: impl Into<String>, value: Value, units: Vec<String>) {
+        let key = key.into();
+        if units.is_empty() {
+            self.units.remove(&key);
+        } else {
+            self.units.insert(key.clone(), units);
+        }
+        self.entries.insert(key, value);
+    }
+
+    /// Retrieve unit annotations attached to `key` (e.g. `["km"]` for `Radius <km> 6378`), if any.
+    #[must_use]
+    pub fn get_units(&self, key: &str) -> Option<&[String]> {
+        self.units.get(key).map(Vec::as_slice)
     }
 
     /// Retrieve a raw [`Value`] reference by key.

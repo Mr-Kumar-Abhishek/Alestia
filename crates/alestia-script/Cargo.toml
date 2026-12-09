@@ -6,8 +6,20 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+default = ["celx"]
+celx = ["dep:piccolo"]
+
 [dependencies]
+alestia-astro.workspace = true
 alestia-engine.workspace = true
+alestia-math.workspace = true
+alestia-util.workspace = true
+glam.workspace = true
+piccolo = { workspace = true, optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom.workspace = true
 
 [lints]
 workspace = true

@@ -6,8 +6,13 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+default = []
+avif = []
+
 [dependencies]
 alestia-util.workspace = true
+image.workspace = true
 
 [lints]
 workspace = true

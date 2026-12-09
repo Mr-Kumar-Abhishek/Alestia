@@ -128,8 +128,8 @@ flowchart LR
 3. `lint-and-policy` CI job (`taplo`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` on native & `wasm32-unknown-unknown`, `cargo deny check`) passes with zero warnings.
 4. Coverage threshold met in CI (`>= 95%` for `alestia-util`, `alestia-math`, `alestia-astro`, `alestia-ephem`; `>= 85%` workspace-wide via `cargo llvm-cov`).
 5. WebAssembly (`alestia-web`, `wasm32-unknown-unknown`) and GitHub Pages deployment (`pages.yml` -> `gh-pages`) build cleanly with zero `rustdoc` warnings.
-5. Differential comparison against Celestia v1.7.0 (or JPL Horizons) recorded in test fixtures where applicable.
-6. Public APIs documented with `///` doc comments and verified by `cargo test --doc` in CI.
+6. Differential comparison against Celestia v1.7.0 (or JPL Horizons) recorded in test fixtures where applicable.
+7. Public APIs documented with `///` doc comments and verified by `cargo test --doc` in CI.
 
 ---
 

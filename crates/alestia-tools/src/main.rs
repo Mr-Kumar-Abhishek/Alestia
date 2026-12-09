@@ -1,8 +1,22 @@
 #![forbid(unsafe_code)]
-//! Offline CLI asset compilers and converters (`cmodfix`, `3dstocmod`, `xyzv2bin`, `stardb`) for Alestia.
+//! Offline CLI asset compilers and converters (`cmodfix`, `3dstocmod`, `cmodsphere`, `xyzv2bin`, `stardb`)
+//! and headless catalog inspection tools for Alestia.
 
-fn main() {
-    let _ = alestia_core::CRATE_VERSION;
-    let _ = alestia_ephem::CRATE_VERSION;
-    let _ = alestia_model::CRATE_VERSION;
+use std::env;
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    let args: Vec<String> = env::args().skip(1).collect();
+    match alestia_tools::run_cli(&args) {
+        Ok(output) => {
+            if !output.is_empty() {
+                println!("{output}");
+            }
+            ExitCode::SUCCESS
+        }
+        Err(err) => {
+            eprintln!("error: {err}");
+            ExitCode::FAILURE
+        }
+    }
 }

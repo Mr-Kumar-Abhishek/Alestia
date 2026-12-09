@@ -142,8 +142,9 @@ impl<'a> Parser<'a> {
                         .name_value()
                         .ok_or_else(|| self.error("missing key name"))?
                         .to_owned();
+                    let units = self.read_optional_units()?;
                     let val = self.read_value()?;
-                    hash.insert(key, val);
+                    hash.insert_with_units(key, val, units);
                 }
                 TokenType::End => return Err(self.error("unterminated group '{'")),
                 other => {
@@ -151,6 +152,27 @@ impl<'a> Parser<'a> {
                         self.error(format!("expected property name or '}}', found {other:?}"))
                     );
                 }
+            }
+        }
+    }
+
+    fn read_optional_units(&mut self) -> Result<Vec<String>, ParseError> {
+        if self.tokenizer.next_token() != TokenType::BeginUnits {
+            self.tokenizer.push_back();
+            return Ok(Vec::new());
+        }
+
+        let mut units = Vec::new();
+        loop {
+            match self.tokenizer.next_token() {
+                TokenType::EndUnits => return Ok(units),
+                TokenType::Name => {
+                    if let Some(unit) = self.tokenizer.name_value() {
+                        units.push(unit.to_owned());
+                    }
+                }
+                TokenType::End => return Err(self.error("unterminated unit specification '<'")),
+                _ => {}
             }
         }
     }
@@ -163,6 +185,28 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parses_property_unit_annotations() -> Result<(), String> {
+        let src = r"{
+            Distance <pc> 10.5
+            SemiMajorAxis <AU> 1.0
+            Velocity <km s> 29.78
+        }";
+        let mut parser = Parser::from_str(src);
+        let root = parser.read_hash().map_err(|e| e.to_string())?;
+        assert_eq!(root.get_number("Distance"), Some(10.5));
+        assert_eq!(root.get_units("Distance"), Some(&[String::from("pc")][..]));
+        assert_eq!(
+            root.get_units("SemiMajorAxis"),
+            Some(&[String::from("AU")][..])
+        );
+        assert_eq!(
+            root.get_units("Velocity"),
+            Some(&[String::from("km"), String::from("s")][..])
+        );
+        Ok(())
+    }
 
     #[test]
     fn parses_nested_ssc_style_hash() -> Result<(), String> {
