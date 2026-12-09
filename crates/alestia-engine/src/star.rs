@@ -471,7 +471,10 @@ impl StarNameDatabase {
             }
         }
         if suffix.is_empty() {
-            for candidate in [format!("{letter} {abbrev} A"), format!("{letter}1 {abbrev} A")] {
+            for candidate in [
+                format!("{letter} {abbrev} A"),
+                format!("{letter}1 {abbrev} A"),
+            ] {
                 if let Some(id) = self.lookup_exact(&candidate) {
                     return Some(id);
                 }
@@ -679,7 +682,10 @@ mod tests {
             names.find_catalog_number_by_name("alpha Canis Majoris"),
             Some(32349)
         );
-        assert_eq!(names.find_catalog_number_by_name("9 Canis Major"), Some(32349));
+        assert_eq!(
+            names.find_catalog_number_by_name("9 Canis Major"),
+            Some(32349)
+        );
         assert_eq!(
             names.find_catalog_number_by_name("Alpha Centauri"),
             Some(71683)
@@ -688,6 +694,9 @@ mod tests {
             names.find_catalog_number_by_name("TYC 123-456-1"),
             Some(TYC3_MULTIPLIER + 456 * TYC2_MULTIPLIER + 123)
         );
-        assert_eq!(names.cross_index(StarCatalog::HenryDraper, 32349), Some(48915));
+        assert_eq!(
+            names.cross_index(StarCatalog::HenryDraper, 32349),
+            Some(48915)
+        );
     }
 }

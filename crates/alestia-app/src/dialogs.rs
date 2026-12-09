@@ -1,7 +1,9 @@
 //! Eclipse/Event Finder, Go To Object, and Set Time desktop dialogs (`FR-043`, `US-S11-04`).
 
 use alestia_astro::{Date, EARTH_RADIUS, SOLAR_RADIUS, utc_to_tdb};
-use alestia_core::{EclipseEvent, EclipseKind, EclipseSearchParams, MeeusLunarOrbit, find_eclipses};
+use alestia_core::{
+    EclipseEvent, EclipseKind, EclipseSearchParams, MeeusLunarOrbit, find_eclipses,
+};
 use alestia_engine::{Simulation, UniversalCoord};
 use alestia_ephem::vsop87::{Vsop87Body, Vsop87Orbit};
 use glam::DVec3;

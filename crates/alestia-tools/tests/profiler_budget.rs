@@ -48,20 +48,17 @@ fn frame_budget_profile_meets_nfr_001_and_nfr_004() -> Result<(), ToolError> {
     assert!(
         report.passed_startup,
         "startup {:.3} ms exceeded budget {:.1} ms",
-        report.startup_ms,
-        report.budget.max_startup_ms
+        report.startup_ms, report.budget.max_startup_ms
     );
     assert!(
         report.passed_frame_p95,
         "frame p95 {:.3} ms exceeded budget {:.1} ms",
-        report.frame_latency.p95_ms,
-        report.budget.max_frame_p95_ms
+        report.frame_latency.p95_ms, report.budget.max_frame_p95_ms
     );
     assert!(
         report.passed_jitter,
         "jitter {:.3} ms exceeded budget {:.1} ms",
-        report.frame_latency.jitter_p99_minus_p50_ms,
-        report.budget.max_jitter_p99_minus_p50_ms
+        report.frame_latency.jitter_p99_minus_p50_ms, report.budget.max_jitter_p99_minus_p50_ms
     );
     assert!(report.all_passed());
 

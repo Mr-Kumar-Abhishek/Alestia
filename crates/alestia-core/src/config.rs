@@ -39,7 +39,10 @@ impl fmt::Display for ConfigError {
                 write!(f, "line {line}: expected 'Configuration' header")
             }
             Self::InvalidRootBlock { line } => {
-                write!(f, "line {line}: 'Configuration' must be followed by a '{{ ... }}' block")
+                write!(
+                    f,
+                    "line {line}: 'Configuration' must be followed by a '{{ ... }}' block"
+                )
             }
             Self::Parse(err) => write!(f, "config parse error: {err}"),
         }
@@ -74,8 +77,7 @@ impl ToneMappingMode {
     pub fn parse(value: &str) -> Option<Self> {
         if value.eq_ignore_ascii_case("Off") {
             Some(Self::None)
-        } else if value.eq_ignore_ascii_case("Manual")
-            || value.eq_ignore_ascii_case("Exponential")
+        } else if value.eq_ignore_ascii_case("Manual") || value.eq_ignore_ascii_case("Exponential")
         {
             Some(Self::Manual)
         } else if value.eq_ignore_ascii_case("ACES") {
@@ -837,11 +839,7 @@ fn apply_output_and_star_render(rd: &mut RenderDetails, hash: &AssociativeArray)
         rd.stars.optimization = v.clamp(0.05, 1.0);
     }
     if let Some(v) = get_f32(hash, "StarMaxIrradiance") {
-        rd.stars.max_irradiance = if v <= 0.0 {
-            0.0
-        } else {
-            v.clamp(1.0, 1.0e6)
-        };
+        rd.stars.max_irradiance = if v <= 0.0 { 0.0 } else { v.clamp(1.0, 1.0e6) };
     }
     if let Some(v) = get_f32(hash, "StarDimClipFactor") {
         rd.stars.dim_clip_factor = v.clamp(1.0, 100.0);
@@ -1011,7 +1009,10 @@ mod tests {
         assert_eq!(cfg.measurement_system, MeasurementSystem::Imperial);
         assert_eq!(cfg.temperature_scale, TemperatureScale::Celsius);
         assert!(cfg.render_details.output.srgb);
-        assert_eq!(cfg.render_details.output.tone_mapping, ToneMappingMode::Manual);
+        assert_eq!(
+            cfg.render_details.output.tone_mapping,
+            ToneMappingMode::Manual
+        );
         assert!((cfg.render_details.output.tone_mapping_exposure - 2.5).abs() < 1e-6);
         assert_eq!(cfg.console_log_rows, 1000);
         // Clamped and out-of-range fallback verified
@@ -1062,7 +1063,10 @@ mod tests {
             let src = format!("Configuration {{ {settings} }}");
             read_celestia_config_str(&src, &mut cfg).map_err(|e| e.to_string())?;
             assert_eq!(cfg.render_details.scene_aa_samples(), expected_scene);
-            assert_eq!(cfg.render_details.output.present_aa_samples, expected_present);
+            assert_eq!(
+                cfg.render_details.output.present_aa_samples,
+                expected_present
+            );
         }
 
         // Layered config preserves explicit per-target overrides
@@ -1086,9 +1090,17 @@ mod tests {
     fn rejects_missing_configuration_header() {
         let mut cfg = CelestiaConfig::default();
         let err = read_celestia_config_str("NotConfig {}", &mut cfg);
-        assert_eq!(err, Err(ConfigError::ExpectedConfigurationHeader { line: 1 }));
-        assert!(err.err().is_some_and(|e| e.to_string().contains("Configuration")));
-        assert!(read_celestia_config_file(Path::new("/nonexistent/celestia.cfg"), &mut cfg).is_err());
+        assert_eq!(
+            err,
+            Err(ConfigError::ExpectedConfigurationHeader { line: 1 })
+        );
+        assert!(
+            err.err()
+                .is_some_and(|e| e.to_string().contains("Configuration"))
+        );
+        assert!(
+            read_celestia_config_file(Path::new("/nonexistent/celestia.cfg"), &mut cfg).is_err()
+        );
     }
 
     #[test]
@@ -1143,7 +1155,10 @@ mod tests {
         assert_eq!(cfg.render_details.ignore_gl_extensions, vec!["GL_EXT_foo"]);
         assert!((cfg.render_details.stars.point_radius - 3.0).abs() < 1e-6);
         assert!(cfg.render_details.stars.max_irradiance.abs() < 1e-6);
-        assert_eq!(cfg.script_system_access_policy, ScriptSystemAccessPolicy::Deny);
+        assert_eq!(
+            cfg.script_system_access_policy,
+            ScriptSystemAccessPolicy::Deny
+        );
         Ok(())
     }
 }

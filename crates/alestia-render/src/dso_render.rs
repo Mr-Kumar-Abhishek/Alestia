@@ -105,7 +105,11 @@ impl GalaxyTemplate {
                     let cos_t = rng.next_f32() * 2.0 - 1.0;
                     let sin_t = (1.0 - cos_t * cos_t).max(0.0).sqrt();
                     let phi = rng.next_f32() * TAU;
-                    let pos = Vec3::new(r * sin_t * phi.cos(), r * cos_t * flat, r * sin_t * phi.sin());
+                    let pos = Vec3::new(
+                        r * sin_t * phi.cos(),
+                        r * cos_t * flat,
+                        r * sin_t * phi.sin(),
+                    );
                     let color_index = (r * 0.35).clamp(0.0, 1.0);
                     let brightness = (1.0 - 0.7 * r).max(0.05);
                     blobs.push(GalaxyBlobInstance {
@@ -122,11 +126,7 @@ impl GalaxyTemplate {
                     let theta = rng.next_f32() * TAU;
                     let z = (rng.next_f32() - 0.5) * 0.35;
                     let clump = 0.15 * (theta * 3.0).sin();
-                    let pos = Vec3::new(
-                        (r + clump) * theta.cos(),
-                        z,
-                        (r + clump) * theta.sin(),
-                    );
+                    let pos = Vec3::new((r + clump) * theta.cos(), z, (r + clump) * theta.sin());
                     blobs.push(GalaxyBlobInstance {
                         position: pos,
                         size: 0.12 + 0.10 * rng.next_f32(),
@@ -161,7 +161,11 @@ impl GalaxyTemplate {
                     let cos_t = rng.next_f32() * 2.0 - 1.0;
                     let sin_t = (1.0 - cos_t * cos_t).max(0.0).sqrt();
                     let phi = rng.next_f32() * TAU;
-                    let pos = Vec3::new(r * sin_t * phi.cos(), r * cos_t * 0.55, r * sin_t * phi.sin());
+                    let pos = Vec3::new(
+                        r * sin_t * phi.cos(),
+                        r * cos_t * 0.55,
+                        r * sin_t * phi.sin(),
+                    );
                     blobs.push(GalaxyBlobInstance {
                         position: pos,
                         size: 0.16,
@@ -416,7 +420,10 @@ mod tests {
         let lmc = GalaxyTemplate::generate(GalaxyType::Irr, 128, 1);
 
         assert_eq!(m31.blobs.len(), 256);
-        assert_eq!(m31.pack_bytes().len(), 256 * GalaxyBlobInstance::BYTE_STRIDE);
+        assert_eq!(
+            m31.pack_bytes().len(),
+            256 * GalaxyBlobInstance::BYTE_STRIDE
+        );
         assert_eq!(ngc1300.blobs.len(), 256);
         assert_eq!(m87.blobs.len(), 128);
         assert_eq!(lmc.blobs.len(), 128);

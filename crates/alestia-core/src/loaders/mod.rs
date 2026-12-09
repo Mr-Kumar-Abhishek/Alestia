@@ -262,8 +262,8 @@ pub fn parse_elliptical_orbit(
     let default_length_scale = if use_planet_units { KM_PER_AU } else { 1.0 };
 
     let period_days = get_time(orbit_hash, "Period", 1.0, default_time_scale)?;
-    let sma_km = get_length(orbit_hash, "SemiMajorAxis", 1.0, default_length_scale)
-        .or_else(|| {
+    let sma_km =
+        get_length(orbit_hash, "SemiMajorAxis", 1.0, default_length_scale).or_else(|| {
             let peri = get_length(orbit_hash, "PericenterDistance", 1.0, default_length_scale)?;
             let ecc = orbit_hash.get_number("Eccentricity").unwrap_or(0.0);
             (ecc < 1.0).then_some(peri / (1.0 - ecc))
@@ -312,7 +312,8 @@ pub fn parse_elliptical_orbit(
 pub fn parse_rotation_model(hash: &AssociativeArray) -> Option<Arc<dyn RotationModel>> {
     if let Some(rot) = hash.get("UniformRotation").and_then(Value::as_hash) {
         let period_days = get_time(rot, "Period", 1.0, 1.0 / 24.0).unwrap_or(1.0);
-        let offset = deg_to_rad_f32(get_angle(rot, "MeridianAngle", 1.0, 1.0).unwrap_or(0.0) as f32);
+        let offset =
+            deg_to_rad_f32(get_angle(rot, "MeridianAngle", 1.0, 1.0).unwrap_or(0.0) as f32);
         let epoch = get_julian_date(rot, "Epoch").unwrap_or(J2000);
         let inclination =
             deg_to_rad_f32(get_angle(rot, "Inclination", 1.0, 1.0).unwrap_or(0.0) as f32);
@@ -329,7 +330,8 @@ pub fn parse_rotation_model(hash: &AssociativeArray) -> Option<Arc<dyn RotationM
 
     if let Some(rot) = hash.get("PrecessingRotation").and_then(Value::as_hash) {
         let period_days = get_time(rot, "Period", 1.0, 1.0 / 24.0).unwrap_or(1.0);
-        let offset = deg_to_rad_f32(get_angle(rot, "MeridianAngle", 1.0, 1.0).unwrap_or(0.0) as f32);
+        let offset =
+            deg_to_rad_f32(get_angle(rot, "MeridianAngle", 1.0, 1.0).unwrap_or(0.0) as f32);
         let epoch = get_julian_date(rot, "Epoch").unwrap_or(J2000);
         let inclination =
             deg_to_rad_f32(get_angle(rot, "Inclination", 1.0, 1.0).unwrap_or(0.0) as f32);

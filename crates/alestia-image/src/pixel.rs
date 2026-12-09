@@ -65,9 +65,12 @@ impl PixelFormat {
         match self {
             Self::Dxt1 => Some(8),
             Self::Dxt3 | Self::Dxt5 | Self::Bc7 => Some(16),
-            Self::Luma8 | Self::LumaAlpha8 | Self::Rgb8 | Self::Rgba8 | Self::Bgr8 | Self::Bgra8 => {
-                None
-            }
+            Self::Luma8
+            | Self::LumaAlpha8
+            | Self::Rgb8
+            | Self::Rgba8
+            | Self::Bgr8
+            | Self::Bgra8 => None,
         }
     }
 
@@ -112,7 +115,10 @@ impl fmt::Display for ImageError {
         match self {
             Self::InvalidFormat(msg) => write!(f, "invalid image format: {msg}"),
             Self::TruncatedData { needed, available } => {
-                write!(f, "truncated image data: needed {needed} bytes, got {available}")
+                write!(
+                    f,
+                    "truncated image data: needed {needed} bytes, got {available}"
+                )
             }
             Self::UnsupportedFormat(msg) => write!(f, "unsupported image format: {msg}"),
             Self::ResourceLimitExceeded(msg) => write!(f, "image resource limit exceeded: {msg}"),
@@ -250,8 +256,14 @@ impl Image {
         })?;
         let pixel_count = usize::try_from(self.width)
             .ok()
-            .and_then(|w| usize::try_from(self.height).ok().and_then(|h| w.checked_mul(h)))
-            .ok_or_else(|| ImageError::ResourceLimitExceeded(String::from("pixel count overflow")))?;
+            .and_then(|w| {
+                usize::try_from(self.height)
+                    .ok()
+                    .and_then(|h| w.checked_mul(h))
+            })
+            .ok_or_else(|| {
+                ImageError::ResourceLimitExceeded(String::from("pixel count overflow"))
+            })?;
 
         match self.format {
             PixelFormat::Rgba8 => Ok(base.to_vec()),

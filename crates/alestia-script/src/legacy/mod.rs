@@ -252,7 +252,9 @@ pub fn parse_cel_script(source: &str) -> Result<Vec<CelCommand>, Vec<CelParseErr
                 let Value::Hash(params) = params_val else {
                     errors.push(CelParseError {
                         line,
-                        message: format!("command '{cmd_name}' expects a '{{ ... }}' parameter block"),
+                        message: format!(
+                            "command '{cmd_name}' expects a '{{ ... }}' parameter block"
+                        ),
                     });
                     continue;
                 };
@@ -323,7 +325,10 @@ fn build_command(
         "print" => Ok(CelCommand::Print {
             text: params.get_string("text").unwrap_or("").to_owned(),
             duration: params.get_number("duration").unwrap_or(5.0).max(0.0),
-            origin: params.get_string("origin").unwrap_or("bottomleft").to_owned(),
+            origin: params
+                .get_string("origin")
+                .unwrap_or("bottomleft")
+                .to_owned(),
             row: params.get_i64("row").unwrap_or(0) as i32,
             column: params.get_i64("column").unwrap_or(0) as i32,
         }),
@@ -505,7 +510,9 @@ fn parse_setorientation(
 
     Err(CelParseError {
         line,
-        message: String::from("setorientation requires either 'angle'+'axis' or 'ow'/'ox'/'oy'/'oz'"),
+        message: String::from(
+            "setorientation requires either 'angle'+'axis' or 'ow'/'ox'/'oy'/'oz'",
+        ),
     })
 }
 
@@ -632,7 +639,9 @@ impl LegacyScriptRunner {
                         let unit = axis.try_normalize().unwrap_or(DVec3::Y);
                         let dq = DQuat::from_axis_angle(unit, (rate_deg * step).to_radians());
                         let cur_q = host.simulation.observer().orientation();
-                        host.simulation.observer_mut().set_orientation((dq * cur_q).normalize());
+                        host.simulation
+                            .observer_mut()
+                            .set_orientation((dq * cur_q).normalize());
                     }
                     host.simulation.tick(step);
                     self.active_timer -= step;
@@ -659,7 +668,12 @@ impl LegacyScriptRunner {
     }
 
     /// Run a `.cel` script completely to termination using fixed `step_dt` increments.
-    pub fn run_to_completion(&mut self, host: &mut ScriptHost, step_dt: f64, max_steps: usize) -> bool {
+    pub fn run_to_completion(
+        &mut self,
+        host: &mut ScriptHost,
+        step_dt: f64,
+        max_steps: usize,
+    ) -> bool {
         let dt = step_dt.max(1.0e-3);
         for _ in 0..max_steps {
             if self.tick(host, dt) == ScriptStatus::Finished {
@@ -698,9 +712,7 @@ impl LegacyScriptRunner {
                     let to_target = target.position.offset_from_km(obs_pos);
                     if let Some(dir) = to_target.try_normalize() {
                         let q = DQuat::from_rotation_arc(-DVec3::Z, dir);
-                        host.simulation
-                            .observer_mut()
-                            .start_goto(obs_pos, q, *time);
+                        host.simulation.observer_mut().start_goto(obs_pos, q, *time);
                     }
                 }
             }

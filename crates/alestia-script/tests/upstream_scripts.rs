@@ -5,17 +5,18 @@
 #[cfg(feature = "celx")]
 use std::sync::{Arc, Mutex};
 
-use alestia_script::{LegacyScriptRunner, ScriptHost};
 #[cfg(feature = "celx")]
 use alestia_script::{CelxError, CelxRunner, SandboxLimits, ScriptOverlayCommand};
+use alestia_script::{LegacyScriptRunner, ScriptHost};
 
 fn run_cel(source: &str) -> Result<ScriptHost, String> {
     let mut host = ScriptHost::with_standard_universe();
-    let mut runner =
-        LegacyScriptRunner::from_source(source).map_err(|errs| format!("{errs:?}"))?;
+    let mut runner = LegacyScriptRunner::from_source(source).map_err(|errs| format!("{errs:?}"))?;
     let done = runner.run_to_completion(&mut host, 0.5, 500);
     if !done {
-        return Err(String::from("legacy .cel script did not finish within budget"));
+        return Err(String::from(
+            "legacy .cel script did not finish within budget",
+        ));
     }
     Ok(host)
 }
@@ -54,7 +55,10 @@ fn upstream_cel_goto() -> Result<(), String> {
         gotolonglat { up [ 0.5 0.5 0.5 ] longitude 52.357715 latitude 30.983344 }
     }"#;
     let host = run_cel(script)?;
-    assert_eq!(host.selected_object().map(|o| o.path.as_str()), Some("Sol/Earth"));
+    assert_eq!(
+        host.selected_object().map(|o| o.path.as_str()),
+        Some("Sol/Earth")
+    );
     assert!((host.simulation.time_jd() - 2_451_545.0).abs() < 1.0e-6);
     Ok(())
 }
@@ -83,7 +87,10 @@ fn upstream_cel_gotoloc() -> Result<(), String> {
                     oz -0.045019 }
     }"#;
     let host = run_cel(script)?;
-    assert_eq!(host.selected_object().map(|o| o.path.as_str()), Some("Sol/Mars"));
+    assert_eq!(
+        host.selected_object().map(|o| o.path.as_str()),
+        Some("Sol/Mars")
+    );
     Ok(())
 }
 
@@ -128,7 +135,10 @@ fn upstream_cel_orbit() -> Result<(), String> {
         orbit { axis [0.5 -0.5 0.5] rate 5 duration 10 }
     }"#;
     let host = run_cel(script)?;
-    assert_eq!(host.selected_object().map(|o| o.path.as_str()), Some("Sol/Mars"));
+    assert_eq!(
+        host.selected_object().map(|o| o.path.as_str()),
+        Some("Sol/Mars")
+    );
     Ok(())
 }
 
@@ -279,7 +289,9 @@ fn upstream_celx_all_12_scripts_pass() -> Result<(), String> {
         .strip_prefix("distance to selection = ")
         .and_then(|s| s.strip_suffix(" km"))
         .ok_or("unexpected distanceto flash format")?;
-    let km_val: f64 = km_str.parse().map_err(|e: std::num::ParseFloatError| e.to_string())?;
+    let km_val: f64 = km_str
+        .parse()
+        .map_err(|e: std::num::ParseFloatError| e.to_string())?;
     assert!((km_val - 100_000.0).abs() < 1.0e-3);
 
     // 8. loadfragment.celx
@@ -372,7 +384,10 @@ Modify "433 Eros:Eros:1898 DQ" "Sol"
     "#,
     )?;
     assert_eq!(h11.verbosity, 2);
-    assert_eq!(h11.selected_object().map(|o| o.path.as_str()), Some("Sol/Earth"));
+    assert_eq!(
+        h11.selected_object().map(|o| o.path.as_str()),
+        Some("Sol/Earth")
+    );
     assert_eq!(h11.printed_messages.len(), 1);
 
     // 12. version.celx
@@ -413,8 +428,16 @@ fn upstream_mark_lg_and_celx_gl_overlay_and_sandbox_guards() -> Result<(), Strin
     "#,
     )?;
     assert!(h_lg.render_flag("markers"));
-    assert!(h_lg.find_object("M 31").and_then(|o| o.marker.as_ref()).is_some());
-    assert!(h_lg.find_object("M 33").and_then(|o| o.marker.as_ref()).is_some());
+    assert!(
+        h_lg.find_object("M 31")
+            .and_then(|o| o.marker.as_ref())
+            .is_some()
+    );
+    assert!(
+        h_lg.find_object("M 33")
+            .and_then(|o| o.marker.as_ref())
+            .is_some()
+    );
 
     // 2. Safe celx_gl 2D overlay drawing (FR-041, US-S10-04)
     let h_gl = run_celx(

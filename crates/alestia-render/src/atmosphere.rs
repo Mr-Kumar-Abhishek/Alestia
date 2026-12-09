@@ -240,8 +240,7 @@ pub fn integrate_atmosphere_limb(
 
     let t_start = t_outer_near.max(0.0);
     let mut t_end = t_outer_far;
-    if let Some((t_planet_near, _)) =
-        ray_sphere_intersect(ray_origin, dir, params.planet_radius_km)
+    if let Some((t_planet_near, _)) = ray_sphere_intersect(ray_origin, dir, params.planet_radius_km)
         && t_planet_near > t_start
     {
         t_end = t_end.min(t_planet_near);
@@ -307,7 +306,8 @@ pub fn integrate_atmosphere_limb(
             l_depth_m += (-h_l / mie_h).exp() * dl;
         }
 
-        let total_tau = (params.rayleigh_coeff + params.absorption_coeff) * (opt_depth_r + l_depth_r)
+        let total_tau = (params.rayleigh_coeff + params.absorption_coeff)
+            * (opt_depth_r + l_depth_r)
             + mie_ext * (opt_depth_m + l_depth_m);
         let atten = Vec3::new(
             (-total_tau.x).exp(),
@@ -318,15 +318,15 @@ pub fn integrate_atmosphere_limb(
         accum_m += atten * density_m;
     }
 
-    let view_tau = (params.rayleigh_coeff + params.absorption_coeff) * opt_depth_r
-        + mie_ext * opt_depth_m;
+    let view_tau =
+        (params.rayleigh_coeff + params.absorption_coeff) * opt_depth_r + mie_ext * opt_depth_m;
     let transmittance = Vec3::new(
         (-view_tau.x).exp(),
         (-view_tau.y).exp(),
         (-view_tau.z).exp(),
     );
-    let in_scattered =
-        light_color * (accum_r * params.rayleigh_coeff * phase_r + accum_m * params.mie_coeff * phase_m);
+    let in_scattered = light_color
+        * (accum_r * params.rayleigh_coeff * phase_r + accum_m * params.mie_coeff * phase_m);
 
     AtmosphereSample {
         in_scattered,
@@ -360,13 +360,8 @@ mod tests {
         assert!(earth_sample.transmittance.z < earth_sample.transmittance.x);
 
         let mars_ray_origin = Vec3::new(0.0, mars.planet_radius_km + 15.0, 20_000.0);
-        let mars_sample = integrate_atmosphere_limb(
-            mars_ray_origin,
-            -Vec3::Z,
-            Vec3::X,
-            Vec3::splat(20.0),
-            &mars,
-        );
+        let mars_sample =
+            integrate_atmosphere_limb(mars_ray_origin, -Vec3::Z, Vec3::X, Vec3::splat(20.0), &mars);
         assert!(
             mars_sample.in_scattered.x > mars_sample.in_scattered.z,
             "Mars dusty limb should scatter more red than blue: {:?}",

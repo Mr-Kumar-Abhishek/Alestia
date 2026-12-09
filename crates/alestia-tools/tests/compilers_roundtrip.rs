@@ -6,23 +6,18 @@ use std::path::PathBuf;
 
 use alestia_astro::{J2000, KM_PER_AU, KeplerElements};
 use alestia_core::loaders::star_loader::{load_cross_index, load_stars_dat};
-use alestia_engine::{
-    CrossIndexEntry, StarCatalog, StarDatabase, StarNameDatabase, StellarClass,
-};
+use alestia_engine::{CrossIndexEntry, StarCatalog, StarDatabase, StarNameDatabase, StellarClass};
 use alestia_ephem::sampled::{SampledOrbitXyzv, TrajectoryInterpolation};
 use alestia_ephem::{EllipticalOrbit, Orbit};
 use alestia_math::Vec3;
 use alestia_tools::{
-    Endianness, StarBinaryRecord, StarDbVersion, ToolError, bin_to_xyzv,
-    compile_stc_to_stars_dat, dump_cross_index, dump_stars_dat, parse_cross_index_text, run_cli,
-    sample_orbit_to_xyzv, write_cross_index, write_stars_dat, xyzv_to_bin,
+    Endianness, StarBinaryRecord, StarDbVersion, ToolError, bin_to_xyzv, compile_stc_to_stars_dat,
+    dump_cross_index, dump_stars_dat, parse_cross_index_text, run_cli, sample_orbit_to_xyzv,
+    write_cross_index, write_stars_dat, xyzv_to_bin,
 };
 
 fn temp_path(tag: &str, ext: &str) -> PathBuf {
-    std::env::temp_dir().join(format!(
-        "alestia_tools_{tag}_{}.{ext}",
-        std::process::id()
-    ))
+    std::env::temp_dir().join(format!("alestia_tools_{tag}_{}.{ext}", std::process::id()))
 }
 
 #[test]
@@ -240,7 +235,10 @@ fn cli_runs_xyzv2bin_stardb_xindex_and_spice2xyzv() -> Result<(), ToolError> {
     #[cfg(not(feature = "spice"))]
     {
         let spice_err = run_cli(&[String::from("spice2xyzv")]);
-        assert!(matches!(spice_err, Err(ToolError::FeatureDisabled("spice"))));
+        assert!(matches!(
+            spice_err,
+            Err(ToolError::FeatureDisabled("spice"))
+        ));
     }
 
     #[cfg(feature = "spice")]
@@ -255,7 +253,9 @@ fn cli_runs_xyzv2bin_stardb_xindex_and_spice2xyzv() -> Result<(), ToolError> {
         assert!(spice_ok.contains("2 kernel(s)"));
     }
 
-    for p in [in_xyzv, out_bin, out_xyzv, in_stc, out_stars, in_xidx, out_xidx] {
+    for p in [
+        in_xyzv, out_bin, out_xyzv, in_stc, out_stars, in_xidx, out_xidx,
+    ] {
         let _ = fs::remove_file(p);
     }
     Ok(())

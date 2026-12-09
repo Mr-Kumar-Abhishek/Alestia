@@ -238,13 +238,14 @@ impl CelxRunner {
 
         let post_mode = self.lua.enter(|ctx| ctx.fetch(&self.executor).mode());
         if post_mode == ExecutorMode::Result {
-            let take_res = self.lua.try_enter(|ctx| {
-                match ctx.fetch(&self.executor).take_result::<()>(ctx) {
-                    Ok(Ok(())) => Ok(()),
-                    Ok(Err(lua_err)) => Err(lua_err),
-                    Err(bad_mode) => Err(piccolo::Error::from(bad_mode)),
-                }
-            });
+            let take_res =
+                self.lua.try_enter(
+                    |ctx| match ctx.fetch(&self.executor).take_result::<()>(ctx) {
+                        Ok(Ok(())) => Ok(()),
+                        Ok(Err(lua_err)) => Err(lua_err),
+                        Err(bad_mode) => Err(piccolo::Error::from(bad_mode)),
+                    },
+                );
             take_res.map_err(|err| CelxError::Runtime(err.to_string()))?;
         }
 
@@ -270,11 +271,7 @@ impl CelxRunner {
     ///
     /// # Errors
     /// Propagates any [`CelxError`] raised during execution.
-    pub fn run_to_completion(
-        &mut self,
-        step_dt: f64,
-        max_ticks: usize,
-    ) -> Result<bool, CelxError> {
+    pub fn run_to_completion(&mut self, step_dt: f64, max_ticks: usize) -> Result<bool, CelxError> {
         let dt = step_dt.max(1.0e-2);
         for _ in 0..max_ticks {
             if self.tick(dt)? == ScriptStatus::Finished {
@@ -288,7 +285,8 @@ impl CelxRunner {
 fn val_as_f64(val: Value<'_>) -> Option<f64> {
     match val {
         Value::Number(n) => Some(n),
-        Value::Integer(i) => {
+        Value::Integer(i) =>
+        {
             #[expect(
                 clippy::cast_precision_loss,
                 reason = "Lua integer to f64 conversion matches Lua 5.4 semantics"
@@ -320,7 +318,10 @@ fn val_to_display(val: Value<'_>) -> String {
     }
 }
 
-fn make_position_ud<'gc>(ctx: Context<'gc>, pos: UniversalCoord) -> Result<Value<'gc>, piccolo::Error<'gc>> {
+fn make_position_ud<'gc>(
+    ctx: Context<'gc>,
+    pos: UniversalCoord,
+) -> Result<Value<'gc>, piccolo::Error<'gc>> {
     let ud = UserData::new_static(&ctx, LuaPosition(pos));
     let mt = Table::new(&ctx);
     let methods = Table::new(&ctx);
@@ -1322,12 +1323,9 @@ fn make_observer_table<'gc>(
             "getframe",
             Callback::from_fn(&ctx, move |ctx, _, mut stack| {
                 stack.clear();
-                let coord_sys = h
-                    .lock()
-                    .ok()
-                    .map_or(CoordinateSystem::Universal, |g| {
-                        g.simulation.observer().frame().coord_sys
-                    });
+                let coord_sys = h.lock().ok().map_or(CoordinateSystem::Universal, |g| {
+                    g.simulation.observer().frame().coord_sys
+                });
                 let fr = make_frame_ud(
                     ctx,
                     LuaFrame {
@@ -1858,7 +1856,10 @@ fn install_celx_environment<'gc>(
             "getscreendimension",
             Callback::from_fn(&ctx, move |ctx, _, mut stack| {
                 let (w, ht) = h.lock().ok().map_or((1280_i64, 720_i64), |g| {
-                    (i64::from(g.screen_dimensions.0), i64::from(g.screen_dimensions.1))
+                    (
+                        i64::from(g.screen_dimensions.0),
+                        i64::from(g.screen_dimensions.1),
+                    )
                 });
                 stack.replace(ctx, (w, ht));
                 Ok(CallbackReturn::Return)
@@ -1918,11 +1919,15 @@ fn install_celx_environment<'gc>(
                     _ => CoordinateSystem::Universal,
                 };
                 let ref_obj = match stack.get(2) {
-                    Value::UserData(ud) => ud.downcast_static::<LuaObjectHandle>().ok().map(|o| o.0),
+                    Value::UserData(ud) => {
+                        ud.downcast_static::<LuaObjectHandle>().ok().map(|o| o.0)
+                    }
                     _ => None,
                 };
                 let target_obj = match stack.get(3) {
-                    Value::UserData(ud) => ud.downcast_static::<LuaObjectHandle>().ok().map(|o| o.0),
+                    Value::UserData(ud) => {
+                        ud.downcast_static::<LuaObjectHandle>().ok().map(|o| o.0)
+                    }
                     _ => None,
                 };
                 let fr = make_frame_ud(
@@ -1946,7 +1951,10 @@ fn install_celx_environment<'gc>(
             "newcategory",
             Callback::from_fn(&ctx, move |ctx, _, mut stack| {
                 let name = val_as_string(stack.get(1)).unwrap_or_default();
-                let cid = h.lock().ok().and_then(|mut g| g.create_category(&name, None));
+                let cid = h
+                    .lock()
+                    .ok()
+                    .and_then(|mut g| g.create_category(&name, None));
                 if let Some(id) = cid {
                     let cat = make_category_ud(ctx, id, Arc::clone(&h))?;
                     stack.replace(ctx, cat);

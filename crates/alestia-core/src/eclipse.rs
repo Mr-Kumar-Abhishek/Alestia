@@ -148,8 +148,18 @@ fn shadow_margin_km(params: &EclipseSearchParams<'_>, t_jd: f64, kind: EclipseKi
     let p_moon = p_planet + p_moon_rel;
 
     let (occ_pos, rec_pos, r_occ, r_rec) = match kind {
-        EclipseKind::Solar => (p_moon, p_planet, params.moon_radius_km, params.planet_radius_km),
-        EclipseKind::Lunar => (p_planet, p_moon, params.planet_radius_km, params.moon_radius_km),
+        EclipseKind::Solar => (
+            p_moon,
+            p_planet,
+            params.moon_radius_km,
+            params.planet_radius_km,
+        ),
+        EclipseKind::Lunar => (
+            p_planet,
+            p_moon,
+            params.planet_radius_km,
+            params.moon_radius_km,
+        ),
     };
 
     let s = occ_pos.length();
@@ -173,8 +183,18 @@ fn evaluate_at(params: &EclipseSearchParams<'_>, t_jd: f64, kind: EclipseKind) -
     let p_planet = params.planet_orbit.position_at_time(t_jd);
     let p_moon = p_planet + params.moon_orbit.position_at_time(t_jd);
     let (occ_pos, rec_pos, r_occ, r_rec) = match kind {
-        EclipseKind::Solar => (p_moon, p_planet, params.moon_radius_km, params.planet_radius_km),
-        EclipseKind::Lunar => (p_planet, p_moon, params.planet_radius_km, params.moon_radius_km),
+        EclipseKind::Solar => (
+            p_moon,
+            p_planet,
+            params.moon_radius_km,
+            params.planet_radius_km,
+        ),
+        EclipseKind::Lunar => (
+            p_planet,
+            p_moon,
+            params.planet_radius_km,
+            params.moon_radius_km,
+        ),
     };
     let s = occ_pos.length();
     let axis = occ_pos / s;
@@ -252,16 +272,14 @@ impl Orbit for MeeusLunarOrbit {
         let t4 = t3 * t;
 
         // Fundamental arguments in degrees (Meeus Ch. 47)
-        let l_prime = 218.316_447_7
-            + 481_267.881_234_21 * t
-            - 0.001_578_6 * t2
-            + t3 / 538_841.0
+        let l_prime = 218.316_447_7 + 481_267.881_234_21 * t - 0.001_578_6 * t2 + t3 / 538_841.0
             - t4 / 65_194_000.0;
         let d = deg_to_rad(
             297.850_192_1 + 445_267.111_403_4 * t - 0.001_881_9 * t2 + t3 / 545_868.0
                 - t4 / 113_065_000.0,
         );
-        let m = deg_to_rad(357.529_109_2 + 35_999.050_290_9 * t - 0.000_153_6 * t2 + t3 / 24_490_000.0);
+        let m =
+            deg_to_rad(357.529_109_2 + 35_999.050_290_9 * t - 0.000_153_6 * t2 + t3 / 24_490_000.0);
         let mp = deg_to_rad(
             134.963_396_4 + 477_198.867_505_5 * t + 0.008_741_4 * t2 + t3 / 69_699.0
                 - t4 / 14_712_000.0,

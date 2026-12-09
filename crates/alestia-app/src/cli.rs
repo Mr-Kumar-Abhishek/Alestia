@@ -135,7 +135,12 @@ mod tests {
         ])?;
         assert_eq!(parsed.config_path, Some(PathBuf::from("celestia.cfg")));
         assert_eq!(parsed.extras_dirs, vec![PathBuf::from("extras")]);
-        assert!(parsed.url.as_deref().is_some_and(|u| u.starts_with("cel://")));
+        assert!(
+            parsed
+                .url
+                .as_deref()
+                .is_some_and(|u| u.starts_with("cel://"))
+        );
         assert_eq!(parsed.script_path, Some(PathBuf::from("demo.celx")));
         assert_eq!(parsed.width, 64);
 

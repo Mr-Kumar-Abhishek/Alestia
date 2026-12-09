@@ -50,8 +50,8 @@ pub use stardb_tools::{
     StarBinaryRecord, StarDbVersion, compile_stc_to_stars_dat, dump_cross_index, dump_stars_dat,
     parse_cross_index_text, write_cross_index, write_stars_dat,
 };
-#[cfg(feature = "spice")]
-pub use traj_tools::{build_spice_manifest, spice_orbit_to_xyzv};
 pub use traj_tools::{
     Endianness, MAX_TRAJECTORY_SAMPLES, bin_to_xyzv, sample_orbit_to_xyzv, xyzv_to_bin,
 };
+#[cfg(feature = "spice")]
+pub use traj_tools::{build_spice_manifest, spice_orbit_to_xyzv};

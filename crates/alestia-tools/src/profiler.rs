@@ -180,11 +180,7 @@ impl ProfileReport {
     pub fn to_text(&self) -> String {
         let mut out = String::new();
         let _ = writeln!(out, "Alestia Frame-Budget Profile (NFR-001 / NFR-004)");
-        let _ = writeln!(
-            out,
-            "  Stars indexed:       {}",
-            self.star_count
-        );
+        let _ = writeln!(out, "  Stars indexed:       {}", self.star_count);
         let _ = writeln!(
             out,
             "  Frames measured:     {} ({} VSOP87 bodies/frame)",
@@ -204,7 +200,11 @@ impl ProfileReport {
             self.frame_latency.p95_ms,
             self.frame_latency.p99_ms,
             self.budget.max_frame_p95_ms,
-            if self.passed_frame_p95 { "PASS" } else { "FAIL" }
+            if self.passed_frame_p95 {
+                "PASS"
+            } else {
+                "FAIL"
+            }
         );
         let _ = writeln!(
             out,
@@ -365,7 +365,8 @@ pub fn run_frame_budget_profile(config: &ProfileConfig) -> Result<ProfileReport,
             }
         }
 
-        let proc = StarOctreeVisibleObjectsProcessor::new(Vec3::ZERO, frustum_planes, min_irradiance);
+        let proc =
+            StarOctreeVisibleObjectsProcessor::new(Vec3::ZERO, frustum_planes, min_irradiance);
         let visible = octree.query_frustum(&proc);
         let partitions = partition_depth_intervals(&extents);
 

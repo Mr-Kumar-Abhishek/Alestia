@@ -85,14 +85,7 @@ impl RingGeometry {
 
         for i in 0..segs {
             let base = i * 2;
-            indices.extend_from_slice(&[
-                base,
-                base + 1,
-                base + 2,
-                base + 2,
-                base + 1,
-                base + 3,
-            ]);
+            indices.extend_from_slice(&[base, base + 1, base + 2, base + 2, base + 1, base + 3]);
         }
 
         Self {
@@ -284,7 +277,10 @@ mod tests {
         let geom = RingGeometry::generate(74_500.0, 140_220.0, 64);
         assert_eq!(geom.vertices.len(), 65 * 2);
         assert_eq!(geom.indices.len(), 64 * 6);
-        assert_eq!(geom.pack_vertex_bytes().len(), geom.vertices.len() * RingVertex::BYTE_STRIDE);
+        assert_eq!(
+            geom.pack_vertex_bytes().len(),
+            geom.vertices.len() * RingVertex::BYTE_STRIDE
+        );
 
         for v in &geom.vertices {
             let r = v.position.x.hypot(v.position.z);
@@ -310,25 +306,18 @@ mod tests {
         let behind_point = Vec3::new(-90_000.0, 0.0, 0.0);
         let sunlit_point = Vec3::new(90_000.0, 0.0, 0.0);
         assert!(planet_shadow_on_ring(behind_point, &light, saturn_axes) < 0.05);
-        assert_eq!(planet_shadow_on_ring(sunlit_point, &light, saturn_axes), 1.0);
+        assert_eq!(
+            planet_shadow_on_ring(sunlit_point, &light, saturn_axes),
+            1.0
+        );
 
         // Southern-hemisphere point looking up toward a northern sun sees ring shadow.
         let south_surface = Vec3::new(30_000.0, -25_000.0, 0.0);
         let north_surface = Vec3::new(30_000.0, 25_000.0, 0.0);
-        let south_atten = ring_shadow_on_planet(
-            south_surface,
-            light.direction,
-            74_500.0,
-            140_220.0,
-            |_| 0.8,
-        );
-        let north_atten = ring_shadow_on_planet(
-            north_surface,
-            light.direction,
-            74_500.0,
-            140_220.0,
-            |_| 0.8,
-        );
+        let south_atten =
+            ring_shadow_on_planet(south_surface, light.direction, 74_500.0, 140_220.0, |_| 0.8);
+        let north_atten =
+            ring_shadow_on_planet(north_surface, light.direction, 74_500.0, 140_220.0, |_| 0.8);
         assert!(south_atten < 0.1);
         assert_eq!(north_atten, 1.0);
     }

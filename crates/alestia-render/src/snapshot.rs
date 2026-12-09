@@ -5,7 +5,9 @@ use alestia_engine::{Asterism, GalaxyType};
 use glam::{Mat4, Vec2, Vec3, Vec4};
 
 use crate::atmosphere::{AtmosphereParams, integrate_atmosphere_limb};
-use crate::color_space::{HdrOutputConfig, MaterialColorSpace, ToneMappingMode, post_process_pixel};
+use crate::color_space::{
+    HdrOutputConfig, MaterialColorSpace, ToneMappingMode, post_process_pixel,
+};
 use crate::dso_render::{GalaxyTemplate, GlobularClusterModel};
 use crate::gpu::SoftwareStarfieldRenderer;
 use crate::guides::{GuideLineBatch, RenderFlags, SkyGridKind};
@@ -211,9 +213,27 @@ fn render_starfield_scene(w: u32, h: u32, mode: ToneMappingMode, exposure: f32) 
     let proj = perspective_wgpu(45.0_f32.to_radians(), (w as f32) / (h as f32), 0.1, 1000.0);
     let params = PsfFrameParams::from_config(&PsfConfig::default(), 1.0);
     let mut batch = PsfStarBatch::default();
-    batch.push_star(Vec3::new(0.0, 0.0, -50.0), Vec3::new(0.84, 0.89, 1.0), 3.0, 0.0, &params);
-    batch.push_star(Vec3::new(-9.0, 5.0, -60.0), Vec3::new(1.0, 0.72, 0.42), 0.8, 0.0, &params);
-    batch.push_star(Vec3::new(10.0, -6.0, -55.0), Vec3::new(0.65, 0.75, 1.0), 0.2, 0.0, &params);
+    batch.push_star(
+        Vec3::new(0.0, 0.0, -50.0),
+        Vec3::new(0.84, 0.89, 1.0),
+        3.0,
+        0.0,
+        &params,
+    );
+    batch.push_star(
+        Vec3::new(-9.0, 5.0, -60.0),
+        Vec3::new(1.0, 0.72, 0.42),
+        0.8,
+        0.0,
+        &params,
+    );
+    batch.push_star(
+        Vec3::new(10.0, -6.0, -55.0),
+        Vec3::new(0.65, 0.75, 1.0),
+        0.2,
+        0.0,
+        &params,
+    );
 
     let cfg = HdrOutputConfig {
         srgb_rendering: true,
@@ -274,7 +294,10 @@ fn render_earth_scene(w: u32, h: u32, with_eclipse: bool) -> Vec<u8> {
                     eclipses,
                     1.0,
                 );
-                out.extend_from_slice(&post_process_pixel(Vec4::new(rgb.x, rgb.y, rgb.z, 1.0), &cfg));
+                out.extend_from_slice(&post_process_pixel(
+                    Vec4::new(rgb.x, rgb.y, rgb.z, 1.0),
+                    &cfg,
+                ));
             } else {
                 out.extend_from_slice(&[0, 0, 0, 255]);
             }
@@ -306,7 +329,10 @@ fn render_atmosphere_scene(w: u32, h: u32, params: &AtmosphereParams) -> Vec<u8>
                 params,
             );
             let rgb = sample.in_scattered;
-            out.extend_from_slice(&post_process_pixel(Vec4::new(rgb.x, rgb.y, rgb.z, 1.0), &cfg));
+            out.extend_from_slice(&post_process_pixel(
+                Vec4::new(rgb.x, rgb.y, rgb.z, 1.0),
+                &cfg,
+            ));
         }
     }
     out
@@ -376,7 +402,10 @@ fn render_cmod_scene(w: u32, h: u32) -> Vec<u8> {
             } else {
                 Vec3::ZERO
             };
-            out.extend_from_slice(&post_process_pixel(Vec4::new(rgb.x, rgb.y, rgb.z, 1.0), &cfg));
+            out.extend_from_slice(&post_process_pixel(
+                Vec4::new(rgb.x, rgb.y, rgb.z, 1.0),
+                &cfg,
+            ));
         }
     }
     out
@@ -437,7 +466,15 @@ fn render_globular_scene(w: u32, h: u32) -> Vec<u8> {
         let sx = (star.position.x * 0.40 + 0.5) * (w as f32);
         let sy = (star.position.y * 0.40 + 0.5) * (h as f32);
         let col = Vec3::new(1.0, 0.84, 0.60).lerp(Vec3::new(0.75, 0.85, 1.0), star.color_index);
-        splat_hdr(&mut hdr, w, h, sx, sy, col * (0.2 + 0.8 * star.rel_star_density), 1.5);
+        splat_hdr(
+            &mut hdr,
+            w,
+            h,
+            sx,
+            sy,
+            col * (0.2 + 0.8 * star.rel_star_density),
+            1.5,
+        );
     }
     encode_hdr_buffer(&hdr, &cfg)
 }
@@ -471,7 +508,15 @@ fn render_guides_scene(w: u32, h: u32) -> Vec<u8> {
     let proj = perspective_wgpu(60.0_f32.to_radians(), (w as f32) / (h as f32), 0.1, 100.0);
     let mut hdr = vec![Vec4::new(0.0, 0.0, 0.0, 1.0); (w * h) as usize];
     for seg in batch.vertices.chunks_exact(2) {
-        draw_line_hdr(&mut hdr, w, h, proj, seg[0].position, seg[1].position, seg[0].color.truncate());
+        draw_line_hdr(
+            &mut hdr,
+            w,
+            h,
+            proj,
+            seg[0].position,
+            seg[1].position,
+            seg[0].color.truncate(),
+        );
     }
     encode_hdr_buffer(&hdr, &cfg)
 }
@@ -512,7 +557,10 @@ fn render_fisheye_warp_scene(w: u32, h: u32) -> Vec<u8> {
             } else {
                 Vec3::ZERO
             };
-            out.extend_from_slice(&post_process_pixel(Vec4::new(rgb.x, rgb.y, rgb.z, 1.0), &cfg));
+            out.extend_from_slice(&post_process_pixel(
+                Vec4::new(rgb.x, rgb.y, rgb.z, 1.0),
+                &cfg,
+            ));
         }
     }
     out
@@ -541,9 +589,19 @@ fn render_overlay_scene(w: u32, h: u32) -> Vec<u8> {
         let v1 = queue.solid_vertices()[tri[1] as usize];
         let v2 = queue.solid_vertices()[tri[2] as usize];
         let min_x = v0.position.x.min(v1.position.x).min(v2.position.x).max(0.0);
-        let max_x = v0.position.x.max(v1.position.x).max(v2.position.x).min((w - 1) as f32);
+        let max_x = v0
+            .position
+            .x
+            .max(v1.position.x)
+            .max(v2.position.x)
+            .min((w - 1) as f32);
         let min_y = v0.position.y.min(v1.position.y).min(v2.position.y).max(0.0);
-        let max_y = v0.position.y.max(v1.position.y).max(v2.position.y).min((h - 1) as f32);
+        let max_y = v0
+            .position
+            .y
+            .max(v1.position.y)
+            .max(v2.position.y)
+            .min((h - 1) as f32);
         #[expect(
             clippy::cast_possible_truncation,
             clippy::cast_sign_loss,

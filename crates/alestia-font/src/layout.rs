@@ -194,8 +194,13 @@ mod tests {
     fn layouts_latin_greek_cjk_and_rtl_deterministically() -> Result<(), String> {
         let mut raster = FontRasterizer::new(FontFace::BuiltinFallback, 256, 256);
 
-        let ltr = layout_text(&mut raster, "α Cen A\nHIP 71683", 14.0, LayoutDirection::Ltr)
-            .map_err(|e| e.to_string())?;
+        let ltr = layout_text(
+            &mut raster,
+            "α Cen A\nHIP 71683",
+            14.0,
+            LayoutDirection::Ltr,
+        )
+        .map_err(|e| e.to_string())?;
         assert_eq!(ltr.bounds.line_count, 2);
         assert!(ltr.bounds.width > 0.0);
         assert!(ltr.bounds.height > 20.0);
@@ -246,9 +251,10 @@ mod tests {
         assert_eq!(layout.glyphs.len(), 2);
         assert!((layout.bounds.width - 10.0).abs() < 1e-5);
         assert_eq!(
-            raster
-                .atlas()
-                .pixel_at(layout.glyphs[0].metrics.atlas_x, layout.glyphs[0].metrics.atlas_y),
+            raster.atlas().pixel_at(
+                layout.glyphs[0].metrics.atlas_x,
+                layout.glyphs[0].metrics.atlas_y
+            ),
             200
         );
         Ok(())

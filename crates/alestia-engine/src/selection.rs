@@ -109,9 +109,7 @@ pub fn complete_names<'a>(
     let prefix_lower = prefix.to_lowercase();
     let mut matches: Vec<String> = candidates
         .into_iter()
-        .filter(|name| {
-            prefix_lower.is_empty() || name.to_lowercase().starts_with(&prefix_lower)
-        })
+        .filter(|name| prefix_lower.is_empty() || name.to_lowercase().starts_with(&prefix_lower))
         .map(str::to_owned)
         .collect();
 

@@ -156,8 +156,7 @@ fn unpack_cmod_vertices(mesh: &CmodMesh) -> Vec<CmodGpuVertex> {
     let mut out = Vec::with_capacity(count);
     for v_idx in 0..count {
         let base = v_idx * stride;
-        let position = pos_attr
-            .map_or(Vec3::ZERO, |a| read_vec3(&mesh.vertex_data, base, a));
+        let position = pos_attr.map_or(Vec3::ZERO, |a| read_vec3(&mesh.vertex_data, base, a));
         let normal = norm_attr
             .map_or(Vec3::Y, |a| read_vec3(&mesh.vertex_data, base, a))
             .try_normalize()
@@ -566,7 +565,10 @@ end_mesh
         let sub = &submeshes[0];
         assert_eq!(sub.vertices.len(), 4);
         assert_eq!(sub.indices.len(), 6); // 4-vertex tristrip => 2 triangles
-        assert_eq!(sub.pack_vertex_bytes().len(), 4 * CmodGpuVertex::BYTE_STRIDE);
+        assert_eq!(
+            sub.pack_vertex_bytes().len(),
+            4 * CmodGpuVertex::BYTE_STRIDE
+        );
 
         // Authored sRGB (0.8, 0.6, 0.02) decoded once into linear HDR (not washed out).
         assert!((sub.material.diffuse.r - 0.603_827).abs() < 1.0e-4);

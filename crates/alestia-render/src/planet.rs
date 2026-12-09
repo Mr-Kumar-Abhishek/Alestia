@@ -284,7 +284,9 @@ pub fn eclipse_shadow_factor(
 
     // Annular eclipse case: occluder smaller than apparent solar disc never reaches 0.0.
     if shadow.occluder_radius < star_radius_at_occ && star_radius_at_occ > 0.0 {
-        let area_ratio = (shadow.occluder_radius / star_radius_at_occ).powi(2).min(1.0);
+        let area_ratio = (shadow.occluder_radius / star_radius_at_occ)
+            .powi(2)
+            .min(1.0);
         let min_illum = 1.0 - area_ratio;
         min_illum + (1.0 - min_illum) * smooth
     } else {
@@ -380,7 +382,10 @@ pub fn shade_planet_surface(
 
         if specular_mask > 0.0 {
             let half_vec = (l + v).normalize_or_zero();
-            let spec = n.dot(half_vec).max(0.0).powf(material.specular_power.max(1.0));
+            let spec = n
+                .dot(half_vec)
+                .max(0.0)
+                .powf(material.specular_power.max(1.0));
             total_specular += light.color * (spec * specular_mask * shadow_atten);
         }
     }
@@ -389,7 +394,8 @@ pub fn shade_planet_surface(
         + material.specular_color * total_specular;
     // Night-side city lights fade smoothly across the terminator.
     let night_weight = (1.0 - max_day_factor).clamp(0.0, 1.0);
-    let lit_surface = base_surface + night_lights_linear * (material.night_light_strength * night_weight);
+    let lit_surface =
+        base_surface + night_lights_linear * (material.night_light_strength * night_weight);
 
     // Blend animated cloud layer over surface (clouds scatter sunlight, dim night lights beneath).
     let cloud_alpha = (cloud_sample.w * material.cloud_opacity).clamp(0.0, 1.0);
@@ -424,8 +430,13 @@ mod tests {
             assert!(v.normal.dot(t).abs() < 1.0e-3);
         }
 
-        assert!(LodSphereMesh::lod_for_pixel_radius(4.0) < LodSphereMesh::lod_for_pixel_radius(500.0));
-        assert_eq!(mesh.pack_vertex_bytes().len(), mesh.vertices.len() * PlanetVertex::BYTE_STRIDE);
+        assert!(
+            LodSphereMesh::lod_for_pixel_radius(4.0) < LodSphereMesh::lod_for_pixel_radius(500.0)
+        );
+        assert_eq!(
+            mesh.pack_vertex_bytes().len(),
+            mesh.vertices.len() * PlanetVertex::BYTE_STRIDE
+        );
     }
 
     #[test]

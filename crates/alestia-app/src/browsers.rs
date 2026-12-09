@@ -115,10 +115,11 @@ impl SolarSystemBrowser {
             } else {
                 format!("{parent}/{name}")
             };
-            by_parent
-                .entry(parent.to_owned())
-                .or_default()
-                .push((name.to_owned(), full_path, class_label.to_owned()));
+            by_parent.entry(parent.to_owned()).or_default().push((
+                name.to_owned(),
+                full_path,
+                class_label.to_owned(),
+            ));
         }
 
         fn build_children(
@@ -409,7 +410,11 @@ mod tests {
             ],
             selected: None,
         };
-        let names: Vec<&str> = db.visible_entries().iter().map(|e| e.name.as_str()).collect();
+        let names: Vec<&str> = db
+            .visible_entries()
+            .iter()
+            .map(|e| e.name.as_str())
+            .collect();
         assert_eq!(names, vec!["M 4", "M 31"]);
 
         // favorites.cel persistence round-trip

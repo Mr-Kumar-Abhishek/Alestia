@@ -149,14 +149,46 @@ impl StarOctreeNode {
         let child_mag = self.exclusion_mag + STAR_OCTREE_MAG_DECAY;
         let c = self.center;
         let children = Box::new([
-            Self::new(Vec3::new(c.x - child_half, c.y - child_half, c.z - child_half), child_half, child_mag),
-            Self::new(Vec3::new(c.x + child_half, c.y - child_half, c.z - child_half), child_half, child_mag),
-            Self::new(Vec3::new(c.x - child_half, c.y + child_half, c.z - child_half), child_half, child_mag),
-            Self::new(Vec3::new(c.x + child_half, c.y + child_half, c.z - child_half), child_half, child_mag),
-            Self::new(Vec3::new(c.x - child_half, c.y - child_half, c.z + child_half), child_half, child_mag),
-            Self::new(Vec3::new(c.x + child_half, c.y - child_half, c.z + child_half), child_half, child_mag),
-            Self::new(Vec3::new(c.x - child_half, c.y + child_half, c.z + child_half), child_half, child_mag),
-            Self::new(Vec3::new(c.x + child_half, c.y + child_half, c.z + child_half), child_half, child_mag),
+            Self::new(
+                Vec3::new(c.x - child_half, c.y - child_half, c.z - child_half),
+                child_half,
+                child_mag,
+            ),
+            Self::new(
+                Vec3::new(c.x + child_half, c.y - child_half, c.z - child_half),
+                child_half,
+                child_mag,
+            ),
+            Self::new(
+                Vec3::new(c.x - child_half, c.y + child_half, c.z - child_half),
+                child_half,
+                child_mag,
+            ),
+            Self::new(
+                Vec3::new(c.x + child_half, c.y + child_half, c.z - child_half),
+                child_half,
+                child_mag,
+            ),
+            Self::new(
+                Vec3::new(c.x - child_half, c.y - child_half, c.z + child_half),
+                child_half,
+                child_mag,
+            ),
+            Self::new(
+                Vec3::new(c.x + child_half, c.y - child_half, c.z + child_half),
+                child_half,
+                child_mag,
+            ),
+            Self::new(
+                Vec3::new(c.x - child_half, c.y + child_half, c.z + child_half),
+                child_half,
+                child_mag,
+            ),
+            Self::new(
+                Vec3::new(c.x + child_half, c.y + child_half, c.z + child_half),
+                child_half,
+                child_mag,
+            ),
         ]);
         self.children = Some(children);
 
@@ -197,16 +229,18 @@ impl StarOctreeNode {
     }
 
     fn node_count(&self) -> usize {
-        1 + self.children.as_ref().map_or(0, |children| {
-            children.iter().map(Self::node_count).sum()
-        })
+        1 + self
+            .children
+            .as_ref()
+            .map_or(0, |children| children.iter().map(Self::node_count).sum())
     }
 
     fn star_count(&self) -> usize {
         self.stars.len()
-            + self.children.as_ref().map_or(0, |children| {
-                children.iter().map(Self::star_count).sum()
-            })
+            + self
+                .children
+                .as_ref()
+                .map_or(0, |children| children.iter().map(Self::star_count).sum())
     }
 }
 
@@ -227,8 +261,7 @@ impl StarOctree {
     #[must_use]
     pub fn build(stars: Vec<Star>, split_threshold: usize) -> Self {
         let root_mag = app_to_abs_mag(6.0, f64::from(STAR_OCTREE_ROOT_SIZE) * 3.0_f64.sqrt());
-        let mut root =
-            StarOctreeNode::new(Vec3::splat(1000.0), STAR_OCTREE_ROOT_SIZE, root_mag);
+        let mut root = StarOctreeNode::new(Vec3::splat(1000.0), STAR_OCTREE_ROOT_SIZE, root_mag);
         let threshold = split_threshold.max(1);
         for star in stars {
             root.insert(star, threshold, 0);
@@ -276,10 +309,16 @@ mod tests {
     #[test]
     fn magnitude_prefilter_retains_boundary_and_extinction_brightened_stars() {
         let ly_pc = LY_PER_PARSEC as f32;
-        let mut star = Star::new(1, Vec3::new(ly_pc, 0.0, 0.0), f32::MIN_POSITIVE, StarDetails::default());
+        let mut star = Star::new(
+            1,
+            Vec3::new(ly_pc, 0.0, 0.0),
+            f32::MIN_POSITIVE,
+            StarDetails::default(),
+        );
         let dist = star.position().length();
         let min_irr = abs_mag_to_irradiance(0.0, light_years_to_kilometers_f32(dist));
-        let proc = StarOctreeVisibleObjectsProcessor::new(Vec3::ZERO, all_visible_planes(), min_irr);
+        let proc =
+            StarOctreeVisibleObjectsProcessor::new(Vec3::ZERO, all_visible_planes(), min_irr);
         assert!((star.apparent_magnitude(dist) - (-5.0)).abs() < 1e-6);
         assert_eq!(star.apparent_irradiance(dist).to_bits(), min_irr.to_bits());
         assert!(proc.check_node(star.position(), 0.0, 0.0));
@@ -293,7 +332,12 @@ mod tests {
         let proc4 =
             StarOctreeVisibleObjectsProcessor::new(Vec3::ZERO, all_visible_planes(), base_irr);
         for distance in [0.5_f32, 10.0] {
-            let mut ext_star = Star::new(2, Vec3::new(distance, 0.0, 0.0), 20.0, StarDetails::default());
+            let mut ext_star = Star::new(
+                2,
+                Vec3::new(distance, 0.0, 0.0),
+                20.0,
+                StarDetails::default(),
+            );
             ext_star.set_extinction(-100.0);
             assert!(ext_star.apparent_irradiance(distance) >= base_irr);
             assert!(proc4.test_star(&ext_star).is_some());
@@ -312,7 +356,12 @@ mod tests {
             (-100.0, 0.001, 10_000.0),
             (-100.0, 12.0, 10.0),
         ] {
-            let mut star = Star::new(1, Vec3::new(distance, 0.0, 0.0), abs_mag, StarDetails::default());
+            let mut star = Star::new(
+                1,
+                Vec3::new(distance, 0.0, 0.0),
+                abs_mag,
+                StarDetails::default(),
+            );
             star.set_extinction(extinction);
             let expected = mag_to_irradiance(star.apparent_magnitude(distance));
             let actual = star.apparent_irradiance(distance);
@@ -330,8 +379,11 @@ mod tests {
                     star.set_extinction(ext);
                     let irr = star.apparent_irradiance(dist);
                     assert!(irr.is_finite() && irr > 0.0 && irr <= unext);
-                    let proc =
-                        StarOctreeVisibleObjectsProcessor::new(Vec3::ZERO, all_visible_planes(), irr);
+                    let proc = StarOctreeVisibleObjectsProcessor::new(
+                        Vec3::ZERO,
+                        all_visible_planes(),
+                        irr,
+                    );
                     assert!(proc.check_node(star.position(), 0.0, mag));
                     assert!(proc.test_star(&star).is_some());
                 }

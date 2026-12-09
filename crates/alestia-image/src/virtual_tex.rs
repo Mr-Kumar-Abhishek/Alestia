@@ -49,7 +49,9 @@ impl VirtualTextureSpec {
     /// Number of horizontal tiles at `lod` (`2^(lod + base_split + 1)`).
     #[must_use]
     pub fn tiles_u(&self, lod: u8) -> Option<u32> {
-        let shift = u32::from(lod).checked_add(self.base_split)?.checked_add(1)?;
+        let shift = u32::from(lod)
+            .checked_add(self.base_split)?
+            .checked_add(1)?;
         (u32::from(lod) < MAX_RESOLUTION_LEVELS && shift < 32).then(|| 1_u32 << shift)
     }
 
@@ -83,7 +85,10 @@ impl VirtualTextureSpec {
             return None;
         }
         let level_dir = format!("level{}", coord.lod);
-        let filename = format!("{}{}_{}.{}", self.tile_prefix, coord.u, coord.v, self.tile_type);
+        let filename = format!(
+            "{}{}_{}.{}",
+            self.tile_prefix, coord.u, coord.v, self.tile_type
+        );
         Some(self.image_directory.join(level_dir).join(filename))
     }
 
@@ -337,7 +342,9 @@ mod tests {
         ));
 
         let non_pow2 = r#"VirtualTexture { ImageDirectory "." BaseSplit 0 TileSize 100 }"#;
-        assert!(parse_virtual_texture_ctx(non_pow2, Path::new("textures"), ColorSpace::Srgb).is_err());
+        assert!(
+            parse_virtual_texture_ctx(non_pow2, Path::new("textures"), ColorSpace::Srgb).is_err()
+        );
     }
 
     #[test]
@@ -372,8 +379,15 @@ mod tests {
         assert_eq!(cache.pop_pending(), Some(parent));
 
         let tile_img = Arc::new(
-            Image::new(1, 1, 1, PixelFormat::Rgba8, ColorSpace::Srgb, vec![1, 2, 3, 255])
-                .map_err(|e| e.to_string())?,
+            Image::new(
+                1,
+                1,
+                1,
+                PixelFormat::Rgba8,
+                ColorSpace::Srgb,
+                vec![1, 2, 3, 255],
+            )
+            .map_err(|e| e.to_string())?,
         );
         cache.complete_tile(parent, tile_img);
 

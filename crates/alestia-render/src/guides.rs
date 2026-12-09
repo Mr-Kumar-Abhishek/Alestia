@@ -283,12 +283,10 @@ impl GuideLineBatch {
             for s in 0..arc_steps {
                 let lat0 = -FRAC_PI_2 + ((s as f32) / (arc_steps as f32)) * PI;
                 let lat1 = -FRAC_PI_2 + (((s + 1) as f32) / (arc_steps as f32)) * PI;
-                let p0 = rot
-                    * Vec3::new(lat0.cos() * cos_p, lat0.sin(), lat0.cos() * sin_p)
-                    * radius;
-                let p1 = rot
-                    * Vec3::new(lat1.cos() * cos_p, lat1.sin(), lat1.cos() * sin_p)
-                    * radius;
+                let p0 =
+                    rot * Vec3::new(lat0.cos() * cos_p, lat0.sin(), lat0.cos() * sin_p) * radius;
+                let p1 =
+                    rot * Vec3::new(lat1.cos() * cos_p, lat1.sin(), lat1.cos() * sin_p) * radius;
                 self.push_segment(p0, p1, color);
             }
         }
@@ -301,12 +299,8 @@ impl GuideLineBatch {
             for s in 0..arc_steps {
                 let phi0 = ((s as f32) / (arc_steps as f32)) * TAU;
                 let phi1 = (((s + 1) as f32) / (arc_steps as f32)) * TAU;
-                let p0 = rot
-                    * Vec3::new(cos_l * phi0.cos(), sin_l, cos_l * phi0.sin())
-                    * radius;
-                let p1 = rot
-                    * Vec3::new(cos_l * phi1.cos(), sin_l, cos_l * phi1.sin())
-                    * radius;
+                let p0 = rot * Vec3::new(cos_l * phi0.cos(), sin_l, cos_l * phi0.sin()) * radius;
+                let p1 = rot * Vec3::new(cos_l * phi1.cos(), sin_l, cos_l * phi1.sin()) * radius;
                 self.push_segment(p0, p1, color);
             }
         }
@@ -350,10 +344,10 @@ impl GuideLineBatch {
             for s in 0..steps {
                 let phi0 = ((s as f32) / (steps as f32)) * TAU;
                 let phi1 = (((s + 1) as f32) / (steps as f32)) * TAU;
-                let p0 = Vec3::new(lat.cos() * phi0.cos(), lat.sin(), lat.cos() * phi0.sin())
-                    * inflated;
-                let p1 = Vec3::new(lat.cos() * phi1.cos(), lat.sin(), lat.cos() * phi1.sin())
-                    * inflated;
+                let p0 =
+                    Vec3::new(lat.cos() * phi0.cos(), lat.sin(), lat.cos() * phi0.sin()) * inflated;
+                let p1 =
+                    Vec3::new(lat.cos() * phi1.cos(), lat.sin(), lat.cos() * phi1.sin()) * inflated;
                 self.push_segment(p0, p1, color);
             }
         }
@@ -512,9 +506,21 @@ impl GuideLineBatch {
         let len = body_radius * 1.6;
         match kind {
             ReferenceMarkKind::BodyAxes | ReferenceMarkKind::FrameAxes => {
-                self.push_segment(center, center + Vec3::X * len, Vec4::new(1.0, 0.2, 0.2, 1.0));
-                self.push_segment(center, center + Vec3::Y * len, Vec4::new(0.2, 1.0, 0.2, 1.0));
-                self.push_segment(center, center + Vec3::Z * len, Vec4::new(0.3, 0.5, 1.0, 1.0));
+                self.push_segment(
+                    center,
+                    center + Vec3::X * len,
+                    Vec4::new(1.0, 0.2, 0.2, 1.0),
+                );
+                self.push_segment(
+                    center,
+                    center + Vec3::Y * len,
+                    Vec4::new(0.2, 1.0, 0.2, 1.0),
+                );
+                self.push_segment(
+                    center,
+                    center + Vec3::Z * len,
+                    Vec4::new(0.3, 0.5, 1.0, 1.0),
+                );
             }
             ReferenceMarkKind::SunDirection => {
                 let dir = direction.try_normalize().unwrap_or(Vec3::X);
@@ -626,10 +632,27 @@ mod tests {
         all.push_ecliptic_line(flags, 100.0, 24, white);
         all.push_asterisms(flags, &ast, white);
         all.push_boundaries(flags, &bounds, white);
-        all.push_marker(flags, MarkerSymbol::Circle, Vec3::ZERO, Vec3::X, Vec3::Y, 2.0, white);
-        all.push_reference_mark(flags, ReferenceMarkKind::Terminator, Vec3::ZERO, 10.0, Vec3::X);
+        all.push_marker(
+            flags,
+            MarkerSymbol::Circle,
+            Vec3::ZERO,
+            Vec3::X,
+            Vec3::Y,
+            2.0,
+            white,
+        );
+        all.push_reference_mark(
+            flags,
+            ReferenceMarkKind::Terminator,
+            Vec3::ZERO,
+            10.0,
+            Vec3::X,
+        );
 
         assert!(all.segment_count() > 50);
-        assert_eq!(all.pack_bytes().len(), all.vertices.len() * GuideVertex::BYTE_STRIDE);
+        assert_eq!(
+            all.pack_bytes().len(),
+            all.vertices.len() * GuideVertex::BYTE_STRIDE
+        );
     }
 }

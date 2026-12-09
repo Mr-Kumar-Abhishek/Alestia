@@ -179,7 +179,13 @@ fn apply_body_entry(
         }
     };
 
-    apply_body_properties(&mut body, params, use_planet_units, header.line, diagnostics);
+    apply_body_properties(
+        &mut body,
+        params,
+        use_planet_units,
+        header.line,
+        diagnostics,
+    );
     let obj_key = CategoryObject::Body(body.full_path());
     apply_categories_from_hash(params, &obj_key, categories, domain);
     catalog.insert(body);
@@ -246,8 +252,7 @@ fn apply_body_properties(
 
     if let Some(timeline_val) = params.get("Timeline") {
         if let Some(phases_arr) = timeline_val.as_array() {
-            if let Some(timeline) =
-                parse_timeline(phases_arr, use_planet_units, line, diagnostics)
+            if let Some(timeline) = parse_timeline(phases_arr, use_planet_units, line, diagnostics)
             {
                 body.timeline = timeline;
             }
@@ -436,8 +441,10 @@ fn parse_timeline_phase(params: &AssociativeArray, use_planet_units: bool) -> Ti
         .or_else(|| {
             let default_scale = if use_planet_units { KM_PER_AU } else { 1.0 };
             let pos = get_length_vec3(params, "FixedPosition", 1.0, default_scale)?;
-            Some(Arc::new(FixedOrbit::new(DVec3::new(pos[0], pos[1], pos[2]), None))
-                as Arc<dyn Orbit>)
+            Some(
+                Arc::new(FixedOrbit::new(DVec3::new(pos[0], pos[1], pos[2]), None))
+                    as Arc<dyn Orbit>,
+            )
         });
 
     let custom_orbit = params.get_string("CustomOrbit").map(str::to_owned);
@@ -677,7 +684,13 @@ mod tests {
         assert!((atmo.height_km - 60.0).abs() < 1e-4);
         assert_eq!(atmo.cloud_map.as_deref(), Some("earth-clouds.*"));
         assert_eq!(earth.timeline.phase_count(), 1);
-        assert!(earth.timeline.find_phase(J2000).and_then(|p| p.orbit.as_ref()).is_some());
+        assert!(
+            earth
+                .timeline
+                .find_phase(J2000)
+                .and_then(|p| p.orbit.as_ref())
+                .is_some()
+        );
 
         let saturn = catalog.get("Sol/Saturn").ok_or("missing Saturn")?;
         let rings = saturn.rings.as_ref().ok_or("missing Rings")?;
@@ -768,8 +781,8 @@ mod tests {
             FixedRotation { MeridianAngle 45.0 }
         }
         "#;
-        let extra_count =
-            load_ssc(extra, &mut catalog, &mut cats, &mut diags, "extra").map_err(|e| e.to_string())?;
+        let extra_count = load_ssc(extra, &mut catalog, &mut cats, &mut diags, "extra")
+            .map_err(|e| e.to_string())?;
         assert_eq!(extra_count, 2);
         let probe = catalog.get("Sol/Probe").ok_or("missing Probe")?;
         assert!(!probe.flags.visible);

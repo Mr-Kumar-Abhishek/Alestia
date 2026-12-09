@@ -154,7 +154,10 @@ mod tests {
 
         let near_clip = proj * Vec4::new(0.0, 0.0, -near, 1.0);
         let near_ndc_z = near_clip.z / near_clip.w;
-        assert!(near_ndc_z.abs() < 1.0e-5, "expected near z=0, got {near_ndc_z}");
+        assert!(
+            near_ndc_z.abs() < 1.0e-5,
+            "expected near z=0, got {near_ndc_z}"
+        );
 
         let far_clip = proj * Vec4::new(0.0, 0.0, -far, 1.0);
         let far_ndc_z = far_clip.z / far_clip.w;
@@ -171,7 +174,12 @@ mod tests {
             RenderListEntry::from_distances(RenderableType::Body, 1.0, 5.0, 80.0),
             // Planet + spanning rings at 100_000..250_000 km
             RenderListEntry::from_distances(RenderableType::Body, 120_000.0, 140_000.0, 200.0),
-            RenderListEntry::from_distances(RenderableType::RingSystem, 100_000.0, 250_000.0, 400.0),
+            RenderListEntry::from_distances(
+                RenderableType::RingSystem,
+                100_000.0,
+                250_000.0,
+                400.0,
+            ),
             // Distant moon at 1_000_000..1_005_000 km
             RenderListEntry::from_distances(RenderableType::Body, 1_000_000.0, 1_005_000.0, 30.0),
         ];

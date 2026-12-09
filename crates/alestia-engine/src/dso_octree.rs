@@ -111,7 +111,11 @@ pub struct DsoOctreeVisibleObjectsProcessor {
 impl DsoOctreeVisibleObjectsProcessor {
     /// Create a DSO frustum/irradiance processor.
     #[must_use]
-    pub const fn new(observer: DVec3, frustum_planes: [DsoPlane; 5], minimum_irradiance: f32) -> Self {
+    pub const fn new(
+        observer: DVec3,
+        frustum_planes: [DsoPlane; 5],
+        minimum_irradiance: f32,
+    ) -> Self {
         Self {
             observer,
             frustum_planes,
@@ -136,7 +140,8 @@ impl DsoOctreeVisibleObjectsProcessor {
             clippy::cast_possible_truncation,
             reason = "matches Celestia f32 distance km irradiance test"
         )]
-        let max_irr = abs_mag_to_irradiance(exclusion_mag, light_years_to_kilometers(min_dist) as f32);
+        let max_irr =
+            abs_mag_to_irradiance(exclusion_mag, light_years_to_kilometers(min_dist) as f32);
         max_irr >= self.minimum_irradiance
     }
 
@@ -388,9 +393,14 @@ mod tests {
     }
 
     #[test]
-    fn dso_culling_retains_flux_boundary_close_cap_and_uncalibrated_objects() -> Result<(), String> {
+    fn dso_culling_retains_flux_boundary_close_cap_and_uncalibrated_objects() -> Result<(), String>
+    {
         let planes = visible_planes();
-        let obj = make_galaxy(DVec3::new(2.0 * LY_PER_10PARSEC + 2.0, 0.0, 0.0), 2.0, -10.0);
+        let obj = make_galaxy(
+            DVec3::new(2.0 * LY_PER_10PARSEC + 2.0, 0.0, 0.0),
+            2.0,
+            -10.0,
+        );
         let dist = obj.position.length() - f64::from(obj.radius_ly);
         let threshold = dso_apparent_irradiance(&obj, dist);
 
@@ -400,11 +410,8 @@ mod tests {
         assert_eq!(hit.irradiance.to_bits(), threshold.to_bits());
         assert!((hit.distance_ly - dist).abs() < 1e-12);
 
-        let stricter = DsoOctreeVisibleObjectsProcessor::new(
-            DVec3::ZERO,
-            planes,
-            threshold.next_up(),
-        );
+        let stricter =
+            DsoOctreeVisibleObjectsProcessor::new(DVec3::ZERO, planes, threshold.next_up());
         assert!(stricter.test_dso(&obj).is_none());
 
         let close = DsoOctreeCloseObjectsProcessor::new(DVec3::ZERO, 100.0);
@@ -414,8 +421,14 @@ mod tests {
         // Close-range cap and uncalibrated DSO_DEFAULT_ABS_MAGNITUDE
         let mut near_obj = make_galaxy(DVec3::new(5.0, 0.0, 0.0), 10.0, 5.0);
         let reference = dso_apparent_irradiance(&near_obj, LY_PER_10PARSEC);
-        assert_eq!(dso_apparent_irradiance(&near_obj, -5.0).to_bits(), reference.to_bits());
-        assert_eq!(dso_apparent_irradiance(&near_obj, 1.0).to_bits(), reference.to_bits());
+        assert_eq!(
+            dso_apparent_irradiance(&near_obj, -5.0).to_bits(),
+            reference.to_bits()
+        );
+        assert_eq!(
+            dso_apparent_irradiance(&near_obj, 1.0).to_bits(),
+            reference.to_bits()
+        );
 
         let near_proc = DsoOctreeVisibleObjectsProcessor::new(DVec3::ZERO, planes, reference);
         assert!(near_proc.test_dso(&near_obj).is_some());
@@ -442,8 +455,7 @@ mod tests {
                     mag + (4.0 * (dist / LY_PER_10PARSEC - 1.0).tanh()) as f32
                 };
                 let r = mag / average;
-                let expected =
-                    (r - (r - 0.2) * (mag - apparent) / (mag - faintest)).max(0.0) * 1.7;
+                let expected = (r - (r - 0.2) * (mag - apparent) / (mag - faintest)).max(0.0) * 1.7;
                 let actual = dso_display_brightness(
                     obj.log_reference_irradiance(),
                     dso_irradiance_scale(dist),

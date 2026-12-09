@@ -85,8 +85,8 @@ pub use rings::{
 pub use shaders::{
     ALL_SHADERS, ATMOSPHERE_WGSL, CMOD_WGSL, COMET_WGSL, GALAXY_WGSL, GLOBULAR_WGSL,
     GUIDE_LINE_WGSL, LARGE_STAR_WGSL, OVERLAY_UI_WGSL, PLANET_WGSL, POST_SRGB_WGSL,
-    POST_WARPMESH_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL, RING_WGSL, STAR_WGSL,
-    ShaderValidationError, TEXT_WGSL, TIDAL_WGSL, validate_wgsl,
+    POST_WARPMESH_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL, RING_WGSL, STAR_WGSL, ShaderValidationError,
+    TEXT_WGSL, TIDAL_WGSL, validate_wgsl,
 };
 pub use snapshot::{
     GOLDEN_MAX_RMSE, GOLDEN_MIN_SSIM, GoldenScene, compute_rmse, compute_ssim, frame_fnv1a_64,

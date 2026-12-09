@@ -95,7 +95,10 @@ mod tests {
 
     #[test]
     fn computes_normalized_average_position_and_color_override() {
-        let mut ast = Asterism::new("Orion", vec![vec![Vec3::new(1.0, 0.0, 0.0), Vec3::new(1.0, 2.0, 0.0)]]);
+        let mut ast = Asterism::new(
+            "Orion",
+            vec![vec![Vec3::new(1.0, 0.0, 0.0), Vec3::new(1.0, 2.0, 0.0)]],
+        );
         assert_eq!(ast.name(), "Orion");
         assert_eq!(ast.chains().len(), 1);
         assert!((ast.average_position().length() - 1.0).abs() < 1e-6);

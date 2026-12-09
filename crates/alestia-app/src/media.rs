@@ -87,14 +87,22 @@ pub mod audio {
 
         /// Pause `channel_id`.
         pub fn pause(&mut self, channel_id: u32) {
-            if let Some(ch) = self.channels.iter_mut().find(|c| c.channel_id == channel_id) {
+            if let Some(ch) = self
+                .channels
+                .iter_mut()
+                .find(|c| c.channel_id == channel_id)
+            {
                 ch.state = PlaybackState::Paused;
             }
         }
 
         /// Resume `channel_id`.
         pub fn resume(&mut self, channel_id: u32) {
-            if let Some(ch) = self.channels.iter_mut().find(|c| c.channel_id == channel_id) {
+            if let Some(ch) = self
+                .channels
+                .iter_mut()
+                .find(|c| c.channel_id == channel_id)
+            {
                 ch.state = PlaybackState::Playing;
             }
         }
@@ -232,12 +240,9 @@ pub mod video {
                         .config
                         .output_path
                         .join(format!("frame_{:06}.png", self.frames_written));
-                    let img: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::from_raw(
-                        self.config.width,
-                        self.config.height,
-                        rgba.to_vec(),
-                    )
-                    .ok_or_else(|| String::from("failed to build RGBA image buffer"))?;
+                    let img: ImageBuffer<Rgba<u8>, Vec<u8>> =
+                        ImageBuffer::from_raw(self.config.width, self.config.height, rgba.to_vec())
+                            .ok_or_else(|| String::from("failed to build RGBA image buffer"))?;
                     img.save(&path)
                         .map_err(|e| format!("failed to save PNG frame: {e}"))?;
                     self.frames_written += 1;
@@ -259,14 +264,15 @@ pub mod video {
                             reason = "clamped 0..=255 BT.601 YCbCr channels fit in u8"
                         )]
                         {
-                            y_plane.push((0.299 * r + 0.587 * g + 0.114 * b).clamp(0.0, 255.0) as u8);
+                            y_plane
+                                .push((0.299 * r + 0.587 * g + 0.114 * b).clamp(0.0, 255.0) as u8);
                             cb_plane.push(
-                                (128.0 - 0.168_736 * r - 0.331_264 * g + 0.5 * b)
-                                    .clamp(0.0, 255.0) as u8,
+                                (128.0 - 0.168_736 * r - 0.331_264 * g + 0.5 * b).clamp(0.0, 255.0)
+                                    as u8,
                             );
                             cr_plane.push(
-                                (128.0 + 0.5 * r - 0.418_688 * g - 0.081_312 * b)
-                                    .clamp(0.0, 255.0) as u8,
+                                (128.0 + 0.5 * r - 0.418_688 * g - 0.081_312 * b).clamp(0.0, 255.0)
+                                    as u8,
                             );
                         }
                     }
@@ -309,8 +315,8 @@ mod tests {
     use super::video::{CaptureFormat, FrameCaptureConfig, FrameCaptureSession};
 
     #[test]
-    fn audio_and_headless_frame_capture_produce_valid_pcm_and_frame_sequences()
-    -> Result<(), String> {
+    fn audio_and_headless_frame_capture_produce_valid_pcm_and_frame_sequences() -> Result<(), String>
+    {
         // Audio playback session
         let mut audio = AudioSession::new(48_000);
         audio.play(0, "ambient.ogg", 0.8, 0.0, true);

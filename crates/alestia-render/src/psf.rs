@@ -196,8 +196,7 @@ pub fn legacy_point_appearance(
     if result.alpha > 1.0 {
         let log_excess = (result.alpha - 1.0) / response_scale;
         if scaled_discs {
-            let disc_scale =
-                MAX_SCALED_DISC_STAR_SIZE.min((0.3 * LN_MAG * log_excess).exp2());
+            let disc_scale = MAX_SCALED_DISC_STAR_SIZE.min((0.3 * LN_MAG * log_excess).exp2());
             result.disc_size *= disc_scale.max(1.0);
             result.glare_alpha = (disc_scale / 4.0).min(0.5);
             result.glare_size = result.disc_size * 3.0;
@@ -512,8 +511,7 @@ impl PsfStarBatch {
             return;
         }
 
-        let (linear_tint, green_scale) =
-            psf_green_normalization(star_color, PSF_SATURATION_LIMIT);
+        let (linear_tint, green_scale) = psf_green_normalization(star_color, PSF_SATURATION_LIMIT);
         let peak_rad_col = peak_rad * green_scale;
         let point_fade = if disc_radius_pixels > 0.0 {
             psf_point_fade(disc_radius_pixels, params.point_radius, params.point_scale)
@@ -769,8 +767,8 @@ mod tests {
                 let mut glare_alpha = 0.0_f32;
                 if alpha > 1.0 {
                     if scaled {
-                        let disc_scale = MAX_SCALED_DISC_STAR_SIZE
-                            .min((0.3 * (saturation - magnitude)).exp2());
+                        let disc_scale =
+                            MAX_SCALED_DISC_STAR_SIZE.min((0.3 * (saturation - magnitude)).exp2());
                         size *= disc_scale.max(1.0);
                         glare_size = size * 3.0;
                         glare_alpha = (disc_scale / 4.0).min(0.5);

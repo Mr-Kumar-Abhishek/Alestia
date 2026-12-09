@@ -104,7 +104,11 @@ impl WorkspaceAuditReport {
         let _ = writeln!(
             out,
             "  deny.toml GPL-2.0-or-later policy:  {}",
-            if self.license_policy_ok { "PASS" } else { "FAIL" }
+            if self.license_policy_ok {
+                "PASS"
+            } else {
+                "FAIL"
+            }
         );
         for f in &self.findings {
             let _ = writeln!(out, "  [FINDING][{}] {}: {}", f.category, f.path, f.message);
@@ -187,7 +191,9 @@ pub fn audit_workspace(workspace_root: &Path) -> Result<WorkspaceAuditReport, To
             findings.push(AuditFinding {
                 category: "unsafe-policy",
                 path: (*rel).to_owned(),
-                message: format!("expected '#![forbid(unsafe_code)]' on line 1, found '{first_line}'"),
+                message: format!(
+                    "expected '#![forbid(unsafe_code)]' on line 1, found '{first_line}'"
+                ),
             });
         }
     }
@@ -201,7 +207,9 @@ pub fn audit_workspace(workspace_root: &Path) -> Result<WorkspaceAuditReport, To
             findings.push(AuditFinding {
                 category: "unsafe-policy",
                 path: (*rel).to_owned(),
-                message: format!("expected '#![deny(unsafe_code)]' on line 1, found '{first_line}'"),
+                message: format!(
+                    "expected '#![deny(unsafe_code)]' on line 1, found '{first_line}'"
+                ),
             });
         }
     }
@@ -311,7 +319,8 @@ fn scan_production_source(
         let code = strip_comments_and_strings(trimmed);
         let line_no = idx + 1;
 
-        if code.contains("unsafe {") || code.contains("unsafe fn ") || code.contains("unsafe impl ") {
+        if code.contains("unsafe {") || code.contains("unsafe fn ") || code.contains("unsafe impl ")
+        {
             *unsafe_violations += 1;
             findings.push(AuditFinding {
                 category: "unsafe-policy",
@@ -332,7 +341,9 @@ fn scan_production_source(
             findings.push(AuditFinding {
                 category: "lint-policy",
                 path: format!("{rel}:{line_no}"),
-                message: String::from("bare #[allow(...)] attribute found (use #[expect(..., reason = ...)])"),
+                message: String::from(
+                    "bare #[allow(...)] attribute found (use #[expect(..., reason = ...)])",
+                ),
             });
         }
     }

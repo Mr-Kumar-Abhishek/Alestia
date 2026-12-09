@@ -565,8 +565,9 @@ pub fn load_cmod(bytes: &[u8]) -> Result<CmodModel, ModelError> {
     if header == CMOD_HEADER_BINARY {
         load_cmod_binary_body(body)
     } else if header == CMOD_HEADER_ASCII {
-        let text = std::str::from_utf8(body)
-            .map_err(|err| ModelError::InvalidFormat(format!("invalid UTF-8 in ASCII CMOD: {err}")))?;
+        let text = std::str::from_utf8(body).map_err(|err| {
+            ModelError::InvalidFormat(format!("invalid UTF-8 in ASCII CMOD: {err}"))
+        })?;
         load_cmod_ascii_body(text)
     } else {
         Err(ModelError::InvalidFormat(String::from(
@@ -936,7 +937,10 @@ fn read_ascii_u32(tok: &mut Tokenizer<'_>) -> Result<u32, ModelError> {
         ModelError::InvalidFormat(format!("line {}: expected integer", tok.line_number()))
     })?;
     u32::try_from(val).map_err(|_| {
-        ModelError::InvalidFormat(format!("line {}: negative integer {val}", tok.line_number()))
+        ModelError::InvalidFormat(format!(
+            "line {}: negative integer {val}",
+            tok.line_number()
+        ))
     })
 }
 
@@ -1200,7 +1204,11 @@ fn write_ascii_material(out: &mut String, mat: &CmodMaterial) {
 
     out.push_str("material\n");
     if !mat.diffuse.is_default_black() {
-        let _ = writeln!(out, "diffuse {} {} {}", mat.diffuse.r, mat.diffuse.g, mat.diffuse.b);
+        let _ = writeln!(
+            out,
+            "diffuse {} {} {}",
+            mat.diffuse.r, mat.diffuse.g, mat.diffuse.b
+        );
     }
     if !mat.emissive.is_default_black() {
         let _ = writeln!(
@@ -1238,7 +1246,12 @@ fn write_ascii_mesh(out: &mut String, mesh: &CmodMesh) {
 
     out.push_str("mesh\n\nvertexdesc\n");
     for attr in mesh.vertex_desc.attributes() {
-        let _ = writeln!(out, "{} {}", attr.semantic.as_ascii(), attr.format.as_ascii());
+        let _ = writeln!(
+            out,
+            "{} {}",
+            attr.semantic.as_ascii(),
+            attr.format.as_ascii()
+        );
     }
     out.push_str("end_vertexdesc\n\n");
 
@@ -1396,13 +1409,12 @@ fn write_binary_mesh(w: &mut BinaryWriter, mesh: &CmodMesh) -> Result<(), ModelE
     for group in &mesh.groups {
         write_le_i16(w, group.prim as i16);
         w.write_le_u32(group.material_index);
-        let idx_len = u32::try_from(group.indices.len()).map_err(|_| {
-            ModelError::ResourceLimitExceeded {
+        let idx_len =
+            u32::try_from(group.indices.len()).map_err(|_| ModelError::ResourceLimitExceeded {
                 resource: "CMOD group index count",
                 count: group.indices.len(),
                 limit: usize::try_from(u32::MAX).unwrap_or(usize::MAX),
-            }
-        })?;
+            })?;
         w.write_le_u32(idx_len);
         for &idx in &group.indices {
             w.write_le_u32(idx);

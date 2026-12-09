@@ -30,8 +30,8 @@ use crate::queue::FrameRenderPlan;
 use crate::rings::RingVertex;
 use crate::shaders::{
     ATMOSPHERE_WGSL, CMOD_WGSL, COMET_WGSL, GALAXY_WGSL, GLOBULAR_WGSL, GUIDE_LINE_WGSL,
-    OVERLAY_UI_WGSL, PLANET_WGSL, POST_SRGB_WGSL, POST_WARPMESH_WGSL, PSF_GLOW_WGSL,
-    PSF_STAR_WGSL, RING_WGSL, TEXT_WGSL, TIDAL_WGSL,
+    OVERLAY_UI_WGSL, PLANET_WGSL, POST_SRGB_WGSL, POST_WARPMESH_WGSL, PSF_GLOW_WGSL, PSF_STAR_WGSL,
+    RING_WGSL, TEXT_WGSL, TIDAL_WGSL,
 };
 
 /// Texture format used for the linear-light HDR scene framebuffer (`FR-032`).
@@ -232,9 +232,7 @@ impl GpuContext {
                 })
                 .await
                 .map_err(|fallback_err| {
-                    GpuError::NoAdapter(format!(
-                        "primary={primary_err}; fallback={fallback_err}"
-                    ))
+                    GpuError::NoAdapter(format!("primary={primary_err}; fallback={fallback_err}"))
                 })?,
             Err(primary_err) => return Err(GpuError::NoAdapter(primary_err.to_string())),
         };
@@ -1622,7 +1620,12 @@ impl SoftwareStarfieldRenderer {
     }
 }
 
-fn project_to_pixel(view_proj: Mat4, world_pos: Vec3, width: f32, height: f32) -> Option<(f32, f32)> {
+fn project_to_pixel(
+    view_proj: Mat4,
+    world_pos: Vec3,
+    width: f32,
+    height: f32,
+) -> Option<(f32, f32)> {
     let clip = view_proj * Vec4::new(world_pos.x, world_pos.y, world_pos.z, 1.0);
     if clip.w <= 0.0 {
         return None;
@@ -1712,8 +1715,7 @@ mod tests {
 
         // Verify all 6 Sprint 8 solar-system pipelines and 6 Sprint 9 DSO/overlay pipelines compile.
         let solar = SolarSystemPipelines::new(gpu.device());
-        let dso_overlay =
-            DeepSkyAndOverlayPipelines::new(gpu.device(), OFFSCREEN_OUTPUT_FORMAT);
+        let dso_overlay = DeepSkyAndOverlayPipelines::new(gpu.device(), OFFSCREEN_OUTPUT_FORMAT);
         let _ = format!("{solar:?} {dso_overlay:?}");
         Ok(())
     }

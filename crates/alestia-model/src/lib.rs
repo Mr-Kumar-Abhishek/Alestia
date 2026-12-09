@@ -21,7 +21,8 @@ pub mod m3ds;
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Direct workspace dependency crate versions.
-pub const DEPENDENCY_VERSIONS: &[&str] = &[alestia_math::CRATE_VERSION, alestia_util::CRATE_VERSION];
+pub const DEPENDENCY_VERSIONS: &[&str] =
+    &[alestia_math::CRATE_VERSION, alestia_util::CRATE_VERSION];
 
 pub use cmod::{
     BlendMode, CMOD_HEADER_ASCII, CMOD_HEADER_BINARY, CmodColor, CmodMaterial, CmodMesh, CmodModel,

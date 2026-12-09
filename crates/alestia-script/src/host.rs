@@ -604,7 +604,9 @@ impl ScriptHost {
         let Some(target) = self.object(target_id).cloned() else {
             return;
         };
-        let dist = distance_km.unwrap_or(target.radius_km * 5.0).max(target.radius_km * 1.1);
+        let dist = distance_km
+            .unwrap_or(target.radius_km * 5.0)
+            .max(target.radius_km * 1.1);
         let dest = target.position.offset_km(DVec3::new(0.0, 0.0, dist));
         let orient = self.simulation.observer().orientation();
         self.simulation
@@ -678,7 +680,9 @@ impl ScriptHost {
         match coord_sys {
             CoordinateSystem::Universal => self.simulation.observer_mut().set_free_flight(),
             CoordinateSystem::Ecliptic | CoordinateSystem::Equatorial => {
-                self.simulation.observer_mut().follow(target_name, target_pos);
+                self.simulation
+                    .observer_mut()
+                    .follow(target_name, target_pos);
             }
             CoordinateSystem::BodyFixed => {
                 self.simulation
@@ -703,11 +707,17 @@ impl ScriptHost {
 
     /// Set observer orientation directly from a normalized quaternion.
     pub fn set_observer_orientation(&mut self, q: DQuat) {
-        self.simulation.observer_mut().set_orientation(q.normalize());
+        self.simulation
+            .observer_mut()
+            .set_orientation(q.normalize());
     }
 
     /// Create or look up a category by name in [`UserCategoryManager`].
-    pub fn create_category(&mut self, name: &str, parent: Option<UserCategoryId>) -> Option<UserCategoryId> {
+    pub fn create_category(
+        &mut self,
+        name: &str,
+        parent: Option<UserCategoryId>,
+    ) -> Option<UserCategoryId> {
         let id = match parent {
             Some(p) => self.categories.create(name, p, ""),
             None => self.categories.find_or_add(name, ""),

@@ -238,7 +238,11 @@ pub fn format_hud_overlay(
     let rate_str = if telemetry.paused {
         catalog.tr("hud.paused").to_owned()
     } else {
-        format!("{}: {:.1}x", catalog.tr("hud.time_rate"), telemetry.time_scale)
+        format!(
+            "{}: {:.1}x",
+            catalog.tr("hud.time_rate"),
+            telemetry.time_scale
+        )
     };
     let clock_lines = vec![telemetry.utc_clock.clone(), rate_str];
 
@@ -320,7 +324,9 @@ mod tests {
                     }
                     let temp_line = &target_block[3];
                     match temp {
-                        TemperatureScale::Kelvin => assert!(temp_line.contains("288.1 K") || temp_line.contains("288.2 K")),
+                        TemperatureScale::Kelvin => {
+                            assert!(temp_line.contains("288.1 K") || temp_line.contains("288.2 K"))
+                        }
                         TemperatureScale::Celsius => assert!(temp_line.contains("15.0 °C")),
                         TemperatureScale::Fahrenheit => assert!(temp_line.contains("59.0 °F")),
                     }

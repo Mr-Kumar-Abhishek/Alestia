@@ -164,10 +164,12 @@ impl CelUrl {
                 "fov" => out.fov_deg = parse_f32(k, &v)?,
                 "ts" => out.time_scale = parse_f64(k, &v)?,
                 "rf" => {
-                    out.render_flags = v.parse::<u64>().map_err(|_| CelUrlError::InvalidParameter {
-                        key: k.to_owned(),
-                        value: v,
-                    })?;
+                    out.render_flags =
+                        v.parse::<u64>()
+                            .map_err(|_| CelUrlError::InvalidParameter {
+                                key: k.to_owned(),
+                                value: v,
+                            })?;
                 }
                 "lm" => out.faintest_mag = parse_f32(k, &v)?,
                 _ => {}
@@ -316,7 +318,10 @@ mod tests {
         assert_eq!(decoded.render_flags, original.render_flags);
         assert!((decoded.faintest_mag - original.faintest_mag).abs() < 1e-5);
 
-        assert_eq!(CelUrl::parse("http://example.org"), Err(CelUrlError::MissingScheme));
+        assert_eq!(
+            CelUrl::parse("http://example.org"),
+            Err(CelUrlError::MissingScheme)
+        );
         assert!(CelUrl::parse("cel://BadMode/Sol/2000-01-01T12:00:00Z").is_err());
         Ok(())
     }

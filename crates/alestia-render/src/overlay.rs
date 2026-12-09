@@ -289,13 +289,7 @@ impl OverlayQueue {
         clippy::cast_possible_truncation,
         reason = "overlay quad counts stay far below u32::MAX"
     )]
-    fn push_quad_into(
-        &mut self,
-        kind: OverlayPassKind,
-        rect: [f32; 4],
-        uv: [f32; 4],
-        color: Vec4,
-    ) {
+    fn push_quad_into(&mut self, kind: OverlayPassKind, rect: [f32; 4], uv: [f32; 4], color: Vec4) {
         let (verts, indices) = match kind {
             OverlayPassKind::SolidUi => (&mut self.solid_vertices, &mut self.solid_indices),
             OverlayPassKind::ImageOverlay => (&mut self.image_vertices, &mut self.image_indices),
@@ -385,8 +379,8 @@ mod tests {
 
         // Text layout integrates cleanly with alestia-font fallback rasterizer.
         let mut rast = FontRasterizer::new(FontFace::BuiltinFallback, 256, 256);
-        let layout = layout_text(&mut rast, "Sol", 14.0, LayoutDirection::Ltr)
-            .map_err(|e| e.to_string())?;
+        let layout =
+            layout_text(&mut rast, "Sol", 14.0, LayoutDirection::Ltr).map_err(|e| e.to_string())?;
         queue.push_text_layout(
             &layout,
             Vec2::new(8.0, 8.0),

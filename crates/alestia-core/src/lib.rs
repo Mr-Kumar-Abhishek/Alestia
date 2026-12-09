@@ -35,15 +35,15 @@ pub const DEPENDENCY_VERSIONS: &[&str] = &[
 ];
 
 pub use catalog::{CatalogSession, CatalogStats, UniverseCatalog, load_universe_catalog};
-pub use eclipse::{
-    AuToKmOrbit, EclipseEvent, EclipseKind, EclipseSearchParams, MeeusLunarOrbit, find_eclipses,
-};
 pub use config::{
     AtmosphereRenderConfig, CelestiaConfig, ConfigError, ConfigPaths, FontConfig,
     MeasurementSystem, MouseConfig, ObserverConfig, OutputRenderConfig, ProjectionMode,
     RenderDetails, ScriptSystemAccessPolicy, StarRenderConfig, StarTextureConfig, TemperatureScale,
     TextureRenderConfig, ToneMappingMode, ViewportEffect, read_celestia_config_file,
     read_celestia_config_str,
+};
+pub use eclipse::{
+    AuToKmOrbit, EclipseEvent, EclipseKind, EclipseSearchParams, MeeusLunarOrbit, find_eclipses,
 };
 pub use loaders::{
     AssetSource, Diagnostic, DiagnosticSeverity, FsAssetSource, LoaderError, MemoryAssetSource,

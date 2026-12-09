@@ -184,7 +184,10 @@ impl GlyphAtlas {
             }
         }
 
-        self.cursor_x = self.cursor_x.saturating_add(glyph_w).saturating_add(self.padding);
+        self.cursor_x = self
+            .cursor_x
+            .saturating_add(glyph_w)
+            .saturating_add(self.padding);
         self.shelf_height = self.shelf_height.max(glyph_h);
         Ok((dst_x, dst_y))
     }

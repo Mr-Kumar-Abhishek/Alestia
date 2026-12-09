@@ -247,12 +247,9 @@ impl ObserverFrame {
         up_hint: DVec3,
     ) -> Self {
         let to_ref = ref_pos.offset_from_km(target_pos);
-        let orientation =
-            two_vector_orientation(FrameAxis::NegZ, to_ref, FrameAxis::PosY, up_hint)
-                .or_else(|| {
-                    two_vector_orientation(FrameAxis::NegZ, to_ref, FrameAxis::PosY, DVec3::X)
-                })
-                .unwrap_or(DQuat::IDENTITY);
+        let orientation = two_vector_orientation(FrameAxis::NegZ, to_ref, FrameAxis::PosY, up_hint)
+            .or_else(|| two_vector_orientation(FrameAxis::NegZ, to_ref, FrameAxis::PosY, DVec3::X))
+            .unwrap_or(DQuat::IDENTITY);
         Self {
             coord_sys: CoordinateSystem::PhaseLock,
             target_name: target_name.into(),
@@ -353,8 +350,12 @@ mod tests {
         }
 
         // TwoVector rejects parallel or same-axis specs
-        assert!(two_vector_orientation(FrameAxis::PosX, DVec3::X, FrameAxis::NegX, DVec3::Y).is_none());
-        assert!(two_vector_orientation(FrameAxis::PosX, DVec3::X, FrameAxis::PosY, DVec3::X).is_none());
+        assert!(
+            two_vector_orientation(FrameAxis::PosX, DVec3::X, FrameAxis::NegX, DVec3::Y).is_none()
+        );
+        assert!(
+            two_vector_orientation(FrameAxis::PosX, DVec3::X, FrameAxis::PosY, DVec3::X).is_none()
+        );
         let tv = two_vector_orientation(FrameAxis::PosX, DVec3::Y, FrameAxis::PosY, DVec3::Z)
             .ok_or("valid two_vector")?;
         assert!(((tv * DVec3::X) - DVec3::Y).length() < 1e-12);
@@ -368,7 +369,10 @@ mod tests {
             CoordinateSystem::PhaseLock,
             CoordinateSystem::Chase,
         ] {
-            assert_eq!(CoordinateSystem::parse_cel_mode(mode.cel_mode_name()), Some(mode));
+            assert_eq!(
+                CoordinateSystem::parse_cel_mode(mode.cel_mode_name()),
+                Some(mode)
+            );
         }
         Ok(())
     }

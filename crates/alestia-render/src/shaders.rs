@@ -100,7 +100,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_embedded_wgsl_shaders_parse_and_validate_portably() -> Result<(), ShaderValidationError> {
+    fn all_embedded_wgsl_shaders_parse_and_validate_portably() -> Result<(), ShaderValidationError>
+    {
         for &(name, source) in ALL_SHADERS {
             let module = naga::front::wgsl::parse_str(source)
                 .map_err(|err| ShaderValidationError::Parse(format!("{name}: {err}")))?;

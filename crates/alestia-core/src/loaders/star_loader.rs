@@ -117,10 +117,7 @@ pub fn load_stars_dat(
 ///
 /// # Errors
 /// Returns [`LoaderError::InvalidFormat`] if a non-comment line has an invalid catalog number.
-pub fn load_star_names(
-    input: &str,
-    name_db: &mut StarNameDatabase,
-) -> Result<usize, LoaderError> {
+pub fn load_star_names(input: &str, name_db: &mut StarNameDatabase) -> Result<usize, LoaderError> {
     let mut added = 0_usize;
     for (idx, raw_line) in input.lines().enumerate() {
         let line = raw_line.trim_end_matches('\r');
@@ -291,8 +288,8 @@ pub fn load_stc(
             header.catalog_number = found_id;
         }
 
-        let exists = header.catalog_number != INVALID_INDEX
-            && star_db.get(header.catalog_number).is_some();
+        let exists =
+            header.catalog_number != INVALID_INDEX && star_db.get(header.catalog_number).is_some();
 
         if !exists {
             if header.disposition == DataDisposition::Modify {
@@ -308,13 +305,7 @@ pub fn load_stc(
             }
         }
 
-        if apply_stc_entry(
-            &header,
-            &star_data,
-            star_db,
-            state,
-            diagnostics,
-        ) {
+        if apply_stc_entry(&header, &star_data, star_db, state, diagnostics) {
             apply_categories_from_hash(
                 &star_data,
                 &CategoryObject::Star(header.catalog_number),
@@ -822,7 +813,8 @@ mod tests {
         assert_eq!(loaded, 3);
         assert!(diags.is_empty());
 
-        let names_txt = "# Star names\n32349:Sirius:ALF CMa:9 CMa\n71683:Rigil Kentaurus:ALF Cen A\n";
+        let names_txt =
+            "# Star names\n32349:Sirius:ALF CMa:9 CMa\n71683:Rigil Kentaurus:ALF Cen A\n";
         let name_count = load_star_names(names_txt, db.names_mut()).map_err(|e| e.to_string())?;
         assert_eq!(name_count, 5);
 
@@ -834,7 +826,9 @@ mod tests {
             .map_err(|e| e.to_string())?;
 
         for query in ["HIP 32349", "Sirius", "Alpha CMa", "HD 48915", "SAO 151881"] {
-            let star = db.find_by_name(query).ok_or_else(|| format!("missing {query}"))?;
+            let star = db
+                .find_by_name(query)
+                .ok_or_else(|| format!("missing {query}"))?;
             assert_eq!(star.catalog_number(), 32349, "query={query}");
             assert_eq!(star.spectral_class().spectral_class(), SpectralClass::A);
             assert_eq!(star.spectral_class().subclass(), 1);
@@ -855,9 +849,15 @@ mod tests {
         "#;
         let mut cats = UserCategoryManager::new();
         let mut state = StcLoaderState::new();
-        let stc_applied =
-            load_stc(nearstars, &mut db, &mut cats, &mut state, &mut diags, "nearstars")
-                .map_err(|e| e.to_string())?;
+        let stc_applied = load_stc(
+            nearstars,
+            &mut db,
+            &mut cats,
+            &mut state,
+            &mut diags,
+            "nearstars",
+        )
+        .map_err(|e| e.to_string())?;
         assert_eq!(stc_applied, 2);
         let nearby_id = cats.find("Nearby stars");
         let centaur_id = cats.find("Centaur group");
@@ -906,7 +906,9 @@ mod tests {
             .map_err(|e| e.to_string())?;
         assert_eq!(count, 2);
 
-        let bary = db.find_by_name("Alpha Cen AB").ok_or("missing barycenter")?;
+        let bary = db
+            .find_by_name("Alpha Cen AB")
+            .ok_or("missing barycenter")?;
         assert!(bary.is_barycenter());
         assert_eq!(bary.details().orbiting_stars, vec![71683]);
 

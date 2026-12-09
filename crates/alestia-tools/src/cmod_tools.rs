@@ -478,7 +478,9 @@ fn fix_single_mesh(
         .vertex_desc
         .find(VertexAttributeSemantic::Position)
         .ok_or_else(|| {
-            ToolError::InvalidArgument(String::from("CMOD mesh missing required position attribute"))
+            ToolError::InvalidArgument(String::from(
+                "CMOD mesh missing required position attribute",
+            ))
         })?;
     if pos_attr.format != VertexAttributeFormat::Float3 {
         return Err(ToolError::InvalidArgument(String::from(
@@ -496,9 +498,10 @@ fn fix_single_mesh(
     let mut vertices = Vec::with_capacity(vcount);
     for v in 0..vcount {
         let base = v * stride;
-        let raw_pos = read_vec3(&mesh.vertex_data, base + pos_attr.offset_words).ok_or_else(
-            || ToolError::InvalidArgument(String::from("truncated CMOD vertex buffer")),
-        )?;
+        let raw_pos =
+            read_vec3(&mesh.vertex_data, base + pos_attr.offset_words).ok_or_else(|| {
+                ToolError::InvalidArgument(String::from("truncated CMOD vertex buffer"))
+            })?;
         let position = (raw_pos - center) * inv_scale;
         let normal = norm_attr
             .filter(|a| a.format == VertexAttributeFormat::Float3)
@@ -511,7 +514,11 @@ fn fix_single_mesh(
             .and_then(|a| read_vec3(&mesh.vertex_data, base + a.offset_words));
         let (color0, color0_format) = match color_attr {
             Some(a) => (
-                read_raw_words(&mesh.vertex_data, base + a.offset_words, a.format.size_words()),
+                read_raw_words(
+                    &mesh.vertex_data,
+                    base + a.offset_words,
+                    a.format.size_words(),
+                ),
                 Some(a.format),
             ),
             None => (None, None),
@@ -720,7 +727,8 @@ fn recompute_tangents(vertices: &mut [UnpackedVertex], groups: &[PrimitiveGroup]
             else {
                 continue;
             };
-            let (Some(uva), Some(uvb), Some(uvc)) = (va.texcoord0, vb.texcoord0, vc.texcoord0) else {
+            let (Some(uva), Some(uvb), Some(uvc)) = (va.texcoord0, vb.texcoord0, vc.texcoord0)
+            else {
                 continue;
             };
             let e1 = vb.position - va.position;

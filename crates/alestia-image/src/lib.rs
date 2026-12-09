@@ -31,7 +31,9 @@ pub use dds::{
     decompress_dxt3_block, decompress_dxt5_block,
 };
 pub use decode::{ImageFormat, decode_image, decode_jpeg, decode_png, detect_format};
-pub use pixel::{ColorSpace, Image, ImageError, PixelFormat, max_mip_levels, total_mip_chain_bytes};
+pub use pixel::{
+    ColorSpace, Image, ImageError, PixelFormat, max_mip_levels, total_mip_chain_bytes,
+};
 pub use virtual_tex::{
     MAX_BASE_SPLIT, MAX_RESOLUTION_LEVELS, MIN_TILE_SIZE, TileCoord, TileState,
     VirtualTextureCache, VirtualTextureSpec, parse_virtual_texture_ctx,

@@ -201,12 +201,10 @@ pub fn decompress_dxt_surface(
             )));
         }
     };
-    let w = usize::try_from(width).map_err(|_| {
-        ImageError::ResourceLimitExceeded(String::from("width exceeds usize"))
-    })?;
-    let h = usize::try_from(height).map_err(|_| {
-        ImageError::ResourceLimitExceeded(String::from("height exceeds usize"))
-    })?;
+    let w = usize::try_from(width)
+        .map_err(|_| ImageError::ResourceLimitExceeded(String::from("width exceeds usize")))?;
+    let h = usize::try_from(height)
+        .map_err(|_| ImageError::ResourceLimitExceeded(String::from("height exceeds usize")))?;
     let blocks_x = w.div_ceil(4).max(1);
     let blocks_y = h.div_ceil(4).max(1);
     let needed = blocks_x
@@ -254,7 +252,11 @@ fn rgb565_to_rgb8(c: u16) -> [u8; 3] {
     let r5 = ((c >> 11) & 0x1f) as u8;
     let g6 = ((c >> 5) & 0x3f) as u8;
     let b5 = (c & 0x1f) as u8;
-    [(r5 << 3) | (r5 >> 2), (g6 << 2) | (g6 >> 4), (b5 << 3) | (b5 >> 2)]
+    [
+        (r5 << 3) | (r5 >> 2),
+        (g6 << 2) | (g6 >> 4),
+        (b5 << 3) | (b5 >> 2),
+    ]
 }
 
 fn decode_dxt_color_palette(c0_raw: u16, c1_raw: u16, opaque_mode: bool) -> [[u8; 4]; 4] {
@@ -368,13 +370,7 @@ mod tests {
 
     use super::*;
 
-    fn build_dds(
-        width: u32,
-        height: u32,
-        mip_levels: u32,
-        fourcc: u32,
-        payload: &[u8],
-    ) -> Vec<u8> {
+    fn build_dds(width: u32, height: u32, mip_levels: u32, fourcc: u32, payload: &[u8]) -> Vec<u8> {
         let mut w = BinaryWriter::new();
         w.write_bytes(DDS_MAGIC);
         let mut header = [0_u32; 31];
@@ -418,7 +414,10 @@ mod tests {
         assert_eq!(img.height(), 1);
         assert_eq!(img.format(), PixelFormat::Rgba8);
         assert_eq!(img.color_space(), ColorSpace::Srgb);
-        assert_eq!(img.to_rgba8().map_err(|e| e.to_string())?, vec![10, 20, 30, 255]);
+        assert_eq!(
+            img.to_rgba8().map_err(|e| e.to_string())?,
+            vec![10, 20, 30, 255]
+        );
 
         // Rejects excessive mip levels (1x1 with 32 mips)
         let bad_mips = build_dds(1, 1, 32, 0, &[0, 0, 0, 0]);

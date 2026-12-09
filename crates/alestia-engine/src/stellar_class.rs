@@ -815,8 +815,7 @@ pub fn bolometric_correction_from_temperature(temperature_k: f64) -> Option<f32>
                             + log_t
                                 * (14_741.292_356_264_6
                                     + log_t
-                                        * (-1_705.872_784_068_72
-                                            + log_t * 78.873_172_180_499_0))))
+                                        * (-1_705.872_784_068_72 + log_t * 78.873_172_180_499_0))))
     } else if log_t > 3.7 {
         -37_051.020_380_901_5
             + log_t
@@ -859,11 +858,7 @@ mod tests {
     #[test]
     fn pack_and_unpack_v1_v2_parity() -> Result<(), String> {
         let cases = [
-            (
-                SpectralClass::Wo,
-                SpectralClass::Unknown,
-                SpectralClass::Wo,
-            ),
+            (SpectralClass::Wo, SpectralClass::Unknown, SpectralClass::Wo),
             (SpectralClass::Y, SpectralClass::Unknown, SpectralClass::Y),
             (
                 SpectralClass::Unknown,

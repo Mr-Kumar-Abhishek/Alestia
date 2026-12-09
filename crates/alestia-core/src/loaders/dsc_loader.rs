@@ -13,7 +13,9 @@ use alestia_engine::{
     DsoType, GalaxyType, StarDatabase, UserCategoryManager,
 };
 use alestia_math::{DVec3, Quat, Vec3, deg_to_rad_f32};
-use alestia_util::{AssociativeArray, Parser, TokenType, Tokenizer, Value, replace_greek_letter_abbr};
+use alestia_util::{
+    AssociativeArray, Parser, TokenType, Tokenizer, Value, replace_greek_letter_abbr,
+};
 
 use crate::loaders::{Diagnostic, LoaderError, apply_categories_from_hash, split_colon_names};
 
@@ -352,8 +354,8 @@ mod tests {
         let mut db = DsoDatabase::new();
         let mut cats = UserCategoryManager::new();
         let mut diags = Vec::new();
-        let loaded = load_dsc(dsc, &mut db, &mut cats, &mut diags, "dsc")
-            .map_err(|e| e.to_string())?;
+        let loaded =
+            load_dsc(dsc, &mut db, &mut cats, &mut diags, "dsc").map_err(|e| e.to_string())?;
         assert_eq!(loaded, 4);
         assert!(diags.is_empty());
 
@@ -386,7 +388,12 @@ mod tests {
     fn loads_asterisms_and_boundaries() -> Result<(), String> {
         let mut star_db = StarDatabase::new();
         let details = StarDetails::for_spectral_class(StellarClass::parse("B8Ia"));
-        star_db.insert(Star::new(24436, Vec3::new(10.0, 20.0, 30.0), -6.7, details.clone()));
+        star_db.insert(Star::new(
+            24436,
+            Vec3::new(10.0, 20.0, 30.0),
+            -6.7,
+            details.clone(),
+        ));
         star_db.insert(Star::new(27989, Vec3::new(15.0, 25.0, 35.0), -5.8, details));
         star_db.names_mut().add(24436, "Rigel");
         star_db.names_mut().add(27989, "ALF Ori");

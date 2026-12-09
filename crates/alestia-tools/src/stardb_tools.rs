@@ -147,7 +147,10 @@ pub fn dump_stars_dat(bytes: &[u8]) -> Result<String, ToolError> {
     let _ = load_stars_dat(bytes, &mut star_db, &mut diagnostics)?;
 
     let mut out = String::new();
-    let _ = writeln!(out, "# catalog_number x_ly y_ly z_ly abs_mag spectral_class");
+    let _ = writeln!(
+        out,
+        "# catalog_number x_ly y_ly z_ly abs_mag spectral_class"
+    );
     for star in star_db.iter() {
         let pos = star.position();
         let _ = writeln!(

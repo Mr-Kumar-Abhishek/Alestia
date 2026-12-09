@@ -220,12 +220,7 @@ impl VirtualTextureStreamer {
 
     /// Enumerate all tiles at `lod` intersecting normalized UV bounds `min_uv..=max_uv`.
     #[must_use]
-    pub fn select_visible_tiles(
-        &self,
-        lod: u8,
-        min_uv: Vec2,
-        max_uv: Vec2,
-    ) -> Vec<TileCoord> {
+    pub fn select_visible_tiles(&self, lod: u8, min_uv: Vec2, max_uv: Vec2) -> Vec<TileCoord> {
         let Some(c_min) = self
             .spec
             .coord_from_uv(lod, f64::from(min_uv.x), f64::from(min_uv.y))

@@ -123,12 +123,7 @@ impl UserCategoryManager {
     ///
     /// Returns [`UserCategoryId::INVALID`] if `name` is empty, already exists, or `parent` is
     /// valid-looking yet not currently active.
-    pub fn create(
-        &mut self,
-        name: &str,
-        parent: UserCategoryId,
-        domain: &str,
-    ) -> UserCategoryId {
+    pub fn create(&mut self, name: &str, parent: UserCategoryId, domain: &str) -> UserCategoryId {
         if name.is_empty() || self.name_index.contains_key(name) {
             return UserCategoryId::INVALID;
         }

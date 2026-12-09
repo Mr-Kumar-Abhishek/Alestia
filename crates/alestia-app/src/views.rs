@@ -362,11 +362,9 @@ impl AppNavigationController {
         if self.entry_active {
             match key {
                 KeyCode::Enter => {
-                    let chosen = self
-                        .completions
-                        .first()
-                        .cloned()
-                        .or_else(|| (!self.entry_buffer.is_empty()).then(|| self.entry_buffer.clone()));
+                    let chosen = self.completions.first().cloned().or_else(|| {
+                        (!self.entry_buffer.is_empty()).then(|| self.entry_buffer.clone())
+                    });
                     if let Some(name) = chosen {
                         self.views.active_pane_mut().selected_object = Some(name.clone());
                         self.last_action = format!("select:{name}");
@@ -462,7 +460,11 @@ impl AppNavigationController {
             }
             (KeyCode::KeyL, false) => {
                 let rate = simulation.time_scale();
-                let next = if rate.abs() < 1.0e-9 { 1.0 } else { rate * 10.0 };
+                let next = if rate.abs() < 1.0e-9 {
+                    1.0
+                } else {
+                    rate * 10.0
+                };
                 simulation.set_time_scale(next);
                 self.last_action = String::from("faster_time");
             }
@@ -655,6 +657,9 @@ mod tests {
             6378.0,
         );
         assert!(!ctrl.entry_active);
-        assert_eq!(ctrl.views.active_pane().selected_object.as_deref(), Some("M 2"));
+        assert_eq!(
+            ctrl.views.active_pane().selected_object.as_deref(),
+            Some("M 2")
+        );
     }
 }

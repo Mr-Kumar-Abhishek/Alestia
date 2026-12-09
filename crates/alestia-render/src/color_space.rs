@@ -163,22 +163,18 @@ pub fn tone_map_linear(rgb: Vec3, mode: ToneMappingMode, exposure: f32) -> Vec3 
     let x = Vec3::new(sanitize(rgb.x), sanitize(rgb.y), sanitize(rgb.z));
     match mode {
         ToneMappingMode::Off => x,
-        ToneMappingMode::Manual => Vec3::new(
-            1.0 - (-x.x).exp(),
-            1.0 - (-x.y).exp(),
-            1.0 - (-x.z).exp(),
-        ),
+        ToneMappingMode::Manual => {
+            Vec3::new(1.0 - (-x.x).exp(), 1.0 - (-x.y).exp(), 1.0 - (-x.z).exp())
+        }
         ToneMappingMode::Aces => {
             let aces = |v: f32| -> f32 {
                 ((v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14)).clamp(0.0, 1.0)
             };
             Vec3::new(aces(x.x), aces(x.y), aces(x.z))
         }
-        ToneMappingMode::Reinhard => Vec3::new(
-            x.x / (1.0 + x.x),
-            x.y / (1.0 + x.y),
-            x.z / (1.0 + x.z),
-        ),
+        ToneMappingMode::Reinhard => {
+            Vec3::new(x.x / (1.0 + x.x), x.y / (1.0 + x.y), x.z / (1.0 + x.z))
+        }
     }
 }
 
@@ -211,7 +207,11 @@ pub fn convert_overlay_color(
 )]
 pub fn post_process_pixel(hdr_rgba: Vec4, config: &HdrOutputConfig) -> [u8; 4] {
     let sanitized = config.sanitized();
-    let mapped = tone_map_linear(hdr_rgba.truncate(), sanitized.tone_mapping, sanitized.exposure);
+    let mapped = tone_map_linear(
+        hdr_rgba.truncate(),
+        sanitized.tone_mapping,
+        sanitized.exposure,
+    );
     let encoded = if sanitized.srgb_rendering {
         linear_to_srgb(mapped)
     } else {

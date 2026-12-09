@@ -106,7 +106,12 @@ fn fuzz_stress_3ds_and_cmod_parsers_never_panic_or_oom() -> Result<(), ToolError
 
     // Explicit adversarial OOM headers must return typed errors, never panic/OOM.
     assert!(load_cmod(b"#celmodel__ascii\nmesh\nvertexdesc\nposition f3\nend_vertexdesc\nvertices 999999999\nend_mesh\n").is_err());
-    assert!(load_3ds(&[0x4d, 0x4d, 0xff, 0xff, 0xff, 0x7f, 0x3d, 0x3d, 0xff, 0xff, 0xff, 0x7f]).is_err());
+    assert!(
+        load_3ds(&[
+            0x4d, 0x4d, 0xff, 0xff, 0xff, 0x7f, 0x3d, 0x3d, 0xff, 0xff, 0xff, 0x7f
+        ])
+        .is_err()
+    );
 
     let mut rng = SplitMix64::new(0x3D5C_0D01_2026_0001);
     for i in 0..400 {
@@ -147,8 +152,10 @@ fn fuzz_stress_catalog_and_binary_star_loaders_never_panic_or_oom() {
 
     let seed_cfg = br#"Configuration { SRGBRendering true ToneMappingMode "ACES" StarDatabase "data/stars.dat" }"#;
     let seed_stc = br#"32349 "Sirius" { RA 101.287 Dec -16.716 Distance 8.601 SpectralType "A1V" AppMag -1.46 }"#;
-    let seed_ssc = br#""Earth" "Sol" { Radius 6378.137 EllipticalOrbit { Period 1.0 SemiMajorAxis 1.0 } }"#;
-    let seed_dsc = br#"Galaxy "M31" { RA 0.712 Dec 41.269 Distance 2.5e6 Type "Sb" Radius 110000 }"#;
+    let seed_ssc =
+        br#""Earth" "Sol" { Radius 6378.137 EllipticalOrbit { Period 1.0 SemiMajorAxis 1.0 } }"#;
+    let seed_dsc =
+        br#"Galaxy "M31" { RA 0.712 Dec 41.269 Distance 2.5e6 Type "Sb" Radius 110000 }"#;
 
     let mut rng = SplitMix64::new(0xCA7A_1065_2026_0002);
     for i in 0..300 {
@@ -168,7 +175,14 @@ fn fuzz_stress_catalog_and_binary_star_loaders_never_panic_or_oom() {
         let mut cats = UserCategoryManager::new();
         let mut state = StcLoaderState::new();
         let mut stc_diags = Vec::new();
-        let _ = load_stc(&stc_mut, &mut stc_db, &mut cats, &mut state, &mut stc_diags, "");
+        let _ = load_stc(
+            &stc_mut,
+            &mut stc_db,
+            &mut cats,
+            &mut state,
+            &mut stc_diags,
+            "",
+        );
 
         let ssc_mut = String::from_utf8_lossy(&rng.mutate(seed_ssc)).into_owned();
         let mut ssys = SolarSystemCatalog::new();
@@ -218,7 +232,10 @@ fn fuzz_stress_cel_and_celx_sandbox_enforce_safety_bounds() {
                 break;
             }
         }
-        assert!(terminated, "infinite Lua loop must be terminated by sandbox fuel");
+        assert!(
+            terminated,
+            "infinite Lua loop must be terminated by sandbox fuel"
+        );
     }
 }
 
@@ -230,16 +247,25 @@ fn workspace_security_and_policy_audit_passes_cleanly() -> Result<(), ToolError>
     assert_eq!(report.tier2_entrypoints_checked, 6);
     assert!(report.files_scanned >= 50);
     assert!(report.lockfile_packages >= 50);
-    assert_eq!(report.unsafe_violations, 0, "findings: {:?}", report.findings);
-    assert_eq!(report.panic_or_unwrap_hits, 0, "findings: {:?}", report.findings);
-    assert_eq!(report.allow_attribute_hits, 0, "findings: {:?}", report.findings);
+    assert_eq!(
+        report.unsafe_violations, 0,
+        "findings: {:?}",
+        report.findings
+    );
+    assert_eq!(
+        report.panic_or_unwrap_hits, 0,
+        "findings: {:?}",
+        report.findings
+    );
+    assert_eq!(
+        report.allow_attribute_hits, 0,
+        "findings: {:?}",
+        report.findings
+    );
     assert!(report.license_policy_ok);
     assert!(report.is_clean(), "audit findings: {:?}", report.findings);
 
-    let cli_out = run_cli(&[
-        String::from("audit"),
-        root.to_string_lossy().into_owned(),
-    ])?;
+    let cli_out = run_cli(&[String::from("audit"), root.to_string_lossy().into_owned()])?;
     assert!(cli_out.contains("Overall status:                     PASS"));
 
     let cli_json = run_cli(&[

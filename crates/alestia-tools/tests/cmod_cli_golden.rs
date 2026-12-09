@@ -27,10 +27,7 @@ fn read_fixture(name: &str) -> Result<Vec<u8>, ToolError> {
 }
 
 fn temp_file_path(tag: &str) -> PathBuf {
-    std::env::temp_dir().join(format!(
-        "alestia_tools_{tag}_{}.cmod",
-        std::process::id()
-    ))
+    std::env::temp_dir().join(format!("alestia_tools_{tag}_{}.cmod", std::process::id()))
 }
 
 #[test]
@@ -107,7 +104,10 @@ fn cmodfix_roundtrips_upstream_testmodel_and_normalizes_bounds() -> Result<(), T
         parsed_from_fixed.materials.len(),
         parsed_reference.materials.len()
     );
-    assert_eq!(parsed_from_fixed.meshes.len(), parsed_reference.meshes.len());
+    assert_eq!(
+        parsed_from_fixed.meshes.len(),
+        parsed_reference.meshes.len()
+    );
 
     // Normalize + crease normals + tangents + weld.
     let processed_bytes = fix_cmod_bytes(
@@ -197,7 +197,10 @@ fn cmodsphere_generates_oblate_ellipsoid_with_tangents_and_texture() -> Result<(
     let mesh = &model.meshes[0];
     assert_eq!(mesh.vertex_count, (opts.stacks + 1) * (opts.slices + 1));
     assert_eq!(mesh.groups[0].prim, PrimitiveGroupType::TriList);
-    assert_eq!(mesh.groups[0].indices.len(), (opts.stacks * opts.slices * 6) as usize);
+    assert_eq!(
+        mesh.groups[0].indices.len(),
+        (opts.stacks * opts.slices * 6) as usize
+    );
     assert!(
         mesh.vertex_desc
             .find(VertexAttributeSemantic::Tangent)

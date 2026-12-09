@@ -40,7 +40,8 @@ fn generates_cyclonedx_1_5_sbom_from_workspace_lockfile() -> Result<(), ToolErro
 #[test]
 fn cli_sbom_writes_file_and_prints_json() -> Result<(), ToolError> {
     let lock = workspace_lockfile();
-    let out_file = std::env::temp_dir().join(format!("alestia_sbom_{}.cdx.json", std::process::id()));
+    let out_file =
+        std::env::temp_dir().join(format!("alestia_sbom_{}.cdx.json", std::process::id()));
 
     let msg = run_cli(&[
         String::from("sbom"),

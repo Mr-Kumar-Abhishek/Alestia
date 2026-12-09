@@ -5,9 +5,9 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::hash::Hash;
-use std::sync::{Arc, Mutex};
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::Condvar;
+use std::sync::{Arc, Mutex};
 #[cfg(not(target_arch = "wasm32"))]
 use std::thread::{self, JoinHandle};
 
@@ -338,11 +338,7 @@ impl<T: ResourceTraits> ResourceCacheHandle for CacheInner<T> {
         let mut uploaded_bytes = 0_usize;
         let frame = self.system.frame_count();
         loop {
-            let item = self
-                .ready_queue
-                .lock()
-                .ok()
-                .and_then(|mut q| q.pop_front());
+            let item = self.ready_queue.lock().ok().and_then(|mut q| q.pop_front());
             let Some(item) = item else {
                 break;
             };
@@ -367,7 +363,12 @@ impl<T: ResourceTraits> ResourceCacheHandle for CacheInner<T> {
                 }
                 None => {
                     if let Ok(mut entries) = self.entries.lock() {
-                        entries.insert(item.handle, EntryState::Failed { failed_frame: frame });
+                        entries.insert(
+                            item.handle,
+                            EntryState::Failed {
+                                failed_frame: frame,
+                            },
+                        );
                     }
                 }
             }
@@ -388,9 +389,9 @@ impl<T: ResourceTraits> ResourceCacheHandle for CacheInner<T> {
                 }
                 match state {
                     EntryState::Loading => true,
-                    EntryState::Ready { last_used_frame, .. } => {
-                        now.saturating_sub(*last_used_frame) <= grace_frames
-                    }
+                    EntryState::Ready {
+                        last_used_frame, ..
+                    } => now.saturating_sub(*last_used_frame) <= grace_frames,
                     EntryState::Failed { failed_frame } => {
                         now.saturating_sub(*failed_frame) <= grace_frames
                     }
@@ -454,7 +455,12 @@ impl<T: ResourceTraits> AsyncResourceCache<T> {
                             }
                         });
                     } else {
-                        entries.insert(handle, EntryState::Failed { failed_frame: frame });
+                        entries.insert(
+                            handle,
+                            EntryState::Failed {
+                                failed_frame: frame,
+                            },
+                        );
                     }
                 }
             }

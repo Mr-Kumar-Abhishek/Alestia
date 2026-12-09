@@ -241,7 +241,11 @@ mod tests {
 
         // Missing star catalog -> fails, then fallback succeeds
         let mut session = CatalogSession::new();
-        assert!(session.init_from_config(Path::new("invalid.cfg"), &assets).is_err());
+        assert!(
+            session
+                .init_from_config(Path::new("invalid.cfg"), &assets)
+                .is_err()
+        );
         assert!(session.catalog().is_none());
         let ok = session
             .init_from_config(Path::new("fallback.cfg"), &assets)
@@ -251,7 +255,11 @@ mod tests {
         // Truncated star catalog -> fails, then fallback succeeds
         assets.insert("data/stars.dat", b"CELSTARS".to_vec());
         let mut session2 = CatalogSession::new();
-        assert!(session2.init_from_config(Path::new("invalid.cfg"), &assets).is_err());
+        assert!(
+            session2
+                .init_from_config(Path::new("invalid.cfg"), &assets)
+                .is_err()
+        );
         assert!(session2.catalog().is_none());
         session2
             .init_from_config(Path::new("fallback.cfg"), &assets)
@@ -260,8 +268,16 @@ mod tests {
 
         // Repeated failures leave session uninitialized
         let mut session3 = CatalogSession::new();
-        assert!(session3.init_from_config(Path::new("invalid.cfg"), &assets).is_err());
-        assert!(session3.init_from_config(Path::new("invalid.cfg"), &assets).is_err());
+        assert!(
+            session3
+                .init_from_config(Path::new("invalid.cfg"), &assets)
+                .is_err()
+        );
+        assert!(
+            session3
+                .init_from_config(Path::new("invalid.cfg"), &assets)
+                .is_err()
+        );
         assert!(session3.catalog().is_none());
         Ok(())
     }
@@ -272,7 +288,10 @@ mod tests {
         w.write_bytes(STARSDAT_MAGIC);
         w.write_le_u16(STARSDAT_VERSION_V1);
         w.write_le_u32(2);
-        for (cat, pos) in [(32349_u32, [-1.6_f32, 8.1, -2.5]), (24436_u32, [10.0, 20.0, 30.0])] {
+        for (cat, pos) in [
+            (32349_u32, [-1.6_f32, 8.1, -2.5]),
+            (24436_u32, [10.0, 20.0, 30.0]),
+        ] {
             w.write_le_u32(cat);
             w.write_le_f32(pos[0]);
             w.write_le_f32(pos[1]);
@@ -310,14 +329,8 @@ mod tests {
             "data/galaxies.dsc",
             r#"Galaxy "M 31" { RA 0.71 Dec 41.27 Distance 2.5e6 Radius 110000 Type "Sb" }"#,
         );
-        assets.insert(
-            "data/asterisms.dat",
-            r#""Winter" [ [ "Sirius" "Rigel" ] ]"#,
-        );
-        assets.insert(
-            "data/boundaries.dat",
-            "0.0 +20.0 AND O\n1.0 +20.0 AND O\n",
-        );
+        assets.insert("data/asterisms.dat", r#""Winter" [ [ "Sirius" "Rigel" ] ]"#);
+        assets.insert("data/boundaries.dat", "0.0 +20.0 AND O\n1.0 +20.0 AND O\n");
 
         let mut session = CatalogSession::new();
         let catalog = session

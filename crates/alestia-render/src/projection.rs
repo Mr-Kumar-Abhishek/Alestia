@@ -176,9 +176,9 @@ impl WarpMesh {
             )));
         }
 
-        let dim_line = lines
-            .next()
-            .ok_or_else(|| WarpMeshError::InvalidHeader(String::from("missing nx ny dimensions")))?;
+        let dim_line = lines.next().ok_or_else(|| {
+            WarpMeshError::InvalidHeader(String::from("missing nx ny dimensions"))
+        })?;
         let mut dim_parts = dim_line.split_whitespace();
         let cols: usize = dim_parts
             .next()
@@ -332,7 +332,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn fisheye_projection_roundtrips_directions_and_rejects_outside_horizon() -> Result<(), String> {
+    fn fisheye_projection_roundtrips_directions_and_rejects_outside_horizon() -> Result<(), String>
+    {
         let fov = PI; // 180 deg planetarium dome
         for dir in [
             -Vec3::Z,

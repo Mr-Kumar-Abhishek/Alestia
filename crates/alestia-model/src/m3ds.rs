@@ -204,9 +204,8 @@ pub fn load_3ds(bytes: &[u8]) -> Result<M3dScene, ModelError> {
 
 fn read_chunk_size(r: &mut BinaryReader<'_>) -> Result<usize, ModelError> {
     let raw = r.read_le_i32()?;
-    let size = usize::try_from(raw).map_err(|_| {
-        ModelError::InvalidFormat(format!("negative 3DS chunk size {raw}"))
-    })?;
+    let size = usize::try_from(raw)
+        .map_err(|_| ModelError::InvalidFormat(format!("negative 3DS chunk size {raw}")))?;
     if size < CHUNK_HEADER_SIZE {
         return Err(ModelError::InvalidFormat(format!(
             "3DS chunk size {size} smaller than 6-byte header"
@@ -466,15 +465,13 @@ fn parse_material_entry(data: &[u8], depth: usize) -> Result<M3dMaterial, ModelE
             mat.opacity = 1.0 - pct / 100.0;
             Ok(())
         }
-        CHUNK_MATERIAL_TEXMAP => {
-            walk_chunks(body, next_depth, |sub_id, sub_body, _d| {
-                if sub_id == CHUNK_MATERIAL_MAPNAME {
-                    let mut r = BinaryReader::new(sub_body);
-                    mat.texmap = Some(read_cstr(&mut r)?);
-                }
-                Ok(())
-            })
-        }
+        CHUNK_MATERIAL_TEXMAP => walk_chunks(body, next_depth, |sub_id, sub_body, _d| {
+            if sub_id == CHUNK_MATERIAL_MAPNAME {
+                let mut r = BinaryReader::new(sub_body);
+                mat.texmap = Some(read_cstr(&mut r)?);
+            }
+            Ok(())
+        }),
         _ => Ok(()),
     })?;
     Ok(mat)
@@ -557,7 +554,10 @@ mod tests {
 
     fn make_faces(faces: &[[u16; 3]], subchunks: &[u8]) -> Vec<u8> {
         let mut w = BinaryWriter::new();
-        #[expect(clippy::cast_possible_truncation, reason = "test face count fits in u16")]
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "test face count fits in u16"
+        )]
         w.write_le_u16(faces.len() as u16);
         for face in faces {
             w.write_le_u16(face[0]);
@@ -652,7 +652,12 @@ mod tests {
         // Rejects accumulated counts exceeding u16::MAX
         let max_pts = make_points(u16::MAX);
         let face_last = make_faces(&[[0, 1, u16::MAX - 1]], &make_material_group(0));
-        assert!(load_3ds(&wrap_mesh(&[max_pts.as_slice(), face_last.as_slice()].concat())).is_ok());
+        assert!(
+            load_3ds(&wrap_mesh(
+                &[max_pts.as_slice(), face_last.as_slice()].concat()
+            ))
+            .is_ok()
+        );
         let over_pts = [max_pts, make_points(1), face_last].concat();
         assert!(load_3ds(&wrap_mesh(&over_pts)).is_err());
 
