@@ -807,7 +807,7 @@ mod tests {
             assert!((orbit.period() - 365.25).abs() < 1.0e-12);
             assert!((orbit.bounding_radius() - 2.0 * KM_PER_AU).abs() < 1.0e-12);
             assert!(orbit.is_periodic());
-            assert!(!orbit.sample(J2000, J2000 + 32.0).is_empty());
+            assert_ne!(orbit.sample(J2000, J2000 + 32.0).len(), 0);
 
             // Realistic tangential velocity yields a valid Keplerian MixedOrbit extrapolation.
             let mixed = orbit.into_mixed_orbit()?;

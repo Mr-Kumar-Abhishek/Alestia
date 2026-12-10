@@ -552,7 +552,7 @@ mod tests {
         assert!(pos.is_finite());
         assert!(pos.length() < 0.02 * KM_PER_AU);
         let samples = orbit.sample(J2000, J2000 + 365.25);
-        assert!(!samples.is_empty());
+        assert_ne!(samples.len(), 0);
         Ok(())
     }
 

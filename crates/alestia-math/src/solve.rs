@@ -563,7 +563,7 @@ mod tests {
                 last_error: 0.1,
             },
         ] {
-            assert!(!err.to_string().is_empty());
+            assert_ne!(err.to_string(), "");
         }
 
         let r_lo = solve_bisection(|x| x - 1.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
