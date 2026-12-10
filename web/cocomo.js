@@ -1,73 +1,74 @@
 const SCOPES = {
   primary: {
     label: "Primary Codebase (Rust + WGSL + Web)",
-    sloc: 42984,
-    files: 144,
-    note: "41,681 Rust (33,165 prod + 8,516 tests) + 900 WGSL + 403 Web",
+    sloc: 45446,
+    files: 147,
+    note: "43,310 Rust (34,009 prod + 9,301 tests) + 1,033 WGSL + 1,103 Web",
   },
   production: {
     label: "Delivered Production Only (excl. tests)",
-    sloc: 34468,
-    files: 138,
-    note: "33,165 Rust prod + 900 WGSL + 403 Web (excluding 8,516 test SLOC)",
+    sloc: 36145,
+    files: 137,
+    note: "34,009 Rust prod + 1,033 WGSL + 1,103 Web (excluding 9,301 test SLOC)",
   },
   full: {
-    label: "Full Engineering Scope (+ TOML/YAML Build & CI)",
-    sloc: 43664,
-    files: 165,
-    note: "42,984 Primary + 341 TOML manifests/policies + 339 YAML CI/CD",
+    label: "Full Engineering Scope (+ TOML/YAML/Python)",
+    sloc: 46367,
+    files: 172,
+    note: "45,446 Primary + 346 TOML + 394 YAML CI/CD + 181 Python scripts",
   },
 };
 
 const LANGUAGES = [
-  { name: "Rust (.rs)", files: 124, total: 50492, blank: 4136, comment: 4675, sloc: 41681, scope: "primary" },
-  { name: "WGSL Shaders (.wgsl)", files: 17, total: 1094, blank: 153, comment: 41, sloc: 900, scope: "primary" },
-  { name: "CSS (.css)", files: 1, total: 224, blank: 30, comment: 0, sloc: 194, scope: "primary" },
-  { name: "HTML (.html)", files: 1, total: 127, blank: 6, comment: 0, sloc: 121, scope: "primary" },
-  { name: "JavaScript (.js)", files: 1, total: 100, blank: 12, comment: 0, sloc: 88, scope: "primary" },
-  { name: "TOML (Cargo & policies)", files: 18, total: 392, blank: 51, comment: 0, sloc: 341, scope: "full" },
-  { name: "YAML (GitHub Actions)", files: 3, total: 357, blank: 18, comment: 0, sloc: 339, scope: "full" },
-  { name: "Markdown (Docs — excluded)", files: 8, total: 1277, blank: 279, comment: 0, sloc: 998, scope: "excluded" },
+  { name: "Rust (.rs)", files: 126, total: 52304, blank: 4268, comment: 4726, sloc: 43310, scope: "primary" },
+  { name: "WGSL Shaders (.wgsl)", files: 18, total: 1245, blank: 169, comment: 43, sloc: 1033, scope: "primary" },
+  { name: "CSS (.css)", files: 1, total: 607, blank: 85, comment: 2, sloc: 520, scope: "primary" },
+  { name: "JavaScript (.js)", files: 1, total: 393, blank: 43, comment: 0, sloc: 350, scope: "primary" },
+  { name: "HTML (.html)", files: 1, total: 240, blank: 7, comment: 0, sloc: 233, scope: "primary" },
+  { name: "YAML (GitHub Actions)", files: 4, total: 417, blank: 23, comment: 0, sloc: 394, scope: "full" },
+  { name: "TOML (Cargo & policies)", files: 18, total: 398, blank: 52, comment: 0, sloc: 346, scope: "full" },
+  { name: "Python (generators & CI gates)", files: 3, total: 217, blank: 33, comment: 3, sloc: 181, scope: "full" },
+  { name: "Markdown (Docs — excluded)", files: 9, total: 1327, blank: 292, comment: 0, sloc: 1035, scope: "excluded" },
 ];
 
 const CRATES = [
   { name: "alestia-render", files: 34, prod: 5958, wgsl: 900, test: 1336, sloc: 8194 },
   { name: "alestia-engine", files: 21, prod: 5020, wgsl: 0, test: 1247, sloc: 6267 },
-  { name: "alestia-ephem", files: 9, prod: 4034, wgsl: 0, test: 675, sloc: 4709 },
+  { name: "alestia-ephem", files: 10, prod: 4494, wgsl: 0, test: 1257, sloc: 5751 },
   { name: "alestia-script", files: 7, prod: 3483, wgsl: 0, test: 696, sloc: 4179 },
+  { name: "alestia-tools", files: 17, prod: 2920, wgsl: 0, test: 1027, sloc: 3947 },
   { name: "alestia-core", files: 8, prod: 2982, wgsl: 0, test: 877, sloc: 3859 },
-  { name: "alestia-tools", files: 16, prod: 2806, wgsl: 0, test: 1027, sloc: 3833 },
   { name: "alestia-util", files: 11, prod: 1691, wgsl: 0, test: 726, sloc: 2417 },
   { name: "alestia-model", files: 4, prod: 1663, wgsl: 0, test: 229, sloc: 1892 },
   { name: "alestia-app", files: 8, prod: 1430, wgsl: 0, test: 423, sloc: 1853 },
-  { name: "alestia-astro", files: 7, prod: 1159, wgsl: 0, test: 528, sloc: 1687 },
-  { name: "alestia-math", files: 6, prod: 1237, wgsl: 0, test: 411, sloc: 1648 },
+  { name: "alestia-math", files: 6, prod: 1237, wgsl: 0, test: 518, sloc: 1755 },
+  { name: "alestia-astro", files: 7, prod: 1159, wgsl: 0, test: 590, sloc: 1749 },
   { name: "alestia-image", files: 5, prod: 953, wgsl: 0, test: 187, sloc: 1140 },
+  { name: "web (HTML/CSS/JS)", files: 3, prod: 1103, wgsl: 0, test: 0, sloc: 1103 },
   { name: "alestia-font", files: 4, prod: 649, wgsl: 0, test: 69, sloc: 718 },
-  { name: "web (HTML/CSS/JS)", files: 3, prod: 403, wgsl: 0, test: 0, sloc: 403 },
-  { name: "alestia-web", files: 1, prod: 100, wgsl: 0, test: 85, sloc: 185 },
+  { name: "alestia-web", files: 2, prod: 370, wgsl: 133, test: 119, sloc: 622 },
 ];
 
 const C81_DRIVERS = [
   {
     cat: "Product", code: "RELY", name: "Required Software Reliability", defaultRating: "High",
     options: { "Very Low": 0.75, Low: 0.88, Nominal: 1.0, High: 1.15, "Very High": 1.4 },
-    reason: "Tier-1 #![forbid(unsafe_code)], bounds-checked binary parsers, 87.09% CI line coverage.",
+    reason: "Tier-1 #![forbid(unsafe_code)], bounds-checked parsers, 87.72% workspace & >=90% core CI coverage.",
   },
   {
     cat: "Product", code: "DATA", name: "Database Size", defaultRating: "Nominal",
     options: { Low: 0.94, Nominal: 1.0, High: 1.08, "Very High": 1.16 },
-    reason: "Moderate astronomical catalog datasets (.ssc/.stc/.dsc, stars.dat, ephemerides).",
+    reason: "Moderate astronomical catalog datasets (.ssc/.stc/.dsc, stars.dat, TASS 1.7 binary tables).",
   },
   {
     cat: "Product", code: "CPLX", name: "Product Complexity", defaultRating: "High",
     options: { "Very Low": 0.7, Low: 0.85, Nominal: 1.0, High: 1.15, "Very High": 1.3, "Extra High": 1.65 },
-    reason: "Astrodynamics (VSOP87/TASS17/JPL/R128), octrees, wgpu/WGSL PBR & PSF shaders, Lua VM.",
+    reason: "Astrodynamics (VSOP87/TASS 1.7/JPL DE440/INPOP/R128), octrees, wgpu/WebGPU WGSL shaders, Lua VM.",
   },
   {
     cat: "Hardware", code: "TIME", name: "Execution Time Constraint", defaultRating: "High",
     options: { Nominal: 1.0, High: 1.11, "Very High": 1.3, "Extra High": 1.66 },
-    reason: "Real-time 60 FPS frame-budget profiling and spatial culling budgets (US-S12-03).",
+    reason: "Real-time 60 FPS frame-budget profiling, spatial culling, and core_benchmarks latency gates.",
   },
   {
     cat: "Hardware", code: "STOR", name: "Main Storage Constraint", defaultRating: "Nominal",
@@ -77,22 +78,22 @@ const C81_DRIVERS = [
   {
     cat: "Hardware", code: "VIRT", name: "Virtual Machine Volatility", defaultRating: "Low",
     options: { Low: 0.87, Nominal: 1.0, High: 1.15, "Very High": 1.3 },
-    reason: "Stable Rust Edition 2024 toolchain, wgpu, and wasm-bindgen targets.",
+    reason: "Stable Rust Edition 2024 toolchain, wgpu, naga, and wasm-bindgen targets.",
   },
   {
     cat: "Hardware", code: "TURN", name: "Computer Turnaround Time", defaultRating: "Low",
     options: { Low: 0.87, Nominal: 1.0, High: 1.07, "Very High": 1.15 },
-    reason: "Fast incremental cargo builds and automated GitHub Actions CI/CD.",
+    reason: "Fast incremental cargo builds and Node 24-native GitHub Actions CI/CD.",
   },
   {
     cat: "Personnel", code: "ACAP", name: "Analyst Capability", defaultRating: "High",
     options: { "Very Low": 1.46, Low: 1.19, Nominal: 1.0, High: 0.86, "Very High": 0.71 },
-    reason: "Complete IEEE 830 SRS, SDLC, RTM, and upstream Celestia v1.7.0 reference baseline.",
+    reason: "Complete IEEE 830 SRS, SDLC, RTM, Sprint 13 plan, and Celestia v1.7.0 reference baseline.",
   },
   {
     cat: "Personnel", code: "AEXP", name: "Applications Experience", defaultRating: "Nominal",
     options: { "Very Low": 1.29, Low: 1.13, Nominal: 1.0, High: 0.91, "Very High": 0.82 },
-    reason: "Well-specified astronomical simulation domain with upstream fixtures.",
+    reason: "Well-specified astronomical simulation domain with upstream vsop87.cpp / tass17.cpp vectors.",
   },
   {
     cat: "Personnel", code: "PCAP", name: "Programmer Capability", defaultRating: "High",
@@ -102,7 +103,7 @@ const C81_DRIVERS = [
   {
     cat: "Personnel", code: "VEXP", name: "Virtual Machine Experience", defaultRating: "Nominal",
     options: { "Very Low": 1.21, Low: 1.1, Nominal: 1.0, High: 0.9 },
-    reason: "Standard Rust native + wasm32-unknown-unknown target proficiency.",
+    reason: "Standard Rust native + wasm32-unknown-unknown + WebGPU target proficiency.",
   },
   {
     cat: "Personnel", code: "LEXP", name: "Language Experience", defaultRating: "High",
@@ -112,12 +113,12 @@ const C81_DRIVERS = [
   {
     cat: "Project", code: "MODP", name: "Modern Programming Practices", defaultRating: "Very High",
     options: { "Very Low": 1.24, Low: 1.1, Nominal: 1.0, High: 0.91, "Very High": 0.82 },
-    reason: "Strict TDD, 14-crate acyclic DAG, proptest + fuzz stress tests, cargo-deny, SBOM.",
+    reason: "Strict TDD, 14-crate acyclic DAG, proptest + fuzz tests, cargo-deny, quality-soak, SBOM.",
   },
   {
     cat: "Project", code: "TOOL", name: "Use of Software Tools", defaultRating: "High",
     options: { "Very Low": 1.24, Low: 1.1, Nominal: 1.0, High: 0.91, "Very High": 0.83 },
-    reason: "Cargo workspace, nextest, llvm-cov, clippy, rustfmt, taplo, 3-OS CI/CD.",
+    reason: "Cargo workspace, nextest, llvm-cov, clippy, rustfmt, taplo, naga, 3-OS CI/CD.",
   },
   {
     cat: "Project", code: "SCED", name: "Required Dev Schedule", defaultRating: "Nominal",
@@ -162,17 +163,32 @@ const SCED_PCT_BY_RATING = {
   "Very High": 160,
 };
 
+const TCO_DEFAULTS = {
+  workstation: 1500,
+  mobile: 600,
+  peripherals: 400,
+  computeLife: 36,
+  periphLife: 48,
+  salvagePct: 10,
+  activeMonths: 2,
+  utilitiesMo: 15,
+  llmSeatMo: 100,
+  commercialCiMo: 50,
+};
+
 const state = {
   scope: "primary",
   annualRate: 120000,
   c81Ratings: Object.fromEntries(C81_DRIVERS.map((d) => [d.code, d.defaultRating])),
   c2SfRatings: Object.fromEntries(C2_SCALE_FACTORS.map((f) => [f.code, f.defaultRating])),
   c2EmRatings: Object.fromEntries(C2_EFFORT_MULTIPLIERS.map((m) => [m.code, m.defaultRating])),
+  tco: { ...TCO_DEFAULTS },
 };
 
 const fmtInt = (n) => Math.round(n).toLocaleString("en-US");
 const fmtDec = (n, d = 2) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtUsd = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
+const fmtUsdExact = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 function cocomo81Basic(ksloc, a, b, c, d) {
   const effort = a * Math.pow(ksloc, b);
@@ -217,7 +233,7 @@ function buildSelect(options, selected, onChange) {
 function renderStaticLanguages() {
   const tbody = document.getElementById("lang-table-body");
   tbody.innerHTML = "";
-  const primaryTotal = 42984;
+  const primaryTotal = 45446;
   for (const row of LANGUAGES) {
     const share = row.scope === "primary"
       ? `${((row.sloc / primaryTotal) * 100).toFixed(2)}%`
@@ -240,11 +256,11 @@ function renderStaticLanguages() {
   sumTr.className = "total-row";
   sumTr.innerHTML = `
     <td>Primary Codebase Subtotal (Rust + WGSL + Web)</td>
-    <td class="num">144</td>
-    <td class="num">52,037</td>
-    <td class="num">4,337</td>
-    <td class="num">4,716</td>
-    <td class="num">42,984</td>
+    <td class="num">147</td>
+    <td class="num">54,789</td>
+    <td class="num">4,572</td>
+    <td class="num">4,771</td>
+    <td class="num">45,446</td>
     <td class="num">100.00%</td>
   `;
   tbody.appendChild(sumTr);
@@ -315,6 +331,140 @@ function renderDriverTables() {
       }),
     );
     emBody.appendChild(tr);
+  }
+}
+
+function renderTcoSection(iSemi, c2Cal, monthlyRate) {
+  const t = state.tco;
+  const salvageFrac = Math.min(Math.max(t.salvagePct / 100, 0), 0.9);
+  const devices = [
+    { name: "Primary Dev Workstation (Laptop/PC)", capex: t.workstation, life: t.computeLife },
+    { name: "ARM64 Mobile Linux Host (Android/UserLAnd)", capex: t.mobile, life: t.computeLife },
+    { name: "Monitor, Peripherals & Networking", capex: t.peripherals, life: t.periphLife },
+  ];
+
+  let totalCapex = 0;
+  let totalSalvage = 0;
+  let hwDepMo = 0;
+  const devBody = document.getElementById("tco-devices-body");
+  devBody.innerHTML = "";
+  for (const dev of devices) {
+    const salvage = dev.capex * salvageFrac;
+    const depMo = (dev.capex - salvage) / dev.life;
+    totalCapex += dev.capex;
+    totalSalvage += salvage;
+    hwDepMo += depMo;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${dev.name}</td>
+      <td class="num">${fmtUsdExact(dev.capex)}</td>
+      <td class="num">${fmtUsdExact(salvage)}</td>
+      <td class="num">${fmtInt(dev.life)}</td>
+      <td class="num"><strong>${fmtUsdExact(depMo)}</strong></td>
+    `;
+    devBody.appendChild(tr);
+  }
+  const devTot = document.createElement("tr");
+  devTot.className = "total-row";
+  devTot.innerHTML = `
+    <td>Total Per-Seat Hardware Fleet</td>
+    <td class="num">${fmtUsdExact(totalCapex)}</td>
+    <td class="num">${fmtUsdExact(totalSalvage)}</td>
+    <td class="num">—</td>
+    <td class="num">${fmtUsdExact(hwDepMo)} / mo</td>
+  `;
+  devBody.appendChild(devTot);
+
+  const soloHw = hwDepMo * t.activeMonths;
+  const soloUtil = t.utilitiesMo * t.activeMonths;
+  const soloLlm = t.llmSeatMo * t.activeMonths;
+  const soloCi = 0;
+  const soloTotal = soloHw + soloUtil + soloLlm + soloCi;
+
+  const c2Labor = c2Cal.effort * monthlyRate;
+  const c2Hw = hwDepMo * c2Cal.effort;
+  const c2Llm = t.llmSeatMo * c2Cal.effort;
+  const c2Ci = t.commercialCiMo * c2Cal.tdev;
+  const c2Total = c2Labor + c2Hw + c2Llm + c2Ci;
+
+  const c81Labor = iSemi.effort * monthlyRate;
+  const c81Hw = hwDepMo * iSemi.effort;
+  const c81Llm = t.llmSeatMo * iSemi.effort;
+  const c81Ci = t.commercialCiMo * iSemi.tdev;
+  const c81Total = c81Labor + c81Hw + c81Llm + c81Ci;
+
+  const leverage = soloTotal > 0 ? c2Labor / soloTotal : 0;
+
+  document.getElementById("tco-kpi-hw-mo").textContent = `${fmtUsdExact(hwDepMo)} / mo`;
+  document.getElementById("tco-kpi-solo").textContent = fmtUsdExact(soloTotal);
+  document.getElementById("tco-kpi-c2-tco").textContent = fmtUsd(c2Total);
+  document.getElementById("tco-kpi-leverage").textContent = soloTotal > 0 ? `${fmtInt(leverage)}×` : "—";
+  document.getElementById("tco-solo-col-head").textContent = `Solo (${t.activeMonths.toFixed(1)} mo)`;
+
+  const rows = [
+    {
+      label: "Engineering Labor (Selected Rate)",
+      solo: "Maintainer time",
+      c2: fmtUsd(c2Labor),
+      c81: fmtUsd(c81Labor),
+      cls: "",
+    },
+    {
+      label: `Hardware Depreciation (${fmtUsdExact(hwDepMo)}/seat-mo)`,
+      solo: fmtUsdExact(soloHw),
+      c2: fmtUsd(c2Hw),
+      c81: fmtUsd(c81Hw),
+      cls: "",
+    },
+    {
+      label: `Utilities (Power + Broadband, ${fmtUsdExact(t.utilitiesMo)}/mo)`,
+      solo: fmtUsdExact(soloUtil),
+      c2: "In loaded rate",
+      c81: "In loaded rate",
+      cls: "",
+    },
+    {
+      label: `LLM Coding Tools (${fmtUsdExact(t.llmSeatMo)}/seat-mo)`,
+      solo: fmtUsdExact(soloLlm),
+      c2: fmtUsd(c2Llm),
+      c81: fmtUsd(c81Llm),
+      cls: "",
+    },
+    {
+      label: `CI/CD Runners & Hosting ($0 OSS / ${fmtUsd(t.commercialCiMo)}/mo comm.)`,
+      solo: "$0.00 (OSS)",
+      c2: fmtUsd(c2Ci),
+      c81: fmtUsd(c81Ci),
+      cls: "",
+    },
+    {
+      label: "Total Non-Labor + Depreciation Spend",
+      solo: fmtUsdExact(soloTotal),
+      c2: fmtUsd(c2Hw + c2Llm + c2Ci),
+      c81: fmtUsd(c81Hw + c81Llm + c81Ci),
+      cls: "highlight-row",
+    },
+    {
+      label: "Full Total Cost of Ownership (TCO)",
+      solo: fmtUsdExact(soloTotal),
+      c2: fmtUsd(c2Total),
+      c81: fmtUsd(c81Total),
+      cls: "total-row",
+    },
+  ];
+
+  const compBody = document.getElementById("tco-comparison-body");
+  compBody.innerHTML = "";
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    if (r.cls) tr.className = r.cls;
+    tr.innerHTML = `
+      <td>${r.label}</td>
+      <td class="num">${r.solo}</td>
+      <td class="num">${r.c2}</td>
+      <td class="num">${r.c81}</td>
+    `;
+    compBody.appendChild(tr);
   }
 }
 
@@ -390,12 +540,13 @@ function recalculate() {
     `<code>T<sub>dev</sub> = <strong>${fmtDec(c2Cal.tdev)} mo</strong></code>`;
 
   // Per-crate table (allocated from Primary-equivalent calibrated effort)
-  const primaryC81 = cocomo81Inter(42.984, 3.0, 1.12, 2.5, 0.35, c81Eaf).effort;
-  const primaryC2 = cocomo2(42.984, c2SfSum, c2Eaf, scedEm, scedPct).effort;
+  const primaryTotal = 45446;
+  const primaryC81 = cocomo81Inter(primaryTotal / 1000, 3.0, 1.12, 2.5, 0.35, c81Eaf).effort;
+  const primaryC2 = cocomo2(primaryTotal / 1000, c2SfSum, c2Eaf, scedEm, scedPct).effort;
   const crateBody = document.getElementById("crate-table-body");
   crateBody.innerHTML = "";
   for (const c of CRATES) {
-    const share = c.sloc / 42984;
+    const share = c.sloc / primaryTotal;
     const pct = share * 100;
     const tr = document.createElement("tr");
     tr.innerHTML = `
@@ -420,11 +571,11 @@ function recalculate() {
   crateTotal.className = "total-row";
   crateTotal.innerHTML = `
     <td>Total (Primary Codebase)</td>
-    <td class="num">144</td>
-    <td class="num">33,568</td>
-    <td class="num">900</td>
-    <td class="num">8,516</td>
-    <td class="num">42,984</td>
+    <td class="num">147</td>
+    <td class="num">35,112</td>
+    <td class="num">1,033</td>
+    <td class="num">9,301</td>
+    <td class="num">45,446</td>
     <td>100.00%</td>
     <td class="num">${fmtDec(primaryC81)}</td>
     <td class="num">${fmtDec(primaryC2)}</td>
@@ -481,6 +632,31 @@ function recalculate() {
     `;
     costBody.appendChild(tr);
   }
+
+  // Device Depreciation & LLM Tooling TCO
+  renderTcoSection(iSemi, c2Cal, monthlyRate);
+}
+
+function syncTcoInputs() {
+  const map = [
+    ["tco-workstation", "workstation"],
+    ["tco-mobile", "mobile"],
+    ["tco-peripherals", "peripherals"],
+    ["tco-compute-life", "computeLife"],
+    ["tco-periph-life", "periphLife"],
+    ["tco-salvage", "salvagePct"],
+    ["tco-active-months", "activeMonths"],
+    ["tco-utilities", "utilitiesMo"],
+    ["tco-llm", "llmSeatMo"],
+    ["tco-ci", "commercialCiMo"],
+  ];
+  for (const [id, key] of map) {
+    const el = document.getElementById(id);
+    if (el) el.value = String(state.tco[key]);
+  }
+  document.querySelectorAll("#tco-window-presets .pill").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.months) === state.tco.activeMonths);
+  });
 }
 
 function wireControls() {
@@ -516,12 +692,52 @@ function wireControls() {
     });
   });
 
+  const tcoBindings = [
+    ["tco-workstation", "workstation", 0],
+    ["tco-mobile", "mobile", 0],
+    ["tco-peripherals", "peripherals", 0],
+    ["tco-compute-life", "computeLife", 1],
+    ["tco-periph-life", "periphLife", 1],
+    ["tco-salvage", "salvagePct", 0],
+    ["tco-active-months", "activeMonths", 0.1],
+    ["tco-utilities", "utilitiesMo", 0],
+    ["tco-llm", "llmSeatMo", 0],
+    ["tco-ci", "commercialCiMo", 0],
+  ];
+  for (const [id, key, minVal] of tcoBindings) {
+    const el = document.getElementById(id);
+    el.addEventListener("input", () => {
+      const parsed = Number(el.value);
+      if (Number.isFinite(parsed) && parsed >= minVal) {
+        state.tco[key] = parsed;
+        if (key === "activeMonths") {
+          document.querySelectorAll("#tco-window-presets .pill").forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.months) === parsed);
+          });
+        }
+        recalculate();
+      }
+    });
+  }
+
+  document.querySelectorAll("#tco-window-presets .pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const months = Number(btn.dataset.months);
+      state.tco.activeMonths = months;
+      document.getElementById("tco-active-months").value = String(months);
+      document.querySelectorAll("#tco-window-presets .pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      recalculate();
+    });
+  });
+
   document.getElementById("reset-baseline").addEventListener("click", () => {
     state.scope = "primary";
     state.annualRate = 120000;
     state.c81Ratings = Object.fromEntries(C81_DRIVERS.map((d) => [d.code, d.defaultRating]));
     state.c2SfRatings = Object.fromEntries(C2_SCALE_FACTORS.map((f) => [f.code, f.defaultRating]));
     state.c2EmRatings = Object.fromEntries(C2_EFFORT_MULTIPLIERS.map((m) => [m.code, m.defaultRating]));
+    state.tco = { ...TCO_DEFAULTS };
     rateInput.value = "120000";
     document.querySelectorAll("#scope-buttons .pill").forEach((b) => {
       b.classList.toggle("active", b.dataset.scope === "primary");
@@ -529,6 +745,7 @@ function wireControls() {
     document.querySelectorAll(".rate-preset").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.rate) === 120000);
     });
+    syncTcoInputs();
     renderDriverTables();
     recalculate();
   });
@@ -536,5 +753,6 @@ function wireControls() {
 
 renderStaticLanguages();
 renderDriverTables();
+syncTcoInputs();
 wireControls();
 recalculate();

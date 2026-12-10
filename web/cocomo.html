@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Alestia — COCOMO Cost, Effort &amp; Schedule Report</title>
+    <title>Alestia — COCOMO Cost, Effort, Schedule &amp; TCO Report</title>
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./cocomo.js"></script>
   </head>
@@ -11,13 +11,14 @@
     <header class="hero">
       <div class="hero-inner">
         <div class="title-row">
-          <h1>Alestia — COCOMO Cost &amp; Effort Report</h1>
-          <span class="badge ready">master @ f1c7468 · 87.09% CI Coverage</span>
+          <h1>Alestia — COCOMO &amp; TCO Report</h1>
+          <span class="badge ready">master @ 2eab653 · 87.72% CI Coverage</span>
         </div>
         <p class="subtitle">
-          Fully calculated <strong>Basic COCOMO-81</strong>, <strong>Intermediate COCOMO-81</strong> (15 cost drivers),
-          and <strong>COCOMO II.2000 Post-Architecture</strong> (5 scale factors + 17 effort multipliers) analysis of
-          the 14-crate Alestia Rust &amp; WebAssembly workspace.
+          Revised Sprint 13 <strong>Basic COCOMO-81</strong>, <strong>Intermediate COCOMO-81</strong> (15 cost drivers),
+          <strong>COCOMO II.2000 Post-Architecture</strong> (5 scale factors + 17 effort multipliers), and
+          <strong>Hardware Device Depreciation &amp; LLM Tooling TCO</strong> analysis for the 14-crate Alestia Rust
+          &amp; WebAssembly workspace.
         </p>
         <nav class="links">
           <a href="./index.html">← WASM Playground</a>
@@ -33,17 +34,18 @@
       <section class="card wide">
         <h2>Interactive Parameters &amp; Scope</h2>
         <p>
-          All figures below are live-calculated from exact tracked SLOC counts at <code>master @ f1c7468</code>
-          (excluding blank lines, comments, <code>Cargo.lock</code>, binary fixtures, and prose Markdown docs). Switch
-          scopes, adjust the loaded annual engineering rate, or tune individual drivers below to explore sensitivity.
+          All figures below are live-calculated from exact tracked SLOC counts at <code>master @ 2eab653</code>
+          (excluding blank lines, comments, <code>Cargo.lock</code>, binary fixtures/tables, prose Markdown docs, and
+          self-referential COCOMO files). Switch scopes, adjust the loaded annual engineering rate, or tune individual
+          drivers and hardware/LLM TCO parameters below to explore sensitivity.
         </p>
         <div class="controls-row">
           <div class="control-group">
             <span class="control-label">Codebase Scope</span>
             <div class="pill-group" id="scope-buttons" role="group" aria-label="Codebase scope">
-              <button type="button" class="pill active" data-scope="primary">Primary Codebase (42.984 KSLOC)</button>
-              <button type="button" class="pill" data-scope="production">Production Only (34.468 KSLOC)</button>
-              <button type="button" class="pill" data-scope="full">Full Engineering (43.664 KSLOC)</button>
+              <button type="button" class="pill active" data-scope="primary">Primary Codebase (45.446 KSLOC)</button>
+              <button type="button" class="pill" data-scope="production">Production Only (36.145 KSLOC)</button>
+              <button type="button" class="pill" data-scope="full">Full Engineering (46.367 KSLOC)</button>
             </div>
           </div>
           <div class="control-group">
@@ -62,23 +64,23 @@
       <section class="kpi-grid" aria-label="Headline COCOMO KPIs">
         <article class="kpi-card">
           <span class="kpi-label">Measured Code Size</span>
-          <strong class="kpi-value" id="kpi-ksloc">42.984 KSLOC</strong>
-          <span class="kpi-sub" id="kpi-ksloc-sub">42,984 SLOC across 144 files</span>
+          <strong class="kpi-value" id="kpi-ksloc">45.446 KSLOC</strong>
+          <span class="kpi-sub" id="kpi-ksloc-sub">45,446 SLOC · 147 files (+2,462 vs Sprint 12)</span>
         </article>
         <article class="kpi-card">
           <span class="kpi-label">Intermediate COCOMO-81 (Semi-Detached)</span>
-          <strong class="kpi-value" id="kpi-c81-effort">117.97 PM</strong>
-          <span class="kpi-sub" id="kpi-c81-sub">13.28 mo · 8.89 FTE · EAF 0.582550</span>
+          <strong class="kpi-value" id="kpi-c81-effort">125.56 PM</strong>
+          <span class="kpi-sub" id="kpi-c81-sub">13.57 mo · 9.25 FTE · EAF 0.582550</span>
         </article>
         <article class="kpi-card">
           <span class="kpi-label">COCOMO II.2000 (Calibrated)</span>
-          <strong class="kpi-value" id="kpi-c2-effort">92.33 PM</strong>
-          <span class="kpi-sub" id="kpi-c2-sub">14.28 mo · 6.46 FTE · E = 1.0114 · EAF 0.699929</span>
+          <strong class="kpi-value" id="kpi-c2-effort">97.68 PM</strong>
+          <span class="kpi-sub" id="kpi-c2-sub">14.53 mo · 6.72 FTE · E=1.0114 · EAF 0.699929</span>
         </article>
         <article class="kpi-card">
-          <span class="kpi-label">Estimated Cost (Selected Rate)</span>
-          <strong class="kpi-value" id="kpi-cost">$923,268 – $1,179,663</strong>
-          <span class="kpi-sub" id="kpi-cost-sub">COCOMO II Calibrated – COCOMO-81 Inter. @ $120,000/yr</span>
+          <span class="kpi-label">Estimated Labor Cost (Selected Rate)</span>
+          <strong class="kpi-value" id="kpi-cost">$976,770 – $1,255,594</strong>
+          <span class="kpi-sub" id="kpi-cost-sub">Calibrated range @ $120,000/yr ($10,000/mo)</span>
         </article>
       </section>
 
@@ -107,11 +109,12 @@
       </section>
 
       <section class="card wide">
-        <h2>2. Repository SLOC Inventory by Language (<code>master @ f1c7468</code>)</h2>
+        <h2>2. Repository SLOC Inventory by Language (<code>master @ 2eab653</code>)</h2>
         <p>
           Physical line counts separated into blank lines, comment-only lines, and executable SLOC. Automated Rust
-          tests total <code>8,516</code> SLOC vs. <code>33,165</code> production Rust SLOC (<strong>25.68%</strong>
-          test-to-production ratio, achieving <strong>87.09%</strong> workspace line coverage).
+          tests total <code>9,301</code> SLOC vs. <code>34,009</code> production Rust SLOC (<strong>27.35%</strong>
+          test-to-production ratio, achieving <strong>87.72%</strong> workspace line coverage and
+          <code>&gt;= 90%</code> across all four core astronomical/math crates).
         </p>
         <div class="table-wrap">
           <table class="data-table">
@@ -134,7 +137,7 @@
       <section class="card wide">
         <h2>3. Per-Crate SLOC &amp; Proportional Effort Allocation</h2>
         <p>
-          Each workspace crate's share of the <code>42,984</code> SLOC primary codebase, with effort allocated from the
+          Each workspace crate's share of the <code>45,446</code> SLOC primary codebase, with effort allocated from the
           active calibrated Intermediate COCOMO-81 (Semi-Detached) and COCOMO II.2000 models.
         </p>
         <div class="table-wrap">
@@ -198,7 +201,7 @@
             </div>
           </div>
           <div>
-            <h3>5b. Lifecycle Phase Distribution (Primary Scope)</h3>
+            <h3>5b. Lifecycle Phase Distribution (Selected Scope)</h3>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -233,11 +236,10 @@
       </section>
 
       <section class="card wide">
-        <h2>6. Economic Cost Benchmarks &amp; Agile Sprint Plan Comparison</h2>
+        <h2>6. Economic Cost Benchmarks &amp; Sprint 12 → Sprint 13 Revision Delta</h2>
         <p>
-          Standard annual loaded engineering rate benchmarks applied to the active scope, alongside a comparison against
-          Alestia's 12-sprint Agile plan (<code>docs/developer/03-AGILE-SPRINT-PLAN.md</code>: 24 weeks / 10 Epics / 46
-          FRs / 10 NFRs).
+          Standard annual loaded engineering rate benchmarks applied to the active scope, alongside the verified
+          revision delta from Sprint 12 (<code>master @ f1c7468</code>) to Sprint 13 (<code>master @ 2eab653</code>).
         </p>
         <div class="table-wrap">
           <table class="data-table">
@@ -254,12 +256,190 @@
             <tbody id="cost-benchmarks-body"></tbody>
           </table>
         </div>
+        <h3 class="section-subhead">Sprint 12 (<code>f1c7468</code>) → Sprint 13 (<code>2eab653</code>) Delta</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th class="num">Sprint 12 (<code>f1c7468</code>)</th>
+                <th class="num">Sprint 13 (<code>2eab653</code>)</th>
+                <th class="num">Delta</th>
+                <th>Key Engineering Drivers</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Primary Codebase SLOC</td>
+                <td class="num">42,984</td>
+                <td class="num"><strong>45,446</strong></td>
+                <td class="num">+2,462 (+5.73%)</td>
+                <td class="muted-cell">TASS 1.7 ephemeris, 3D WASM/WebGPU viewport, parity vectors, benchmarks</td>
+              </tr>
+              <tr>
+                <td>Delivered Production SLOC</td>
+                <td class="num">34,468</td>
+                <td class="num"><strong>36,145</strong></td>
+                <td class="num">+1,677 (+4.87%)</td>
+                <td class="muted-cell"><code>alestia-ephem</code>, <code>web</code>, <code>alestia-web</code> (incl. WGSL), <code>alestia-tools</code></td>
+              </tr>
+              <tr>
+                <td>Automated Rust Test SLOC</td>
+                <td class="num">8,516</td>
+                <td class="num"><strong>9,301</strong></td>
+                <td class="num">+785 (+9.22%)</td>
+                <td class="muted-cell">24 TASS17 &amp; 27 VSOP87 upstream vectors, DE440/INPOP, core &gt;= 90% coverage</td>
+              </tr>
+              <tr>
+                <td>Verified CI Line Coverage</td>
+                <td class="num">87.09%</td>
+                <td class="num"><strong>87.72%</strong></td>
+                <td class="num">+0.63 pp</td>
+                <td class="muted-cell">Core crates gated &gt;= 90% (<code>alestia-util</code> 92.88% … <code>alestia-ephem</code> 90.75%)</td>
+              </tr>
+              <tr class="highlight-row">
+                <td><strong>Intermediate COCOMO-81 (Semi)</strong></td>
+                <td class="num">117.97 PM</td>
+                <td class="num"><strong>125.56 PM</strong></td>
+                <td class="num">+7.59 PM (+6.43%)</td>
+                <td class="muted-cell">13.28 mo → 13.57 mo · 8.89 → 9.25 FTE</td>
+              </tr>
+              <tr class="highlight-row">
+                <td><strong>COCOMO II.2000 (Calibrated)</strong></td>
+                <td class="num">92.33 PM</td>
+                <td class="num"><strong>97.68 PM</strong></td>
+                <td class="num">+5.35 PM (+5.79%)</td>
+                <td class="muted-cell">14.28 mo → 14.53 mo · 6.46 → 6.72 FTE</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card wide">
+        <h2>7. Device Depreciation &amp; LLM Tooling Total Cost of Ownership (Interactive TCO)</h2>
+        <p>
+          Classical COCOMO estimates labor cost only. Adjust the developer hardware fleet (straight-line depreciation
+          <code>D = P × (1 − s) / L</code>), utilities, LLM agentic coding tooling seat/API spend, active solo window,
+          and commercial CI runners below to compare observed solo AI-assisted TCO against an equivalent classical
+          COCOMO team fleet.
+        </p>
+
+        <div class="controls-row">
+          <div class="control-group">
+            <span class="control-label">Solo Active Window Presets</span>
+            <div class="pill-group" id="tco-window-presets" role="group" aria-label="Solo active window presets">
+              <button type="button" class="pill" data-months="1">1 Month (Sprint Burst)</button>
+              <button type="button" class="pill active" data-months="2">2 Months (Observed)</button>
+              <button type="button" class="pill" data-months="6">6 Months (13-Sprint Plan)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tco-controls-grid">
+          <label class="tco-field">
+            <span>Primary Workstation ($)</span>
+            <input id="tco-workstation" type="number" min="0" max="20000" step="50" value="1500" />
+          </label>
+          <label class="tco-field">
+            <span>ARM64 Mobile Host ($)</span>
+            <input id="tco-mobile" type="number" min="0" max="5000" step="25" value="600" />
+          </label>
+          <label class="tco-field">
+            <span>Peripherals &amp; Net ($)</span>
+            <input id="tco-peripherals" type="number" min="0" max="5000" step="25" value="400" />
+          </label>
+          <label class="tco-field">
+            <span>Compute Life (months)</span>
+            <input id="tco-compute-life" type="number" min="6" max="120" step="6" value="36" />
+          </label>
+          <label class="tco-field">
+            <span>Peripherals Life (mo)</span>
+            <input id="tco-periph-life" type="number" min="6" max="120" step="6" value="48" />
+          </label>
+          <label class="tco-field">
+            <span>Salvage Value (%)</span>
+            <input id="tco-salvage" type="number" min="0" max="50" step="5" value="10" />
+          </label>
+          <label class="tco-field">
+            <span>Solo Active Months</span>
+            <input id="tco-active-months" type="number" min="0.5" max="36" step="0.5" value="2" />
+          </label>
+          <label class="tco-field">
+            <span>Utilities ($ / mo)</span>
+            <input id="tco-utilities" type="number" min="0" max="500" step="5" value="15" />
+          </label>
+          <label class="tco-field">
+            <span>LLM Tools ($ / seat-mo)</span>
+            <input id="tco-llm" type="number" min="0" max="2000" step="10" value="100" />
+          </label>
+          <label class="tco-field">
+            <span>Commercial CI ($ / mo)</span>
+            <input id="tco-ci" type="number" min="0" max="5000" step="10" value="50" />
+          </label>
+        </div>
+
+        <div class="tco-summary-row">
+          <div class="cocomo-stat">
+            <span>Monthly Hardware Depreciation / Seat</span>
+            <strong id="tco-kpi-hw-mo">$60.00 / mo</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Solo AI-Assisted Out-of-Pocket TCO</span>
+            <strong id="tco-kpi-solo">$350.00</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Classical C2 Team Fleet Full TCO</span>
+            <strong id="tco-kpi-c2-tco">$993,125</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Classical Labor / Solo Tooling Leverage</span>
+            <strong id="tco-kpi-leverage">2,791×</strong>
+          </div>
+        </div>
+
+        <div class="split-tables">
+          <div>
+            <h3>7a. Hardware Device Straight-Line Depreciation Schedule</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Device Class</th>
+                    <th class="num">CapEx</th>
+                    <th class="num">Salvage</th>
+                    <th class="num">Life (mo)</th>
+                    <th class="num">Monthly Dep.</th>
+                  </tr>
+                </thead>
+                <tbody id="tco-devices-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>7b. Solo AI-Assisted vs. Classical Team Fleet TCO</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Cost Component</th>
+                    <th class="num" id="tco-solo-col-head">Solo (2.0 mo)</th>
+                    <th class="num">C2 Team Fleet</th>
+                    <th class="num">C81-I Team Fleet</th>
+                  </tr>
+                </thead>
+                <tbody id="tco-comparison-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
     <footer class="footer">
-      Alestia COCOMO Report · Baseline <code>master @ f1c7468</code> · Built from exact Boehm (1981) &amp; Boehm et al.
-      (2000) equations · Deployed via GitHub Actions to <code>gh-pages</code>.
+      Alestia COCOMO &amp; TCO Report · Baseline <code>master @ 2eab653</code> · Built from exact Boehm (1981) &amp;
+      Boehm et al. (2000) equations + straight-line hardware depreciation · Deployed via GitHub Actions to
+      <code>gh-pages</code>.
     </footer>
   </body>
 </html>

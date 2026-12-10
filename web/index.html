@@ -203,31 +203,36 @@ NGC 224</textarea>
         </div>
       </section>
       <section class="card wide">
-        <h2>7. COCOMO-81 &amp; COCOMO II.2000 Engineering Cost Analysis</h2>
+        <h2>7. COCOMO-81 &amp; COCOMO II.2000 Engineering Cost &amp; TCO Analysis</h2>
         <p>
-          Full effort, schedule, per-crate allocation, and cost estimation for Alestia's 14-crate workspace
-          (<code>master @ f1c7468</code>, verified <code>87.09%</code> CI line coverage).
+          Full effort, schedule, per-crate allocation, hardware device depreciation, and LLM tooling TCO for Alestia's
+          14-crate workspace (<code>master @ 2eab653</code>, verified <code>87.72%</code> CI line coverage, core crates
+          <code>&gt;= 90%</code>).
         </p>
         <div class="cocomo-summary-grid">
           <div class="cocomo-stat">
             <span>Primary Codebase</span>
-            <strong>42.984 KSLOC</strong>
+            <strong>45.446 KSLOC</strong>
           </div>
           <div class="cocomo-stat">
             <span>Intermediate COCOMO-81</span>
-            <strong>117.97 PM · 13.28 mo</strong>
+            <strong>125.56 PM · 13.57 mo</strong>
           </div>
           <div class="cocomo-stat">
             <span>COCOMO II.2000 Calibrated</span>
-            <strong>92.33 PM · 14.28 mo</strong>
+            <strong>97.68 PM · 14.53 mo</strong>
           </div>
           <div class="cocomo-stat">
-            <span>Est. Cost ($120k/yr)</span>
-            <strong>$923k – $1.18M</strong>
+            <span>Est. Labor Cost ($120k/yr)</span>
+            <strong>$977k – $1.26M</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Solo HW Dep. + LLM TCO</span>
+            <strong>$175 / mo ($350 / 2 mo)</strong>
           </div>
         </div>
         <div class="links">
-          <a href="./cocomo.html">Open Interactive COCOMO Report →</a>
+          <a href="./cocomo.html">Open Interactive COCOMO &amp; TCO Report →</a>
           <a href="./07-COCOMO-REPORT.md">Download Markdown Report (.md)</a>
         </div>
       </section>
