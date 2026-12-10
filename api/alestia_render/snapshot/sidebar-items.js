@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["GOLDEN_MAX_RMSE","GOLDEN_MIN_SSIM"],"enum":["GoldenScene"],"fn":["compute_rmse","compute_ssim","frame_fnv1a_64","render_golden_scene"]};

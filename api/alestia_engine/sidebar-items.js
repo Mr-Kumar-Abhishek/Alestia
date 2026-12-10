@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CRATE_VERSION","DEPENDENCY_VERSIONS"],"mod":["asterism","body","boundaries","category","cel_url","constellation","depth_partition","disposition","dso","dso_octree","frame","resource_system","selection","simulation","star","star_octree","stellar_class","timeline","units","universal_coord"]};

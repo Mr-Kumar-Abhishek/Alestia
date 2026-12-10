@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["LuminosityClass","SpectralClass","StarType"],"fn":["bolometric_correction_from_temperature"],"struct":["StellarClass"]};

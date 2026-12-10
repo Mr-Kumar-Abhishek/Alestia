@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alestia — WebAssembly Astronomical Engine</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="title-row">
+          <h1>Alestia</h1>
+          <span id="wasm-badge" class="badge">Loading WebAssembly…</span>
+        </div>
+        <p class="subtitle">
+          Memory-safe Rust &amp; WebAssembly port of Celestia v1.7.0 — live 3D astronomical rendering and core
+          utilities running in your browser via <code>wasm32-unknown-unknown</code>.
+        </p>
+        <nav class="links">
+          <a href="https://github.com/Mr-Kumar-Abhishek/Alestia" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a href="https://github.com/Mr-Kumar-Abhishek/Alestia/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="./cocomo.html">COCOMO Cost Report</a>
+          <a href="./api/alestia_render/index.html">3D Render Docs</a>
+          <a href="./api/alestia_util/index.html">Rust API Docs</a>
+          <a href="./LICENSE">GPL-2.0-or-later License</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card wide">
+        <h2>1. Live 3D Astronomical Viewport (<code>alestia-render</code> in WebAssembly)</h2>
+        <p>
+          Linear-HDR planetary shading, Rayleigh/Mie atmospheric limb scattering, ACES tone mapping, and all 16
+          <code>alestia-render</code> reference scenes rendered directly inside WebAssembly.
+        </p>
+        <div class="viewport-layout">
+          <div class="viewport-stage">
+            <canvas
+              id="viewport-3d-gpu"
+              class="viewport-canvas"
+              width="640"
+              height="480"
+              aria-label="Alestia 3D WebGPU viewport"
+              hidden
+            ></canvas>
+            <canvas
+              id="viewport-3d"
+              class="viewport-canvas"
+              width="384"
+              height="288"
+              aria-label="Alestia 3D WebAssembly viewport"
+            ></canvas>
+            <div id="viewport-stats" class="viewport-stats">Initializing 3D renderer…</div>
+          </div>
+          <div class="viewport-controls">
+            <div class="backend-row">
+              <span class="control-label">Renderer Backend</span>
+              <span id="backend-badge" class="badge">Detecting…</span>
+            </div>
+            <label class="field">
+              <span>Backend Mode</span>
+              <select id="backend-select">
+                <option value="auto">Auto (WebGPU GPU → WASM CPU)</option>
+                <option value="cpu">WASM CPU (RGBA8)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>3D Scene</span>
+              <select id="scene-select">
+                <option value="interactive_orbit">Interactive 3D Earth Orbit &amp; Atmosphere</option>
+              </select>
+            </label>
+            <div id="orbit-controls" class="orbit-controls">
+              <label class="field">
+                <span class="slider-header">
+                  <span>Camera Yaw</span>
+                  <code id="orbit-yaw-val">28°</code>
+                </span>
+                <input id="orbit-yaw" type="range" min="-180" max="180" step="1" value="28" />
+              </label>
+              <label class="field">
+                <span class="slider-header">
+                  <span>Camera Pitch</span>
+                  <code id="orbit-pitch-val">-14°</code>
+                </span>
+                <input id="orbit-pitch" type="range" min="-75" max="75" step="1" value="-14" />
+              </label>
+              <label class="field">
+                <span class="slider-header">
+                  <span>HDR Exposure</span>
+                  <code id="orbit-exposure-val">1.25</code>
+                </span>
+                <input id="orbit-exposure" type="range" min="0.4" max="3.5" step="0.05" value="1.25" />
+              </label>
+              <div class="viewport-actions">
+                <label class="checkbox-row">
+                  <input id="orbit-autorotate" type="checkbox" checked />
+                  <span>Auto-rotate orbit</span>
+                </label>
+                <button id="orbit-reset" type="button" class="pill">Reset Camera</button>
+              </div>
+            </div>
+            <p class="viewport-hint">
+              Drag on the canvas to orbit the camera in interactive mode, or select any of the 16
+              <code>alestia-render</code> 3D reference scenes.
+            </p>
+          </div>
+        </div>
+        <div id="wgsl-status" class="wgsl-bar">Validating WGSL shaders via naga in WebAssembly…</div>
+      </section>
+
+      <section class="card wide">
+        <h2>2. Celestia Catalog Parser (<code>.ssc</code> / <code>.stc</code> / <code>.dsc</code>)</h2>
+        <p>Parse Celestia property hashes in real time inside WebAssembly.</p>
+        <div class="split">
+          <label class="pane">
+            <span>Catalog Hash Input</span>
+            <textarea id="catalog-input" rows="8" spellcheck="false">{
+  Class "planet"
+  Radius 6378.137
+  Oblateness 0.00335
+  Color [0.42 0.68 1.0]
+  Atmosphere {
+    Height 60
+    Mie 0.001
+  }
+}</textarea>
+          </label>
+          <div class="pane">
+            <span>Parsed AssociativeArray Output</span>
+            <pre id="catalog-output" class="output"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. 128-bit Fixed-Point (<code>R128</code>) <code>cel://</code> Codec</h2>
+        <p>Convert floating-point coordinates to exact 64.64 Base64 strings and decode them back.</p>
+        <label class="field">
+          <span>Coordinate (<code>f64</code>)</span>
+          <input id="r128-number" type="number" step="any" value="149597870.7" />
+        </label>
+        <div class="output-inline">
+          <span class="label">Base64:</span>
+          <code id="r128-encoded"></code>
+        </div>
+        <label class="field">
+          <span>Decode Base64</span>
+          <input id="r128-base64" type="text" value="AAAAAAAAAAAn5oAAAAA=" spellcheck="false" />
+        </label>
+        <div class="output-inline">
+          <span class="label">Decoded:</span>
+          <code id="r128-decoded"></code>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Bayer Greek Star Designations</h2>
+        <p>Expand Celestia 3-letter star abbreviations into canonical Unicode Greek symbols.</p>
+        <label class="field">
+          <span>Star Designations (one per line)</span>
+          <textarea id="greek-input" rows="4" spellcheck="false">ALF Cen
+BET Ori
+GAM Cru
+XI12 Bar</textarea>
+        </label>
+        <pre id="greek-output" class="output"></pre>
+      </section>
+
+      <section class="card">
+        <h2>5. Celestia Color Parser</h2>
+        <p>Parse <code>#rrggbb</code> / <code>#rrggbbaa</code> colors and compute IEC 61966-2-1 linear RGBA.</p>
+        <label class="field">
+          <span>Hex Color</span>
+          <input id="color-input" type="text" value="#38bdf8" spellcheck="false" />
+        </label>
+        <div class="color-row">
+          <div id="color-swatch" class="swatch" aria-label="Color preview"></div>
+          <pre id="color-output" class="output"></pre>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>6. Natural Astronomical Sort (<code>strnatcasecmp</code>)</h2>
+        <p>Sort catalog identifiers naturally rather than purely lexicographically.</p>
+        <div class="split">
+          <label class="pane">
+            <span>Unsorted Lines</span>
+            <textarea id="sort-input" rows="6" spellcheck="false">M31
+M1
+M10
+M2
+NGC 1976
+NGC 224</textarea>
+          </label>
+          <div class="pane">
+            <span>Sorted Output</span>
+            <pre id="sort-output" class="output"></pre>
+          </div>
+        </div>
+      </section>
+      <section class="card wide">
+        <h2>7. COCOMO-81 &amp; COCOMO II.2000 Engineering Cost &amp; TCO Analysis</h2>
+        <p>
+          Full effort, schedule, per-crate allocation, hardware device depreciation, and LLM tooling TCO for Alestia's
+          14-crate workspace (<code>master @ 2eab653</code>, verified <code>87.72%</code> CI line coverage, core crates
+          <code>&gt;= 90%</code>).
+        </p>
+        <div class="cocomo-summary-grid">
+          <div class="cocomo-stat">
+            <span>Primary Codebase</span>
+            <strong>45.446 KSLOC</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Intermediate COCOMO-81</span>
+            <strong>125.56 PM · 13.57 mo</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>COCOMO II.2000 Calibrated</span>
+            <strong>97.68 PM · 14.53 mo</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Est. Labor Cost ($120k/yr)</span>
+            <strong>$977k – $1.26M</strong>
+          </div>
+          <div class="cocomo-stat">
+            <span>Solo HW Dep. + LLM TCO</span>
+            <strong>$175 / mo ($350 / 2 mo)</strong>
+          </div>
+        </div>
+        <div class="links">
+          <a href="./cocomo.html">Open Interactive COCOMO &amp; TCO Report →</a>
+          <a href="./07-COCOMO-REPORT.md">Download Markdown Report (.md)</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Built with Rust + <code>wasm-bindgen</code> · Deployed automatically via GitHub Actions to <code>gh-pages</code>.
+    </footer>
+  </body>
+</html>

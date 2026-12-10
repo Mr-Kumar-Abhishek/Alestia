@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["AsyncResourceCache","ResourceSystem"],"trait":["ResourceCacheHandle","ResourceTraits"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["layout_text"],"struct":["PositionedGlyph","TextBounds","TextLayout"]};

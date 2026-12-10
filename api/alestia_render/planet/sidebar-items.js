@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_ECLIPSE_SHADOWS"],"fn":["eclipse_shadow_factor","shade_planet_surface"],"struct":["EclipseShadow","LightSource","LodSphereMesh","PlanetMaterial","PlanetVertex"]};

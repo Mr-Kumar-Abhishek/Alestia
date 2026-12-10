@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_BASE_SPLIT","MAX_RESOLUTION_LEVELS","MIN_TILE_SIZE"],"enum":["TileState"],"fn":["parse_virtual_texture_ctx"],"struct":["TileCoord","VirtualTextureCache","VirtualTextureSpec"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["TYC2_MULTIPLIER","TYC3_MULTIPLIER"],"enum":["StarCatalog"],"struct":["CrossIndexEntry","Star","StarDatabase","StarDetails","StarNameDatabase"]};

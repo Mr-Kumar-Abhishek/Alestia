@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["BodyClassification"],"struct":["AltSurface","Atmosphere","Body","BodyFlags","Location","RingSystem","SolarSystemCatalog","Surface"]};

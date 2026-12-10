@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DDS_MAGIC","MAX_DDS_DIMENSION"],"fn":["decode_dds","decompress_dxt1_block","decompress_dxt3_block","decompress_dxt5_block","decompress_dxt_surface"]};

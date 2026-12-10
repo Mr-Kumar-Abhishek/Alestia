@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CROSSINDEX_MAGIC","CROSSINDEX_VERSION","MAX_BINARY_STARS","MAX_STAR_NAMES","STARSDAT_MAGIC","STARSDAT_VERSION_V1","STARSDAT_VERSION_V2"],"fn":["load_cross_index","load_star_names","load_stars_dat","load_stc"],"struct":["StcLoaderState"]};

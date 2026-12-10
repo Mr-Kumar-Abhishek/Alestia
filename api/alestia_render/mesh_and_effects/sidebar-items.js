@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["prepare_cmod_model"],"struct":["CmodGpuSubmesh","CmodGpuVertex","CometTailGeometry","CometTailVertex","TidalDistortionMesh","TidalVertex"]};

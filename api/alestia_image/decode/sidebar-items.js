@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ImageFormat"],"fn":["decode_image","decode_jpeg","decode_png","detect_format"]};

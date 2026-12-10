@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["format_distance","format_hud_overlay","format_speed","format_temperature"],"struct":["HudOverlay","HudTelemetry","LocalizationCatalog"]};

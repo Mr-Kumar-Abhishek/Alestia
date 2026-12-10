@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["OverlayPassKind"],"fn":["composite_over_linear"],"struct":["OverlayQuadVertex","OverlayQueue"]};

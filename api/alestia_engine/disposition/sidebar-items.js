@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["AUTO_STAR_CATALOG_START","INVALID_INDEX","MAX_TYCHO_CATALOG_NUMBER"],"enum":["DataDisposition"],"type":["CatalogNumber"]};

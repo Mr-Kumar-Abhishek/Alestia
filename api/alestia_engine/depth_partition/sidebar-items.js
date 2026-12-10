@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["RenderableType"],"fn":["build_depth_partitions","partition_depth_intervals","partition_render_list"],"struct":["DepthBufferPartition","DepthExtent","DepthInterval","RenderListEntry"]};

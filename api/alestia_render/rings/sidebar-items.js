@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["planet_shadow_on_ring","ring_shadow_on_planet","ring_system_render_entries","shade_ring_fragment"],"struct":["RingGeometry","RingVertex"]};

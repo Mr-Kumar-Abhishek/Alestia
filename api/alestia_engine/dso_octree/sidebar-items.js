@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DSO_OCTREE_MAG_DECAY","DSO_OCTREE_ROOT_SIZE","DSO_OCTREE_SPLIT_THRESHOLD"],"fn":["dso_apparent_irradiance","dso_display_brightness","dso_irradiance_scale"],"struct":["DsoOctree","DsoOctreeCloseObjectsProcessor","DsoOctreeVisibleObjectsProcessor","DsoPlane","VisibleDso"]};

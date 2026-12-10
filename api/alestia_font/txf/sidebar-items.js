@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["TXF_MAGIC"],"fn":["parse_txf"],"struct":["TxfFont","TxfGlyph"]};

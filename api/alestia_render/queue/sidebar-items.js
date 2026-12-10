@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["perspective_wgpu"],"struct":["CameraProjection","FrameRenderPlan","IntervalPass"]};

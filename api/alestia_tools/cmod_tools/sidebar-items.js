@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_SPHERE_SLICES","MAX_SPHERE_STACKS"],"enum":["CmodFormat"],"fn":["convert_3ds_bytes_to_cmod_bytes","convert_3ds_to_cmod","fix_cmod_bytes","fix_cmod_model","generate_cmod_sphere","generate_cmod_sphere_bytes","serialize_cmod"],"struct":["CmodFixOptions","CmodSphereOptions","ThreeDsToCmodOptions"]};

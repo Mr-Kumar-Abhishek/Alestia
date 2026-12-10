@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["StarBrowserFilter"],"fn":["parse_favorites_cel","write_favorites_cel"],"struct":["Bookmark","DsoBrowser","DsoBrowserEntry","SolarSystemBrowser","SolarSystemNode","StarBrowser","StarBrowserEntry","TourDestination","TourGuide"]};

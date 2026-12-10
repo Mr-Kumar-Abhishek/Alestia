@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_TIME_SCALE"],"struct":["JourneyParams","Observer","Simulation","SimulationFlags"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["GLOBULAR_CLIP_DISTANCE_LY"],"fn":["prepare_dso_render_item"],"struct":["DsoRenderItem","GalaxyBlobInstance","GalaxyTemplate","GlobularClusterModel","GlobularStarInstance"]};

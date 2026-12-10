@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DSO_DEFAULT_ABS_MAGNITUDE"],"enum":["DsoDetails","DsoType","GalaxyType"],"struct":["DeepSkyObject","DsoDatabase"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ColorSpace","ImageError","PixelFormat"],"fn":["max_mip_levels","total_mip_chain_bytes"],"struct":["Image"]};

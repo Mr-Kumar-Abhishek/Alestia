@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["HALF_FLOAT_MAX"],"enum":["MaterialColorSpace","ToneMappingMode"],"fn":["convert_overlay_color","linear_to_srgb","linear_to_srgb_channel","post_process_pixel","srgb_to_linear","srgb_to_linear_channel","tone_map_linear"],"struct":["HdrOutputConfig"]};

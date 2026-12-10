@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["CategoryObject"],"struct":["UserCategory","UserCategoryId","UserCategoryManager"]};

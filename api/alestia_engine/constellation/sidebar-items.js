@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CONSTELLATIONS"],"fn":["parse_constellation"],"struct":["Constellation"]};

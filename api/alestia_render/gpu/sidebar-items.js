@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEPTH_FORMAT","HDR_COLOR_FORMAT","OFFSCREEN_OUTPUT_FORMAT"],"enum":["GpuError"],"fn":["aligned_bytes_per_row"],"struct":["DeepSkyAndOverlayPipelines","FrameUniforms","GpuContext","OffscreenHdrTarget","PostProcessUniforms","RenderTargetDesc","SoftwareStarfieldRenderer","SolarSystemPipelines","StarfieldRenderer"]};

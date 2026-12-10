@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PROFILE_FRAMES","MAX_PROFILE_STARS"],"fn":["compute_latency_summary","run_frame_budget_profile"],"struct":["FrameBudgetSpec","LatencySummary","ProfileConfig","ProfileReport"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BOUNDARIES_DRAW_DISTANCE"],"struct":["ConstellationBoundaries"],"type":["BoundaryChain"]};

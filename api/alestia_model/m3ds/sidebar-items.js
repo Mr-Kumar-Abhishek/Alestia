@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["load_3ds","validate_face_indices"],"struct":["M3dColor","M3dMaterial","M3dMaterialGroup","M3dModel","M3dScene","M3dTriangleMesh"]};

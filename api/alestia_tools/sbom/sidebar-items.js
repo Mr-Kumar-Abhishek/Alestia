@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["generate_sbom_from_lockfile","parse_cargo_lock"],"struct":["LockPackage","SbomDocument"]};

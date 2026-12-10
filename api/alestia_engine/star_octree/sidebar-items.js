@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["STAR_OCTREE_MAG_DECAY","STAR_OCTREE_ROOT_SIZE","STAR_OCTREE_SPLIT_THRESHOLD"],"struct":["StarOctree","StarOctreeVisibleObjectsProcessor","VisibleStar"]};
