@@ -39,7 +39,16 @@
         <div class="viewport-layout">
           <div class="viewport-stage">
             <canvas
+              id="viewport-3d-gpu"
+              class="viewport-canvas"
+              width="640"
+              height="480"
+              aria-label="Alestia 3D WebGPU viewport"
+              hidden
+            ></canvas>
+            <canvas
               id="viewport-3d"
+              class="viewport-canvas"
               width="384"
               height="288"
               aria-label="Alestia 3D WebAssembly viewport"
@@ -47,6 +56,17 @@
             <div id="viewport-stats" class="viewport-stats">Initializing 3D renderer…</div>
           </div>
           <div class="viewport-controls">
+            <div class="backend-row">
+              <span class="control-label">Renderer Backend</span>
+              <span id="backend-badge" class="badge">Detecting…</span>
+            </div>
+            <label class="field">
+              <span>Backend Mode</span>
+              <select id="backend-select">
+                <option value="auto">Auto (WebGPU GPU → WASM CPU)</option>
+                <option value="cpu">WASM CPU (RGBA8)</option>
+              </select>
+            </label>
             <label class="field">
               <span>3D Scene</span>
               <select id="scene-select">

@@ -20,6 +20,9 @@ pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Maximum single-axis viewport dimension exposed to browser callers.
 const MAX_WEB_VIEWPORT: u32 = 512;
 
+/// Portable WebGPU WGSL shader module for hardware-accelerated 3D Earth orbit rendering.
+const WEBGPU_ORBIT_WGSL: &str = include_str!("../shaders/webgpu_orbit.wgsl");
+
 const SCENE_CATALOG: &[(&str, &str, GoldenScene)] = &[
     (
         "earth_terminator",
@@ -293,6 +296,14 @@ fn background_star(px: u32, py: u32, yaw_deg: f32, pitch_deg: f32) -> Vec3 {
     }
 }
 
+/// Return the `naga`-validated WebGPU WGSL shader source for hardware-accelerated 3D orbit
+/// rendering in browsers supporting `navigator.gpu`.
+#[must_use]
+#[wasm_bindgen]
+pub fn export_webgpu_orbit_wgsl() -> String {
+    WEBGPU_ORBIT_WGSL.to_owned()
+}
+
 /// Parse and validate all 17 embedded `alestia-render` WGSL shaders inside WebAssembly via `naga`.
 ///
 /// # Errors
@@ -422,9 +433,10 @@ fn format_value(value: &Value, indent: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        CRATE_VERSION, alestia_version, expand_greek_bayer, list_3d_scenes, natural_sort_lines,
-        parse_catalog_object, parse_color_hex, r128_decode_base64, r128_encode_base64,
-        render_3d_scene_rgba, render_interactive_orbit_rgba, validate_wgsl_shaders,
+        CRATE_VERSION, alestia_version, expand_greek_bayer, export_webgpu_orbit_wgsl,
+        list_3d_scenes, natural_sort_lines, parse_catalog_object, parse_color_hex,
+        r128_decode_base64, r128_encode_base64, render_3d_scene_rgba,
+        render_interactive_orbit_rgba, validate_wgsl_shaders,
     };
 
     #[test]
@@ -466,6 +478,9 @@ mod tests {
         if !wgsl_report.starts_with("17/17 WGSL shaders validated") {
             return Err(format!("Unexpected WGSL report: {wgsl_report}"));
         }
+        let webgpu_wgsl = export_webgpu_orbit_wgsl();
+        alestia_render::validate_wgsl(&webgpu_wgsl)
+            .map_err(|err| format!("WebGPU orbit WGSL invalid: {err}"))?;
         Ok(())
     }
 

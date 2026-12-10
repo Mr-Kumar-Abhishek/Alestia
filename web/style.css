@@ -479,7 +479,7 @@ h3 {
   gap: 0.45rem;
 }
 
-#viewport-3d {
+.viewport-canvas {
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
@@ -490,12 +490,24 @@ h3 {
   touch-action: none;
 }
 
-#viewport-3d.is-interactive {
+.viewport-canvas[hidden] {
+  display: none;
+}
+
+.viewport-canvas.is-interactive {
   cursor: grab;
 }
 
-#viewport-3d.is-dragging {
+.viewport-canvas.is-dragging {
   cursor: grabbing;
+}
+
+.backend-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
 }
 
 .viewport-stats {
