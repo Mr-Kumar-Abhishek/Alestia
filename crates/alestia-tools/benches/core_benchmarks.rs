@@ -81,26 +81,32 @@ fn bench_util_codec_and_parser(iterations: u32) -> Result<f64, String> {
 
 fn run_all() -> Result<(), String> {
     let vsop_iters = 2_000_u32;
-    let vsop_ms = bench_vsop87(vsop_iters)?;
+    let vsop_total_ms = bench_vsop87(vsop_iters)?;
     let vsop_evals = f64::from(vsop_iters) * 9.0;
-    let vsop_us = (vsop_ms * 1_000.0) / vsop_evals;
+    let vsop_per_eval_us = (vsop_total_ms * 1_000.0) / vsop_evals;
 
     let tass_iters = 500_u32;
-    let tass_ms = bench_tass17(tass_iters)?;
+    let tass_total_ms = bench_tass17(tass_iters)?;
     let tass_evals = f64::from(tass_iters) * 8.0;
-    let tass_us = (tass_ms * 1_000.0) / tass_evals;
+    let tass_per_eval_us = (tass_total_ms * 1_000.0) / tass_evals;
 
     let util_iters = 1_000_u32;
-    let util_ms = bench_util_codec_and_parser(util_iters)?;
-    let util_us = (util_ms * 1_000.0) / f64::from(util_iters);
+    let util_total_ms = bench_util_codec_and_parser(util_iters)?;
+    let util_per_iter_us = (util_total_ms * 1_000.0) / f64::from(util_iters);
 
     let profile = run_frame_budget_profile(&ProfileConfig::default())
         .map_err(|err| format!("frame budget profile failed: {err}"))?;
 
     println!("Alestia Core Benchmarks (v1.0 GA verification)");
-    println!("  VSOP87 (9 bodies x {vsop_iters}): {vsop_ms:.2} ms total ({vsop_us:.2} us/eval)");
-    println!("  TASS17 (8 moons  x {tass_iters}): {tass_ms:.2} ms total ({tass_us:.2} us/eval)");
-    println!("  Util R128 + Parser (x {util_iters}): {util_ms:.2} ms total ({util_us:.2} us/iter)");
+    println!(
+        "  VSOP87 (9 bodies x {vsop_iters}): {vsop_total_ms:.2} ms total ({vsop_per_eval_us:.2} us/eval)"
+    );
+    println!(
+        "  TASS17 (8 moons  x {tass_iters}): {tass_total_ms:.2} ms total ({tass_per_eval_us:.2} us/eval)"
+    );
+    println!(
+        "  Util R128 + Parser (x {util_iters}): {util_total_ms:.2} ms total ({util_per_iter_us:.2} us/iter)"
+    );
     println!(
         "  Frame Profile ({} stars, {} frames): startup={:.2} ms, p50={:.3} ms, p95={:.3} ms, jitter={:.3} ms",
         profile.star_count,
