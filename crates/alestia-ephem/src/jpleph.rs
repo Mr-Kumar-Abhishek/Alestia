@@ -726,15 +726,10 @@ mod tests {
             let gran_days = days_per_rec / f64::from(n_granules);
             for gran in 0..ng {
                 let g0_dt = (t0 - J2000) + gran_days * f64::from(u32::try_from(gran).unwrap_or(0));
-                let cx = fit_chebyshev(nc, |u| {
-                    circular_earth_icrf(g0_dt + 0.5 * (u + 1.0) * gran_days).x
-                });
-                let cy = fit_chebyshev(nc, |u| {
-                    circular_earth_icrf(g0_dt + 0.5 * (u + 1.0) * gran_days).y
-                });
-                let cz = fit_chebyshev(nc, |u| {
-                    circular_earth_icrf(g0_dt + 0.5 * (u + 1.0) * gran_days).z
-                });
+                let dt_at = |u: f64| g0_dt + f64::midpoint(u, 1.0) * gran_days;
+                let cx = fit_chebyshev(nc, |u| circular_earth_icrf(dt_at(u)).x);
+                let cy = fit_chebyshev(nc, |u| circular_earth_icrf(dt_at(u)).y);
+                let cz = fit_chebyshev(nc, |u| circular_earth_icrf(dt_at(u)).z);
                 let g_base = emb_base + gran * nc * 3;
                 coeffs[g_base..g_base + nc].copy_from_slice(&cx);
                 coeffs[g_base + nc..g_base + 2 * nc].copy_from_slice(&cy);
