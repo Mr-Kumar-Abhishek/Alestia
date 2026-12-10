@@ -566,14 +566,11 @@ mod tests {
             assert!(!err.to_string().is_empty());
         }
 
-        let r_lo =
-            solve_bisection(|x| x - 1.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
+        let r_lo = solve_bisection(|x| x - 1.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
         assert_eq!(r_lo.iterations, 0);
-        let r_hi =
-            solve_bisection(|x| x - 3.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
+        let r_hi = solve_bisection(|x| x - 3.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
         assert_eq!(r_hi.iterations, 0);
-        let r_mid =
-            solve_bisection(|x| x - 2.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
+        let r_mid = solve_bisection(|x| x - 2.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
         assert_eq!(r_mid.iterations, 1);
 
         let b_lo = solve_brent(|x| x - 1.0, 1.0, 3.0, 1e-9, 10).map_err(|e| e.to_string())?;
