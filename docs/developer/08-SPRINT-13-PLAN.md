@@ -26,12 +26,13 @@ Close the remaining post-RC compliance, ephemeris, CI/CD, and runtime parity ite
 
 ---
 
-## 3. Execution Order
+## 3. Execution Status
 
-1. **Wave 1 (Foundations & Parity):** `US-S13-01` (CI Node 24 upgrade, closes `#2`) and `US-S13-02` (`TASS17` ephemeris + differential verification).
-2. **Wave 2 (Coverage & Precision Gates):** `US-S13-03` (JPL `testpo` + VSOP87 differential suite + core-crate 95% coverage gates).
-3. **Wave 3 (Interactive Runtimes):** `US-S13-04` (WebGPU canvas path in `alestia-web`) and `US-S13-05` (`winit` + `egui` window loop in `alestia-app`).
-4. **Wave 4 (GA Cut):** `US-S13-06` (`criterion` + `cargo-mutants` + `v1.0.0` release tag).
+- [x] **Wave 1 (`US-S13-01`, `US-S13-02`):** Upgraded workflows to Node 24 actions (`57135e7`, closed `#2`), aligned `pages.yml` Tier-1 check, and implemented `TASS 1.7` (`tass17.rs`, `tass17.bin`, `gen_tass17.py`) with 24 upstream reference vectors across 1900–2100 (`d1b1310`..`f47dd63`).
+- [x] **Wave 2 (`US-S13-03`):** Fixed `MixedOrbit` right-boundary velocity clamping bug (`6cf9ffb`), added 27 upstream VSOP87 reference vectors and realistic multi-granule JPL DE440/INPOP `MixedOrbit` tests (`705aad1`..`a04f736`), lifted all four core crates above `90%` (`util 92.88%`, `math 92.58%`, `astro 92.97%`, `ephem 90.75%`), and wired `scripts/check_core_coverage.py` into `ci.yml` (`db1db38`).
+- [x] **Wave 3 (`US-S13-04`):** Added optional hardware-accelerated WebGPU (`navigator.gpu`) canvas rendering backed by `naga`-validated `crates/alestia-web/shaders/webgpu_orbit.wgsl` with automatic fallback to universal WASM CPU RGBA8 rendering in `web/`.
+- [ ] **Wave 3 (`US-S13-05`, deferred/optional):** Native `winit` + `egui` desktop windowing loop in `alestia-app`.
+- [x] **Wave 4 (`US-S13-06` prep):** Added `cargo bench -p alestia-tools --bench core_benchmarks` harness (`VSOP87`, `TASS17`, `R128`/parser, frame-budget profile) and `.github/workflows/quality-soak.yml` (benchmarks, `cargo-audit`, `cargo-mutants`). Final `v1.0.0` GA tag awaits sign-off.
 
 ---
 

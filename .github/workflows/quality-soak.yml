@@ -1,0 +1,55 @@
+name: Alestia Quality Soak (Benchmarks, Audit & Mutation)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mutation_package:
+        description: "Crate to run cargo-mutants against"
+        required: false
+        default: "alestia-util"
+        type: choice
+        options:
+          - alestia-util
+          - alestia-ephem
+          - alestia-model
+  schedule:
+    - cron: "0 3 * * 1"
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run release core benchmarks
+        run: cargo bench -p alestia-tools --bench core_benchmarks
+
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: Audit Cargo.lock against RustSec advisories
+        run: |
+          cargo generate-lockfile
+          cargo audit
+
+  mutation-testing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants, nextest
+      - name: Run cargo-mutants on core parser crate
+        shell: bash
+        run: |
+          PKG="${{ inputs.mutation_package || 'alestia-util' }}"
+          cargo mutants -p "${PKG}" --test-tool nextest --timeout 60 --in-place=false
